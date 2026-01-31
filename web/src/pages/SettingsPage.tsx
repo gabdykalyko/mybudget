@@ -31,6 +31,9 @@ export function SettingsPage() {
   const [name, setName] = useState(user?.name || '');
   const [saving, setSaving] = useState(false);
 
+  // Get base language code (e.g., 'en-US' -> 'en')
+  const currentLang = i18n.language?.split('-')[0] || 'ru';
+
   const handleSave = async () => {
     if (!name.trim()) {
       toast.error(t('errors.required'));
@@ -76,7 +79,7 @@ export function SettingsPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <Select value={i18n.language} onValueChange={handleLanguageChange}>
+          <Select value={currentLang} onValueChange={handleLanguageChange}>
             <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>
