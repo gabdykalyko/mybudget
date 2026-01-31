@@ -1,6 +1,17 @@
 import api from './client';
 import type { DashboardData } from '@/types';
 
+export type SummaryData = {
+  income: number;
+  expense: number;
+  balance: number;
+  transaction_count: number;
+  period: {
+    start_date: string;
+    end_date: string;
+  };
+};
+
 export const analyticsApi = {
   getDashboard: async (): Promise<DashboardData> => {
     const response = await api.get('/analytics/dashboard');
@@ -26,5 +37,12 @@ export const analyticsApi = {
     const response = await api.get('/analytics/by_period', { params });
     return response.data;
   },
-};
 
+  getSummary: async (params?: {
+    start_date?: string;
+    end_date?: string;
+  }): Promise<SummaryData> => {
+    const response = await api.get('/analytics/summary', { params });
+    return response.data;
+  },
+};

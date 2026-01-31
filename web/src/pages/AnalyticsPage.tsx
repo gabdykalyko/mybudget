@@ -1,12 +1,30 @@
 import { useEffect, useState } from 'react';
-import { analyticsApi } from '@/api/analytics';
+import { useTranslation } from 'react-i18next';
+import { analyticsApi, type SummaryData } from '@/api/analytics';
 import { accountsApi } from '@/api/accounts';
+import { budgetsApi, type BudgetWithProgress } from '@/api/budgets';
 import type { Account } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatCurrency } from '@/lib/format';
-import { Wallet, CreditCard, PiggyBank, TrendingUp } from 'lucide-react';
+import {
+  Wallet,
+  CreditCard,
+  PiggyBank,
+  TrendingUp,
+  ArrowUpRight,
+  ArrowDownRight,
+  PieChart as PieChartIcon,
+  Target,
+  AlertTriangle,
+  Info
+} from 'lucide-react';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { DateRangeFilter } from '@/components/DateRangeFilter';
 import {
   PieChart,
@@ -17,7 +35,7 @@ import {
   Bar,
   XAxis,
   YAxis,
-  Tooltip,
+  Tooltip as RechartsTooltip,
   Legend,
 } from 'recharts';
 
@@ -47,9 +65,12 @@ interface PeriodData {
 }
 
 export function AnalyticsPage() {
+  const { t } = useTranslation();
   const [categoryData, setCategoryData] = useState<CategoryData[]>([]);
   const [periodData, setPeriodData] = useState<PeriodData[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
+  const [budgets, setBudgets] = useState<BudgetWithProgress[]>([]);
+  const [summary, setSummary] = useState<SummaryData | null>(null);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [type, setType] = useState<'expense' | 'income'>('expense');
@@ -57,7 +78,13 @@ export function AnalyticsPage() {
   const [dateRange, setDateRange] = useState<{ start_date: string; end_date: string } | null>(null);
 
   useEffect(() => {
-    accountsApi.getAll().then(setAccounts).catch(console.error);
+    Promise.all([
+      accountsApi.getAll(),
+      budgetsApi.getAll()
+    ]).then(([accountsData, budgetsData]) => {
+      setAccounts(accountsData);
+      setBudgets(budgetsData);
+    }).catch(console.error);
   }, []);
 
   useEffect(() => {
@@ -65,18 +92,23 @@ export function AnalyticsPage() {
       setLoading(true);
       try {
         const accountId = accountFilter !== 'all' ? parseInt(accountFilter) : undefined;
-        const [categoryRes, periodRes] = await Promise.all([
-          analyticsApi.getByCategory({ 
-            type, 
+        const [categoryRes, periodRes, summaryRes] = await Promise.all([
+          analyticsApi.getByCategory({
+            type,
             account_id: accountId,
             start_date: dateRange?.start_date,
             end_date: dateRange?.end_date,
           }),
           analyticsApi.getByPeriod({ period: 'monthly', months: 6, account_id: accountId }),
+          analyticsApi.getSummary({
+            start_date: dateRange?.start_date,
+            end_date: dateRange?.end_date,
+          }),
         ]);
         setCategoryData(categoryRes.data || []);
         setTotal(categoryRes.total || 0);
         setPeriodData(periodRes || []);
+        setSummary(summaryRes);
       } catch (error) {
         console.error('Failed to fetch analytics:', error);
       } finally {
@@ -86,20 +118,204 @@ export function AnalyticsPage() {
     fetchData();
   }, [type, accountFilter, dateRange]);
 
+  const savingsRate = summary && summary.income > 0
+    ? ((summary.balance / summary.income) * 100).toFixed(1)
+    : '0';
+
+  const activeBudgets = budgets.filter(b => b.period === 'monthly');
+  const exceededBudgets = activeBudgets.filter(b => b.exceeded);
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Аналитика</h1>
-        <p className="text-gray-500">Статистика ваших финансов</p>
+        <h1 className="text-2xl font-bold text-foreground">{t('analytics.title')}</h1>
+        <p className="text-muted-foreground">{t('analytics.subtitle')}</p>
       </div>
+
+      {/* Summary Cards */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground flex items-center gap-1">
+                  {t('analytics.income')}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button type="button" className="inline-flex">
+                        <Info className="h-3.5 w-3.5 text-muted-foreground/70 cursor-help" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-[200px]">
+                      {t('analytics.incomeTooltip')}
+                    </TooltipContent>
+                  </Tooltip>
+                </p>
+                <p className="text-2xl font-bold text-green-600">
+                  {formatCurrency(summary?.income || 0)}
+                </p>
+              </div>
+              <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
+                <ArrowUpRight className="h-6 w-6 text-green-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground flex items-center gap-1">
+                  {t('analytics.expenses')}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button type="button" className="inline-flex">
+                        <Info className="h-3.5 w-3.5 text-muted-foreground/70 cursor-help" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-[200px]">
+                      {t('analytics.expensesTooltip')}
+                    </TooltipContent>
+                  </Tooltip>
+                </p>
+                <p className="text-2xl font-bold text-red-600">
+                  {formatCurrency(summary?.expense || 0)}
+                </p>
+              </div>
+              <div className="h-12 w-12 rounded-full bg-red-100 flex items-center justify-center">
+                <ArrowDownRight className="h-6 w-6 text-red-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground flex items-center gap-1">
+                  {t('analytics.savings')}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button type="button" className="inline-flex">
+                        <Info className="h-3.5 w-3.5 text-muted-foreground/70 cursor-help" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-[200px]">
+                      {t('analytics.savingsTooltip')}
+                    </TooltipContent>
+                  </Tooltip>
+                </p>
+                <p className={`text-2xl font-bold ${(summary?.balance || 0) >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
+                  {formatCurrency(summary?.balance || 0)}
+                </p>
+              </div>
+              <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
+                <PiggyBank className="h-6 w-6 text-blue-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground flex items-center gap-1">
+                  {t('analytics.savingsRate')}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button type="button" className="inline-flex">
+                        <Info className="h-3.5 w-3.5 text-muted-foreground/70 cursor-help" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-[250px]">
+                      {t('analytics.savingsRateTooltip')}
+                    </TooltipContent>
+                  </Tooltip>
+                </p>
+                <p className={`text-2xl font-bold ${parseFloat(savingsRate) >= 20 ? 'text-green-600' : parseFloat(savingsRate) >= 0 ? 'text-yellow-600' : 'text-red-600'}`}>
+                  {savingsRate}%
+                </p>
+              </div>
+              <div className="h-12 w-12 rounded-full bg-purple-100 flex items-center justify-center">
+                <Target className="h-6 w-6 text-purple-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Budget vs Actual */}
+      {activeBudgets.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Target className="h-5 w-5" />
+              {t('analytics.budgetVsActual')}
+              {exceededBudgets.length > 0 && (
+                <span className="ml-2 px-2 py-1 text-xs bg-red-100 text-red-700 rounded-full flex items-center gap-1">
+                  <AlertTriangle className="h-3 w-3" />
+                  {exceededBudgets.length} {t('analytics.exceeded')}
+                </span>
+              )}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {activeBudgets.map((budget) => {
+                const percentage = Math.min(budget.progress_percentage, 100);
+                const isExceeded = budget.exceeded;
+                return (
+                  <div key={budget.id} className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="w-3 h-3 rounded-full"
+                          style={{ backgroundColor: budget.category.color }}
+                        />
+                        <span className="font-medium">{budget.category.name}</span>
+                      </div>
+                      <div className="text-sm text-right">
+                        <span className={isExceeded ? 'text-red-600 font-semibold' : ''}>
+                          {formatCurrency(budget.spent_amount)}
+                        </span>
+                        <span className="text-muted-foreground"> / {formatCurrency(budget.amount)}</span>
+                      </div>
+                    </div>
+                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all ${
+                          isExceeded ? 'bg-red-500' : percentage > 80 ? 'bg-yellow-500' : 'bg-green-500'
+                        }`}
+                        style={{ width: `${percentage}%` }}
+                      />
+                    </div>
+                    <div className="flex justify-between text-xs text-muted-foreground">
+                      <span>{budget.progress_percentage.toFixed(0)}% {t('analytics.used')}</span>
+                      {!isExceeded && (
+                        <span>{t('analytics.remaining')}: {formatCurrency(budget.remaining_amount)}</span>
+                      )}
+                      {isExceeded && (
+                        <span className="text-red-600">{t('analytics.exceededBy')} {formatCurrency(budget.spent_amount - budget.amount)}</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Filters */}
       <div className="flex flex-wrap gap-4 items-center">
         <Tabs value={type} onValueChange={(v) => setType(v as typeof type)}>
           <TabsList>
-            <TabsTrigger value="expense">Расходы</TabsTrigger>
-            <TabsTrigger value="income">Доходы</TabsTrigger>
+            <TabsTrigger value="expense">{t('transactions.expense')}</TabsTrigger>
+            <TabsTrigger value="income">{t('transactions.income')}</TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -107,10 +323,10 @@ export function AnalyticsPage() {
 
         <Select value={accountFilter} onValueChange={setAccountFilter}>
           <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Все счета" />
+            <SelectValue placeholder={t('common.all')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Все счета</SelectItem>
+            <SelectItem value="all">{t('common.all')}</SelectItem>
             {accounts.map((account) => {
               const Icon = getAccountIcon(account.account_type);
               return (
@@ -130,7 +346,10 @@ export function AnalyticsPage() {
         {/* Pie Chart - By Category */}
         <Card>
           <CardHeader>
-            <CardTitle>По категориям</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <PieChartIcon className="h-5 w-5" />
+              {t('analytics.byCategory')}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -138,8 +357,8 @@ export function AnalyticsPage() {
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
               </div>
             ) : categoryData.length === 0 ? (
-              <div className="h-64 flex items-center justify-center text-gray-500">
-                Нет данных за этот период
+              <div className="h-64 flex items-center justify-center text-muted-foreground">
+                {t('analytics.noDataPeriod')}
               </div>
             ) : (
               <>
@@ -153,41 +372,23 @@ export function AnalyticsPage() {
                         cx="50%"
                         cy="50%"
                         outerRadius={80}
-                        label={({ category_name, percentage }) =>
-                          `${category_name} (${percentage}%)`
-                        }
+                        label={({ percent }) => `${((percent ?? 0) * 100).toFixed(0)}%`}
                         labelLine={false}
                       >
                         {categoryData.map((entry, index) => (
                           <Cell key={index} fill={entry.category_color} />
                         ))}
                       </Pie>
-                      <Tooltip
-                        formatter={(value: number) => formatCurrency(value, 'KZT')}
+                      <RechartsTooltip
+                        formatter={(value) => formatCurrency(value as number)}
                       />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
-                <div className="mt-4 space-y-2">
-                  {categoryData.slice(0, 5).map((item) => (
-                    <div key={item.category_id} className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div
-                          className="w-3 h-3 rounded-full"
-                          style={{ backgroundColor: item.category_color }}
-                        />
-                        <span className="text-sm">{item.category_name}</span>
-                      </div>
-                      <div className="text-sm font-medium">
-                        {formatCurrency(item.amount, 'KZT')} ({item.percentage}%)
-                      </div>
-                    </div>
-                  ))}
-                </div>
                 <div className="mt-4 pt-4 border-t">
-                  <div className="flex justify-between font-semibold">
-                    <span>Итого</span>
-                    <span>{formatCurrency(total, 'KZT')}</span>
+                  <div className="flex justify-between font-semibold mb-4">
+                    <span>{t('common.total')}</span>
+                    <span>{formatCurrency(total)}</span>
                   </div>
                 </div>
               </>
@@ -195,40 +396,113 @@ export function AnalyticsPage() {
           </CardContent>
         </Card>
 
-        {/* Bar Chart - Monthly Trend */}
+        {/* Category Breakdown Table */}
         <Card>
           <CardHeader>
-            <CardTitle>Динамика по месяцам</CardTitle>
+            <CardTitle>{t('analytics.categoryBreakdown')}</CardTitle>
           </CardHeader>
           <CardContent>
             {loading ? (
-              <div className="h-80 flex items-center justify-center">
+              <div className="h-64 flex items-center justify-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
               </div>
-            ) : periodData.length === 0 ? (
-              <div className="h-64 flex items-center justify-center text-gray-500">
-                Нет данных
+            ) : categoryData.length === 0 ? (
+              <div className="h-64 flex items-center justify-center text-muted-foreground">
+                {t('analytics.noDataPeriod')}
               </div>
             ) : (
-              <div className="h-80 min-h-[320px]">
-                <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={200}>
-                  <BarChart data={periodData}>
-                    <XAxis dataKey="label" tick={{ fontSize: 12 }} />
-                    <YAxis tick={{ fontSize: 12 }} />
-                    <Tooltip
-                      formatter={(value: number) => formatCurrency(value, 'KZT')}
-                    />
-                    <Legend />
-                    <Bar dataKey="income" name="Доходы" fill="#22c55e" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="expense" name="Расходы" fill="#ef4444" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+              <div className="space-y-3 max-h-80 overflow-y-auto">
+                {categoryData.map((item, index) => (
+                  <div key={item.category_id} className="flex items-center justify-between py-2 border-b last:border-b-0">
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm text-muted-foreground w-6">{index + 1}.</span>
+                      <div
+                        className="w-4 h-4 rounded-full"
+                        style={{ backgroundColor: item.category_color }}
+                      />
+                      <span className="font-medium">{item.category_name}</span>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-semibold">{formatCurrency(item.amount)}</div>
+                      <div className="text-xs text-muted-foreground">{item.percentage}%</div>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </CardContent>
         </Card>
       </div>
+
+      {/* Bar Chart - Monthly Trend */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <TrendingUp className="h-5 w-5" />
+            {t('analytics.monthlyTrends')}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="h-80 flex items-center justify-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
+            </div>
+          ) : periodData.length === 0 ? (
+            <div className="h-64 flex items-center justify-center text-muted-foreground">
+              {t('common.noData')}
+            </div>
+          ) : (
+            <div className="h-80 min-h-[320px]">
+              <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={200}>
+                <BarChart data={periodData}>
+                  <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                  <YAxis tick={{ fontSize: 12 }} tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`} />
+                  <RechartsTooltip
+                    formatter={(value) => formatCurrency(value as number)}
+                  />
+                  <Legend />
+                  <Bar dataKey="income" name={t('analytics.income')} fill="#22c55e" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="expense" name={t('analytics.expenses')} fill="#ef4444" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Monthly Averages */}
+      {periodData.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('analytics.monthlyAverages')}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 md:grid-cols-3">
+              <div className="text-center p-4 bg-green-50 rounded-lg">
+                <p className="text-sm text-muted-foreground">{t('analytics.avgIncome')}</p>
+                <p className="text-xl font-bold text-green-600">
+                  {formatCurrency(periodData.reduce((sum, p) => sum + p.income, 0) / periodData.length)}
+                </p>
+                <p className="text-xs text-muted-foreground">{t('analytics.perMonth')}</p>
+              </div>
+              <div className="text-center p-4 bg-red-50 rounded-lg">
+                <p className="text-sm text-muted-foreground">{t('analytics.avgExpense')}</p>
+                <p className="text-xl font-bold text-red-600">
+                  {formatCurrency(periodData.reduce((sum, p) => sum + p.expense, 0) / periodData.length)}
+                </p>
+                <p className="text-xs text-muted-foreground">{t('analytics.perMonth')}</p>
+              </div>
+              <div className="text-center p-4 bg-blue-50 rounded-lg">
+                <p className="text-sm text-muted-foreground">{t('analytics.avgSavings')}</p>
+                <p className="text-xl font-bold text-blue-600">
+                  {formatCurrency(periodData.reduce((sum, p) => sum + (p.income - p.expense), 0) / periodData.length)}
+                </p>
+                <p className="text-xs text-muted-foreground">{t('analytics.perMonth')}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
-

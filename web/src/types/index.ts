@@ -58,6 +58,27 @@ export interface Goal {
   icon: string;
 }
 
+export interface Transfer {
+  id: number;
+  from_account: {
+    id: number;
+    name: string;
+    account_type: string;
+    color: string;
+  };
+  to_account: {
+    id: number;
+    name: string;
+    account_type: string;
+    color: string;
+  };
+  amount: number;
+  currency: 'KZT';
+  description: string | null;
+  transfer_date: string;
+  created_at: string;
+}
+
 export interface DashboardData {
   balance: {
     total_income: number;

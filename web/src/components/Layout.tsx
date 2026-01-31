@@ -1,4 +1,5 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -9,30 +10,31 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { 
-  LayoutDashboard, 
-  Receipt, 
-  FolderOpen, 
-  PieChart, 
+import {
+  LayoutDashboard,
+  Receipt,
+  FolderOpen,
+  PieChart,
   Settings,
   LogOut,
   User,
-  Wallet,
   CreditCard
 } from 'lucide-react';
-
-const navItems = [
-  { to: '/', icon: LayoutDashboard, label: 'Обзор' },
-  { to: '/transactions', icon: Receipt, label: 'Транзакции' },
-  { to: '/accounts', icon: CreditCard, label: 'Счета' },
-  { to: '/categories', icon: FolderOpen, label: 'Категории' },
-  { to: '/analytics', icon: PieChart, label: 'Аналитика' },
-  { to: '/settings', icon: Settings, label: 'Настройки' },
-];
+import logo from '@/assets/logo.png';
 
 export function Layout() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, signOut } = useAuthStore();
+
+  const navItems = [
+    { to: '/', icon: LayoutDashboard, label: t('nav.dashboard') },
+    { to: '/transactions', icon: Receipt, label: t('nav.transactions') },
+    { to: '/accounts', icon: CreditCard, label: t('nav.accounts') },
+    { to: '/categories', icon: FolderOpen, label: t('nav.categories') },
+    { to: '/analytics', icon: PieChart, label: t('nav.analytics') },
+    { to: '/settings', icon: Settings, label: t('nav.settings') },
+  ];
 
   const handleSignOut = async () => {
     await signOut();
@@ -40,16 +42,14 @@ export function Layout() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       {/* Sidebar */}
-      <aside className="fixed inset-y-0 left-0 w-64 bg-white border-r border-gray-200 hidden lg:block">
+      <aside className="fixed inset-y-0 left-0 w-64 bg-card border-r hidden lg:block">
         <div className="flex flex-col h-full">
           {/* Logo */}
           <div className="flex items-center gap-2 px-6 py-5 border-b">
-            <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
-              <Wallet className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-bold text-xl text-gray-900">BudgetTracker</span>
+            <img src={logo} alt="MyBudget" className="w-8 h-8" />
+            <span className="font-bold text-xl text-foreground">MyBudget</span>
           </div>
 
           {/* Navigation */}
@@ -61,8 +61,8 @@ export function Layout() {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-indigo-50 text-indigo-600'
-                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                      ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   }`
                 }
               >
@@ -84,19 +84,19 @@ export function Layout() {
                   </Avatar>
                   <div className="flex-1 text-left">
                     <p className="text-sm font-medium">{user?.name}</p>
-                    <p className="text-xs text-gray-500">{user?.email}</p>
+                    <p className="text-xs text-muted-foreground">{user?.email}</p>
                   </div>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuItem onClick={() => navigate('/settings')}>
                   <User className="w-4 h-4 mr-2" />
-                  Профиль
+                  {t('settings.profile')}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleSignOut} className="text-red-600">
                   <LogOut className="w-4 h-4 mr-2" />
-                  Выйти
+                  {t('nav.logout')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -105,12 +105,10 @@ export function Layout() {
       </aside>
 
       {/* Mobile Header */}
-      <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b z-50 flex items-center justify-between px-4">
+      <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-card border-b z-50 flex items-center justify-between px-4">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
-            <Wallet className="w-5 h-5 text-white" />
-          </div>
-          <span className="font-bold text-lg">BudgetTracker</span>
+          <img src={logo} alt="MyBudget" className="w-8 h-8" />
+          <span className="font-bold text-lg">MyBudget</span>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -125,21 +123,21 @@ export function Layout() {
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={handleSignOut} className="text-red-600">
               <LogOut className="w-4 h-4 mr-2" />
-              Выйти
+              {t('nav.logout')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
 
       {/* Mobile Bottom Nav */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-white border-t z-50 flex items-center justify-around px-2">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-card border-t z-50 flex items-center justify-around px-2">
         {navItems.slice(0, 5).map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             className={({ isActive }) =>
               `flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-lg ${
-                isActive ? 'text-indigo-600' : 'text-gray-400'
+                isActive ? 'text-indigo-600' : 'text-muted-foreground'
               }`
             }
           >
@@ -158,4 +156,3 @@ export function Layout() {
     </div>
   );
 }
-

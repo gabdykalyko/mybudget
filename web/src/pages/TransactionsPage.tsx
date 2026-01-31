@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { transactionsApi } from '@/api/transactions';
 import { categoriesApi } from '@/api/categories';
 import { accountsApi } from '@/api/accounts';
@@ -33,6 +34,7 @@ const getAccountIcon = (type: string) => {
 };
 
 export function TransactionsPage() {
+  const { t } = useTranslation();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -40,7 +42,7 @@ export function TransactionsPage() {
   const [filter, setFilter] = useState<'all' | 'expense' | 'income'>('all');
   const [accountFilter, setAccountFilter] = useState<string>('all');
   const [dateRange, setDateRange] = useState<{ start_date: string; end_date: string } | null>(null);
-  
+
   // Edit dialog state
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
@@ -107,27 +109,27 @@ export function TransactionsPage() {
         description: editDescription,
         transaction_date: editDate,
       });
-      toast.success('Транзакция обновлена');
+      toast.success(t('common.save'));
       setEditDialogOpen(false);
       fetchTransactions();
     } catch (error) {
       console.error('Failed to update transaction:', error);
-      toast.error('Ошибка при обновлении');
+      toast.error(t('errors.generic'));
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Удалить транзакцию?')) return;
+    if (!confirm(t('transactions.deleteConfirm'))) return;
 
     try {
       await transactionsApi.delete(id);
-      toast.success('Транзакция удалена');
+      toast.success(t('common.delete'));
       fetchTransactions();
     } catch (error) {
       console.error('Failed to delete transaction:', error);
-      toast.error('Ошибка при удалении');
+      toast.error(t('errors.generic'));
     }
   };
 
@@ -136,13 +138,13 @@ export function TransactionsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Транзакции</h1>
-          <p className="text-gray-500">Все ваши доходы и расходы</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t('transactions.title')}</h1>
+          <p className="text-gray-500">{t('transactions.allTypes')}</p>
         </div>
         <Button asChild>
           <Link to="/transactions/new">
             <Plus className="w-4 h-4 mr-2" />
-            Добавить
+            {t('common.add')}
           </Link>
         </Button>
       </div>
@@ -151,20 +153,20 @@ export function TransactionsPage() {
       <div className="flex flex-wrap gap-4 items-center">
         <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
           <TabsList>
-            <TabsTrigger value="all">Все</TabsTrigger>
-            <TabsTrigger value="expense">Расходы</TabsTrigger>
-            <TabsTrigger value="income">Доходы</TabsTrigger>
+            <TabsTrigger value="all">{t('common.all')}</TabsTrigger>
+            <TabsTrigger value="expense">{t('transactions.expense')}</TabsTrigger>
+            <TabsTrigger value="income">{t('transactions.income')}</TabsTrigger>
           </TabsList>
         </Tabs>
-        
+
         <DateRangeFilter onChange={setDateRange} />
-        
+
         <Select value={accountFilter} onValueChange={setAccountFilter}>
           <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Все счета" />
+            <SelectValue placeholder={t('accounts.title')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Все счета</SelectItem>
+            <SelectItem value="all">{t('accounts.title')}</SelectItem>
             {accounts.map((account) => {
               const Icon = getAccountIcon(account.account_type);
               return (
@@ -183,7 +185,7 @@ export function TransactionsPage() {
       {/* Transactions List */}
       <Card>
         <CardHeader>
-          <CardTitle>История</CardTitle>
+          <CardTitle>{t('transactions.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -191,7 +193,7 @@ export function TransactionsPage() {
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
             </div>
           ) : transactions.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">Нет транзакций</p>
+            <p className="text-gray-500 text-center py-8">{t('transactions.noTransactions')}</p>
           ) : (
             <div className="space-y-2">
               {transactions.map((transaction) => (
@@ -264,14 +266,14 @@ export function TransactionsPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => openEditDialog(transaction)}>
                           <Pencil className="w-4 h-4 mr-2" />
-                          Редактировать
+                          {t('common.edit')}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => handleDelete(transaction.id)}
                           className="text-red-600"
                         >
                           <Trash2 className="w-4 h-4 mr-2" />
-                          Удалить
+                          {t('common.delete')}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -287,11 +289,11 @@ export function TransactionsPage() {
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Редактировать транзакцию</DialogTitle>
+            <DialogTitle>{t('transactions.editTransaction')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleUpdate} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="edit-amount">Сумма</Label>
+              <Label htmlFor="edit-amount">{t('transactions.amount')}</Label>
               <Input
                 id="edit-amount"
                 type="number"
@@ -304,10 +306,10 @@ export function TransactionsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Категория</Label>
+              <Label>{t('transactions.category')}</Label>
               <Select value={editCategoryId} onValueChange={setEditCategoryId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Выберите категорию" />
+                  <SelectValue placeholder={t('transactions.category')} />
                 </SelectTrigger>
                 <SelectContent>
                   {categories.map((category) => (
@@ -326,7 +328,7 @@ export function TransactionsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-date">Дата</Label>
+              <Label htmlFor="edit-date">{t('transactions.date')}</Label>
               <Input
                 id="edit-date"
                 type="date"
@@ -336,21 +338,21 @@ export function TransactionsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-description">Описание</Label>
+              <Label htmlFor="edit-description">{t('transactions.description')}</Label>
               <Input
                 id="edit-description"
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
-                placeholder="Комментарий"
+                placeholder={t('transactions.description')}
               />
             </div>
 
             <div className="flex gap-2">
               <Button type="button" variant="outline" onClick={() => setEditDialogOpen(false)} className="flex-1">
-                Отмена
+                {t('common.cancel')}
               </Button>
               <Button type="submit" className="flex-1" disabled={saving}>
-                {saving ? 'Сохранение...' : 'Сохранить'}
+                {saving ? t('common.loading') : t('common.save')}
               </Button>
             </div>
           </form>

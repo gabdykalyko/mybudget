@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
 import { authApi } from '@/api/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,11 +7,25 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { User, Globe, LogOut } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { User, Globe, LogOut, Languages } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 
+const LANGUAGES = [
+  { code: 'en', name: 'English', flag: '🇬🇧' },
+  { code: 'ru', name: 'Русский', flag: '🇷🇺' },
+  { code: 'kk', name: 'Қазақша', flag: '🇰🇿' },
+];
+
 export function SettingsPage() {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { user, signOut } = useAuthStore();
   const [name, setName] = useState(user?.name || '');
@@ -18,98 +33,127 @@ export function SettingsPage() {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      toast.error('Введите имя');
+      toast.error(t('errors.required'));
       return;
     }
 
     setSaving(true);
     try {
-      await authApi.getCurrentUser(); // Just to verify token works
-      // Note: Update user endpoint would be called here
-      toast.success('Настройки сохранены');
+      await authApi.getCurrentUser();
+      toast.success(t('common.save'));
     } catch (error) {
       console.error('Failed to save settings:', error);
-      toast.error('Ошибка при сохранении');
+      toast.error(t('errors.generic'));
     } finally {
       setSaving(false);
     }
   };
 
   const handleSignOut = async () => {
-    if (!confirm('Вы уверены, что хотите выйти?')) return;
+    if (!confirm(t('nav.logout') + '?')) return;
     await signOut();
     navigate('/login');
+  };
+
+  const handleLanguageChange = (lang: string) => {
+    i18n.changeLanguage(lang);
   };
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Настройки</h1>
-        <p className="text-gray-500">Управление профилем и предпочтениями</p>
+        <h1 className="text-2xl font-bold text-foreground">{t('settings.title')}</h1>
+        <p className="text-muted-foreground">{t('settings.profile')} & {t('settings.preferences')}</p>
       </div>
+
+      {/* Language */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <Languages className="w-5 h-5 text-muted-foreground" />
+            <CardTitle>{t('settings.language')}</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Select value={i18n.language} onValueChange={handleLanguageChange}>
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {LANGUAGES.map((lang) => (
+                <SelectItem key={lang.code} value={lang.code}>
+                  <div className="flex items-center gap-2">
+                    <span>{lang.flag}</span>
+                    <span>{lang.name}</span>
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </CardContent>
+      </Card>
 
       {/* Profile */}
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <User className="w-5 h-5 text-gray-500" />
-            <CardTitle>Профиль</CardTitle>
+            <User className="w-5 h-5 text-muted-foreground" />
+            <CardTitle>{t('settings.profile')}</CardTitle>
           </div>
-          <CardDescription>Ваши личные данные</CardDescription>
+          <CardDescription>{t('auth.email')} & {t('auth.name')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" value={user?.email || ''} disabled className="bg-gray-50" />
+            <Label htmlFor="email">{t('auth.email')}</Label>
+            <Input id="email" value={user?.email || ''} disabled className="bg-muted" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="name">Имя</Label>
+            <Label htmlFor="name">{t('auth.name')}</Label>
             <Input
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ваше имя"
+              placeholder={t('auth.name')}
             />
           </div>
           <Button onClick={handleSave} disabled={saving}>
-            {saving ? 'Сохранение...' : 'Сохранить'}
+            {saving ? t('common.loading') : t('common.save')}
           </Button>
         </CardContent>
       </Card>
 
-      {/* Info */}
+      {/* Currency Info */}
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Globe className="w-5 h-5 text-gray-500" />
-            <CardTitle>Валюта</CardTitle>
+            <Globe className="w-5 h-5 text-muted-foreground" />
+            <CardTitle>{t('settings.currency')}</CardTitle>
           </div>
         </CardHeader>
         <CardContent>
-          <p className="text-gray-600">Все суммы в тенге (₸)</p>
+          <p className="text-muted-foreground">KZT (Tenge / Теңге)</p>
         </CardContent>
       </Card>
 
       {/* Account */}
       <Card>
         <CardHeader>
-          <CardTitle>Аккаунт</CardTitle>
+          <CardTitle>{t('nav.logout')}</CardTitle>
         </CardHeader>
         <CardContent>
           <Separator className="mb-4" />
           <Button variant="destructive" onClick={handleSignOut}>
             <LogOut className="w-4 h-4 mr-2" />
-            Выйти из аккаунта
+            {t('nav.logout')}
           </Button>
         </CardContent>
       </Card>
 
       {/* App Info */}
-      <div className="text-center text-sm text-gray-400 py-4">
-        BudgetTracker v1.0.0
+      <div className="text-center text-sm text-muted-foreground py-4">
+        MyBudget v1.0.0
       </div>
     </div>
   );
 }
-

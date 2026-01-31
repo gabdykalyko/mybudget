@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_01_25_174630) do
+ActiveRecord::Schema[7.2].define(version: 2026_01_31_155614) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -247,6 +247,22 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_25_174630) do
     t.index ["user_id"], name: "index_transactions_on_user_id"
   end
 
+  create_table "transfers", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "from_account_id", null: false
+    t.bigint "to_account_id", null: false
+    t.decimal "amount", precision: 15, scale: 2, null: false
+    t.string "currency", default: "KZT", null: false
+    t.string "description"
+    t.date "transfer_date", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["from_account_id"], name: "index_transfers_on_from_account_id"
+    t.index ["to_account_id"], name: "index_transfers_on_to_account_id"
+    t.index ["transfer_date"], name: "index_transfers_on_transfer_date"
+    t.index ["user_id"], name: "index_transfers_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -278,4 +294,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_25_174630) do
   add_foreign_key "transactions", "accounts"
   add_foreign_key "transactions", "categories"
   add_foreign_key "transactions", "users"
+  add_foreign_key "transfers", "accounts", column: "from_account_id"
+  add_foreign_key "transfers", "accounts", column: "to_account_id"
+  add_foreign_key "transfers", "users"
 end

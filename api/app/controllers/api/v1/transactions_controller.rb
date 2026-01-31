@@ -26,7 +26,7 @@ module Api
       end
 
       def show
-        render json: TransactionSerializer.new(@transaction, include: [:category, :account]).serializable_hash[:data][:attributes]
+        render json: TransactionSerializer.new(@transaction).serializable_hash[:data][:attributes]
       end
 
       def create

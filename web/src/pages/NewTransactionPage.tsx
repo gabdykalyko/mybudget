@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { transactionsApi } from '@/api/transactions';
 import { categoriesApi } from '@/api/categories';
 import { accountsApi } from '@/api/accounts';
@@ -14,6 +15,7 @@ import { ArrowLeft, Wallet, CreditCard, PiggyBank, TrendingUp } from 'lucide-rea
 import { toast } from 'sonner';
 
 export function NewTransactionPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   
@@ -60,9 +62,9 @@ export function NewTransactionPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!amount || !categoryId) {
-      toast.error('Заполните все обязательные поля');
+      toast.error(t('errors.required'));
       return;
     }
 
@@ -77,11 +79,11 @@ export function NewTransactionPage() {
         description,
         transaction_date: date,
       });
-      toast.success('Транзакция добавлена');
+      toast.success(t('common.save'));
       navigate('/transactions');
     } catch (error) {
       console.error('Failed to create transaction:', error);
-      toast.error('Ошибка при создании транзакции');
+      toast.error(t('errors.generic'));
     } finally {
       setLoading(false);
     }
@@ -93,26 +95,26 @@ export function NewTransactionPage() {
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
           <ArrowLeft className="w-5 h-5" />
         </Button>
-        <h1 className="text-2xl font-bold text-gray-900">Новая транзакция</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{t('transactions.new')}</h1>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Детали транзакции</CardTitle>
+          <CardTitle>{t('transactions.new')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Type */}
             <Tabs value={type} onValueChange={(v) => setType(v as typeof type)}>
               <TabsList className="w-full">
-                <TabsTrigger value="expense" className="flex-1">Расход</TabsTrigger>
-                <TabsTrigger value="income" className="flex-1">Доход</TabsTrigger>
+                <TabsTrigger value="expense" className="flex-1">{t('transactions.expense')}</TabsTrigger>
+                <TabsTrigger value="income" className="flex-1">{t('transactions.income')}</TabsTrigger>
               </TabsList>
             </Tabs>
 
             {/* Amount */}
             <div className="space-y-2">
-              <Label htmlFor="amount">Сумма (₸) *</Label>
+              <Label htmlFor="amount">{t('transactions.amount')} *</Label>
               <Input
                 id="amount"
                 type="number"
@@ -128,10 +130,10 @@ export function NewTransactionPage() {
 
             {/* Category */}
             <div className="space-y-2">
-              <Label>Категория *</Label>
+              <Label>{t('transactions.category')} *</Label>
               <Select value={categoryId} onValueChange={setCategoryId} required>
                 <SelectTrigger>
-                  <SelectValue placeholder="Выберите категорию" />
+                  <SelectValue placeholder={t('transactions.category')} />
                 </SelectTrigger>
                 <SelectContent>
                   {categories.map((category) => (
@@ -151,10 +153,10 @@ export function NewTransactionPage() {
 
             {/* Account */}
             <div className="space-y-2">
-              <Label>Счёт</Label>
+              <Label>{t('transactions.account')}</Label>
               <Select value={accountId} onValueChange={setAccountId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Выберите счёт (необязательно)" />
+                  <SelectValue placeholder={t('transactions.account')} />
                 </SelectTrigger>
                 <SelectContent>
                   {accounts.map((account) => {
@@ -174,7 +176,7 @@ export function NewTransactionPage() {
 
             {/* Date */}
             <div className="space-y-2">
-              <Label htmlFor="date">Дата</Label>
+              <Label htmlFor="date">{t('transactions.date')}</Label>
               <Input
                 id="date"
                 type="date"
@@ -185,10 +187,10 @@ export function NewTransactionPage() {
 
             {/* Description */}
             <div className="space-y-2">
-              <Label htmlFor="description">Описание</Label>
+              <Label htmlFor="description">{t('transactions.description')}</Label>
               <Input
                 id="description"
-                placeholder="Комментарий к транзакции"
+                placeholder={t('transactions.description')}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
@@ -196,7 +198,7 @@ export function NewTransactionPage() {
 
             {/* Submit */}
             <Button type="submit" className="w-full" size="lg" disabled={loading}>
-              {loading ? 'Сохранение...' : 'Сохранить'}
+              {loading ? t('common.loading') : t('common.save')}
             </Button>
           </form>
         </CardContent>

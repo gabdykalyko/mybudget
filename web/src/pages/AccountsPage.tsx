@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Plus, Wallet, CreditCard, PiggyBank, TrendingUp, MoreVertical, Pencil, Trash2 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslation } from 'react-i18next';
+import { Plus, Wallet, CreditCard, PiggyBank, TrendingUp, MoreVertical, Pencil, Trash2, ArrowRightLeft } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -26,35 +27,32 @@ import {
 } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { accountsApi } from '@/api/accounts';
+import { TransferDialog } from '@/components/TransferDialog';
 import type { Account } from '@/types';
 import { formatCurrency } from '@/lib/format';
-
-const ACCOUNT_TYPES = [
-  { value: 'cash', label: 'Наличные', icon: Wallet },
-  { value: 'card', label: 'Карта', icon: CreditCard },
-  { value: 'savings', label: 'Накопления', icon: PiggyBank },
-  { value: 'investment', label: 'Инвестиции', icon: TrendingUp },
-];
 
 const COLORS = [
   '#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6',
   '#0ea5e9', '#6366f1', '#8b5cf6', '#ec4899', '#6b7280',
 ];
 
-const getAccountIcon = (type: string) => {
-  const found = ACCOUNT_TYPES.find((t) => t.value === type);
-  return found?.icon || Wallet;
+const ACCOUNT_TYPE_ICONS: Record<string, typeof Wallet> = {
+  cash: Wallet,
+  card: CreditCard,
+  savings: PiggyBank,
+  investment: TrendingUp,
 };
 
-const getAccountTypeLabel = (type: string) => {
-  const found = ACCOUNT_TYPES.find((t) => t.value === type);
-  return found?.label || type;
+const getAccountIcon = (type: string) => {
+  return ACCOUNT_TYPE_ICONS[type] || Wallet;
 };
 
 export function AccountsPage() {
+  const { t } = useTranslation();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isTransferDialogOpen, setIsTransferDialogOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState<Account | null>(null);
   const [form, setForm] = useState({
     name: '',
@@ -69,7 +67,7 @@ export function AccountsPage() {
       setAccounts(data);
     } catch (error) {
       console.error('Failed to fetch accounts:', error);
-      toast.error('Не удалось загрузить счета');
+      toast.error(t('errors.generic'));
     } finally {
       setLoading(false);
     }
@@ -106,7 +104,7 @@ export function AccountsPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) {
-      toast.error('Введите название счёта');
+      toast.error(t('errors.required'));
       return;
     }
 
@@ -118,7 +116,7 @@ export function AccountsPage() {
           balance: parseFloat(form.balance) || 0,
           color: form.color,
         });
-        toast.success('Счёт обновлён');
+        toast.success(t('common.save'));
       } else {
         await accountsApi.create({
           name: form.name,
@@ -126,28 +124,28 @@ export function AccountsPage() {
           balance: parseFloat(form.balance) || 0,
           color: form.color,
         });
-        toast.success('Счёт создан');
+        toast.success(t('common.create'));
       }
       setIsDialogOpen(false);
       fetchAccounts();
     } catch (error: any) {
       console.error('Failed to save account:', error);
       const errorMessage =
-        error.response?.data?.errors?.join(', ') || 'Не удалось сохранить счёт';
+        error.response?.data?.errors?.join(', ') || t('errors.generic');
       toast.error(errorMessage);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm('Удалить этот счёт?')) return;
+    if (!window.confirm(t('accounts.deleteConfirm'))) return;
 
     try {
       await accountsApi.remove(id);
-      toast.success('Счёт удалён');
+      toast.success(t('common.delete'));
       fetchAccounts();
     } catch (error) {
       console.error('Failed to delete account:', error);
-      toast.error('Не удалось удалить счёт');
+      toast.error(t('errors.generic'));
     }
   };
 
@@ -155,19 +153,30 @@ export function AccountsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-foreground">Счета</h1>
-        <Button onClick={openCreateDialog} size="sm">
-          <Plus className="h-4 w-4 mr-2" />
-          Добавить
-        </Button>
+        <h1 className="text-2xl font-bold text-foreground">{t('accounts.title')}</h1>
+        <div className="flex items-center gap-2">
+          <Button
+            onClick={() => setIsTransferDialogOpen(true)}
+            size="sm"
+            variant="outline"
+            disabled={accounts.length < 2}
+          >
+            <ArrowRightLeft className="h-4 w-4 mr-2" />
+            {t('accounts.transfer')}
+          </Button>
+          <Button onClick={openCreateDialog} size="sm">
+            <Plus className="h-4 w-4 mr-2" />
+            {t('common.add')}
+          </Button>
+        </div>
       </div>
 
       {/* Total Balance */}
       <Card className="bg-gradient-to-br from-indigo-500 to-purple-600 text-white">
         <CardContent className="pt-6">
-          <p className="text-indigo-100 text-sm">Общий баланс</p>
+          <p className="text-indigo-100 text-sm">{t('accounts.totalBalance')}</p>
           <p className="text-3xl font-bold mt-1">{formatCurrency(totalBalance)}</p>
-          <p className="text-indigo-200 text-sm mt-2">{accounts.length} счетов</p>
+          <p className="text-indigo-200 text-sm mt-2">{accounts.length} {t('accounts.title').toLowerCase()}</p>
         </CardContent>
       </Card>
 
@@ -181,13 +190,13 @@ export function AccountsPage() {
           <Card>
             <CardContent className="py-8 text-center">
               <Wallet className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-              <p className="text-gray-500">Нет счетов</p>
+              <p className="text-gray-500">{t('accounts.noAccounts')}</p>
               <p className="text-gray-400 text-sm mt-1">
-                Добавьте первый счёт для отслеживания финансов
+                {t('accounts.addFirst')}
               </p>
               <Button onClick={openCreateDialog} className="mt-4">
                 <Plus className="h-4 w-4 mr-2" />
-                Добавить счёт
+                {t('accounts.newAccount')}
               </Button>
             </CardContent>
           </Card>
@@ -208,7 +217,7 @@ export function AccountsPage() {
                       <div>
                         <p className="font-semibold text-foreground">{account.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          {getAccountTypeLabel(account.account_type)}
+                          {t(`accounts.types.${account.account_type}`)}
                         </p>
                       </div>
                     </div>
@@ -229,14 +238,14 @@ export function AccountsPage() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => openEditDialog(account)}>
                             <Pencil className="h-4 w-4 mr-2" />
-                            Редактировать
+                            {t('common.edit')}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => handleDelete(account.id)}
                             className="text-red-600"
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
-                            Удалить
+                            {t('common.delete')}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -254,20 +263,20 @@ export function AccountsPage() {
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>
-              {editingAccount ? 'Редактировать счёт' : 'Новый счёт'}
+              {editingAccount ? t('accounts.editAccount') : t('accounts.newAccount')}
             </DialogTitle>
             <DialogDescription>
               {editingAccount
-                ? 'Измените данные счёта'
-                : 'Добавьте новый счёт для отслеживания финансов'}
+                ? t('accounts.editAccount')
+                : t('accounts.addFirst')}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4 pt-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Название</Label>
+              <Label htmlFor="name">{t('accounts.name')}</Label>
               <Input
                 id="name"
-                placeholder="Например, Kaspi Gold"
+                placeholder={t('accounts.name')}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 required
@@ -275,7 +284,7 @@ export function AccountsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="type">Тип счёта</Label>
+              <Label htmlFor="type">{t('accounts.type')}</Label>
               <Select
                 value={form.account_type}
                 onValueChange={(value) => setForm({ ...form, account_type: value })}
@@ -284,20 +293,23 @@ export function AccountsPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {ACCOUNT_TYPES.map((type) => (
-                    <SelectItem key={type.value} value={type.value}>
-                      <div className="flex items-center gap-2">
-                        <type.icon className="h-4 w-4" />
-                        {type.label}
-                      </div>
-                    </SelectItem>
-                  ))}
+                  {(['cash', 'card', 'savings', 'investment'] as const).map((type) => {
+                    const Icon = ACCOUNT_TYPE_ICONS[type];
+                    return (
+                      <SelectItem key={type} value={type}>
+                        <div className="flex items-center gap-2">
+                          <Icon className="h-4 w-4" />
+                          {t(`accounts.types.${type}`)}
+                        </div>
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="balance">Начальный баланс</Label>
+              <Label htmlFor="balance">{t('accounts.initialBalance')}</Label>
               <Input
                 id="balance"
                 type="number"
@@ -308,7 +320,7 @@ export function AccountsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Цвет</Label>
+              <Label>{t('accounts.color')}</Label>
               <div className="flex gap-2 flex-wrap">
                 {COLORS.map((color) => (
                   <button
@@ -325,11 +337,19 @@ export function AccountsPage() {
             </div>
 
             <Button type="submit" className="w-full">
-              {editingAccount ? 'Сохранить' : 'Создать'}
+              {editingAccount ? t('common.save') : t('common.create')}
             </Button>
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Transfer Dialog */}
+      <TransferDialog
+        open={isTransferDialogOpen}
+        onOpenChange={setIsTransferDialogOpen}
+        accounts={accounts}
+        onSuccess={fetchAccounts}
+      />
     </div>
   );
 }

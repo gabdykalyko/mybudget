@@ -14,6 +14,7 @@ class User < ApplicationRecord
   has_many :budgets, dependent: :destroy
   has_many :recurring_transactions, dependent: :destroy
   has_many :goals, dependent: :destroy
+  has_many :transfers, dependent: :destroy
 
   # Validations
   validates :name, presence: true, length: { maximum: 100 }

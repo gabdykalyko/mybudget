@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,42 +10,51 @@ import {
 } from '@/components/ui/popover';
 import { CalendarIcon, X } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, subMonths, startOfYear } from 'date-fns';
-import { ru } from 'date-fns/locale';
+import { ru, kk, enUS } from 'date-fns/locale';
 
 interface DateRangeFilterProps {
   onChange: (range: { start_date: string; end_date: string } | null) => void;
 }
 
-const quickRanges = [
-  { label: 'Сегодня', getValue: () => {
-    const today = format(new Date(), 'yyyy-MM-dd');
-    return { start: today, end: today };
-  }},
-  { label: 'Эта неделя', getValue: () => ({
-    start: format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd'),
-    end: format(endOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd'),
-  })},
-  { label: 'Этот месяц', getValue: () => ({
-    start: format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-    end: format(endOfMonth(new Date()), 'yyyy-MM-dd'),
-  })},
-  { label: 'Прошлый месяц', getValue: () => {
-    const lastMonth = subMonths(new Date(), 1);
-    return {
-      start: format(startOfMonth(lastMonth), 'yyyy-MM-dd'),
-      end: format(endOfMonth(lastMonth), 'yyyy-MM-dd'),
-    };
-  }},
-  { label: 'Этот год', getValue: () => ({
-    start: format(startOfYear(new Date()), 'yyyy-MM-dd'),
-    end: format(new Date(), 'yyyy-MM-dd'),
-  })},
-];
-
 export function DateRangeFilter({ onChange }: DateRangeFilterProps) {
+  const { t, i18n } = useTranslation();
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+
+  const getLocale = () => {
+    switch (i18n.language) {
+      case 'kk': return kk;
+      case 'en': return enUS;
+      default: return ru;
+    }
+  };
+
+  const quickRanges = [
+    { label: t('dates.today'), getValue: () => {
+      const today = format(new Date(), 'yyyy-MM-dd');
+      return { start: today, end: today };
+    }},
+    { label: t('dates.thisWeek'), getValue: () => ({
+      start: format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd'),
+      end: format(endOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd'),
+    })},
+    { label: t('dates.thisMonth'), getValue: () => ({
+      start: format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+      end: format(endOfMonth(new Date()), 'yyyy-MM-dd'),
+    })},
+    { label: t('dates.lastMonth'), getValue: () => {
+      const lastMonth = subMonths(new Date(), 1);
+      return {
+        start: format(startOfMonth(lastMonth), 'yyyy-MM-dd'),
+        end: format(endOfMonth(lastMonth), 'yyyy-MM-dd'),
+      };
+    }},
+    { label: t('dates.thisYear'), getValue: () => ({
+      start: format(startOfYear(new Date()), 'yyyy-MM-dd'),
+      end: format(new Date(), 'yyyy-MM-dd'),
+    })},
+  ];
 
   const handleApply = () => {
     if (startDate && endDate) {
@@ -72,12 +82,12 @@ export function DateRangeFilter({ onChange }: DateRangeFilterProps) {
       try {
         const start = new Date(startDate);
         const end = new Date(endDate);
-        return `${format(start, 'd MMM', { locale: ru })} – ${format(end, 'd MMM yyyy', { locale: ru })}`;
+        return `${format(start, 'd MMM', { locale: getLocale() })} – ${format(end, 'd MMM yyyy', { locale: getLocale() })}`;
       } catch {
-        return 'Выбрать даты';
+        return t('dates.custom');
       }
     }
-    return 'Выбрать даты';
+    return t('dates.custom');
   };
 
   const hasSelection = startDate && endDate;
@@ -122,7 +132,7 @@ export function DateRangeFilter({ onChange }: DateRangeFilterProps) {
           {/* Date inputs */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="start-date">От</Label>
+              <Label htmlFor="start-date">{t('dates.from')}</Label>
               <Input
                 id="start-date"
                 type="date"
@@ -131,7 +141,7 @@ export function DateRangeFilter({ onChange }: DateRangeFilterProps) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="end-date">До</Label>
+              <Label htmlFor="end-date">{t('dates.to')}</Label>
               <Input
                 id="end-date"
                 type="date"
@@ -145,10 +155,10 @@ export function DateRangeFilter({ onChange }: DateRangeFilterProps) {
           {/* Actions */}
           <div className="flex gap-2 pt-2">
             <Button variant="outline" onClick={handleClear} className="flex-1">
-              Сбросить
+              {t('common.cancel')}
             </Button>
             <Button onClick={handleApply} className="flex-1" disabled={!startDate || !endDate}>
-              Применить
+              {t('common.save')}
             </Button>
           </div>
         </div>

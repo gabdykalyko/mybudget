@@ -26,6 +26,7 @@ Rails.application.routes.draw do
       resources :categories
       resources :accounts
       resources :transactions
+      resources :transfers
       resources :budgets
       resources :goals do
         member do

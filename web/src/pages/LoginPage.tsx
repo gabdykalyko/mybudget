@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Wallet } from 'lucide-react';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import logo from '@/assets/logo.png';
 
 export function LoginPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { signIn, isLoading, error, clearError } = useAuthStore();
   const [email, setEmail] = useState('');
@@ -25,14 +28,15 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-purple-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-purple-50 p-4 relative">
+      <div className="absolute top-4 right-4">
+        <LanguageSwitcher />
+      </div>
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center mb-4">
-            <Wallet className="w-6 h-6 text-white" />
-          </div>
-          <CardTitle className="text-2xl">Вход в BudgetTracker</CardTitle>
-          <CardDescription>Введите свои данные для входа</CardDescription>
+          <img src={logo} alt="MyBudget" className="mx-auto w-16 h-16 mb-4" />
+          <CardTitle className="text-2xl">MyBudget</CardTitle>
+          <CardDescription>{t('auth.signIn')}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -42,7 +46,7 @@ export function LoginPage() {
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t('auth.email')}</Label>
               <Input
                 id="email"
                 type="email"
@@ -53,7 +57,7 @@ export function LoginPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Пароль</Label>
+              <Label htmlFor="password">{t('auth.password')}</Label>
               <Input
                 id="password"
                 type="password"
@@ -64,13 +68,13 @@ export function LoginPage() {
               />
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Вход...' : 'Войти'}
+              {isLoading ? t('common.loading') : t('auth.signIn')}
             </Button>
           </form>
           <div className="mt-6 text-center text-sm text-gray-600">
-            Нет аккаунта?{' '}
+            {t('auth.noAccount')}{' '}
             <Link to="/register" className="text-indigo-600 hover:underline font-medium">
-              Зарегистрироваться
+              {t('auth.register')}
             </Link>
           </div>
         </CardContent>

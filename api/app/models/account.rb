@@ -4,6 +4,8 @@ class Account < ApplicationRecord
   belongs_to :user
   has_many :transactions, dependent: :nullify
   has_many :recurring_transactions, dependent: :nullify
+  has_many :outgoing_transfers, class_name: 'Transfer', foreign_key: 'from_account_id', dependent: :destroy
+  has_many :incoming_transfers, class_name: 'Transfer', foreign_key: 'to_account_id', dependent: :destroy
 
   # Enums
   enum :account_type, { cash: 0, card: 1, savings: 2, investment: 3 }

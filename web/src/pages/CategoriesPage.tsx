@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { categoriesApi } from '@/api/categories';
 import type { Category } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,11 +24,12 @@ const ICONS = [
 ];
 
 export function CategoriesPage() {
+  const { t } = useTranslation();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'expense' | 'income'>('expense');
   const [dialogOpen, setDialogOpen] = useState(false);
-  
+
   // New category form
   const [newName, setNewName] = useState('');
   const [newColor, setNewColor] = useState(COLORS[0]);
@@ -62,28 +64,28 @@ export function CategoriesPage() {
         color: newColor,
         icon: newIcon,
       });
-      toast.success('Категория создана');
+      toast.success(t('common.create'));
       setDialogOpen(false);
       setNewName('');
       fetchCategories();
     } catch (error) {
       console.error('Failed to create category:', error);
-      toast.error('Ошибка при создании категории');
+      toast.error(t('errors.generic'));
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Удалить категорию?')) return;
+    if (!confirm(t('categories.deleteConfirm'))) return;
 
     try {
       await categoriesApi.delete(id);
-      toast.success('Категория удалена');
+      toast.success(t('common.delete'));
       fetchCategories();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { error?: string } } };
-      toast.error(err?.response?.data?.error || 'Ошибка при удалении');
+      toast.error(err?.response?.data?.error || t('errors.generic'));
     }
   };
 
@@ -92,34 +94,34 @@ export function CategoriesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Категории</h1>
-          <p className="text-gray-500">Управление категориями доходов и расходов</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t('categories.title')}</h1>
+          <p className="text-gray-500">{t('categories.title')}</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button>
               <Plus className="w-4 h-4 mr-2" />
-              Добавить
+              {t('common.add')}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Новая категория</DialogTitle>
+              <DialogTitle>{t('categories.newCategory')}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Название</Label>
+                <Label htmlFor="name">{t('categories.name')}</Label>
                 <Input
                   id="name"
-                  placeholder="Название категории"
+                  placeholder={t('categories.name')}
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   required
                 />
               </div>
-              
+
               <div className="space-y-2">
-                <Label>Цвет</Label>
+                <Label>{t('categories.color')}</Label>
                 <div className="flex flex-wrap gap-2">
                   {COLORS.map((color) => (
                     <button
@@ -136,7 +138,7 @@ export function CategoriesPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>Иконка</Label>
+                <Label>{t('categories.icon')}</Label>
                 <div className="flex flex-wrap gap-2">
                   {ICONS.map((icon) => (
                     <button
@@ -144,8 +146,8 @@ export function CategoriesPage() {
                       type="button"
                       onClick={() => setNewIcon(icon)}
                       className={`w-10 h-10 rounded-lg border-2 flex items-center justify-center text-xs ${
-                        newIcon === icon 
-                          ? 'border-indigo-500 bg-indigo-50 text-indigo-600' 
+                        newIcon === icon
+                          ? 'border-indigo-500 bg-indigo-50 text-indigo-600'
                           : 'border-gray-200 hover:border-gray-300'
                       }`}
                     >
@@ -156,7 +158,7 @@ export function CategoriesPage() {
               </div>
 
               <Button type="submit" className="w-full" disabled={saving}>
-                {saving ? 'Сохранение...' : 'Создать'}
+                {saving ? t('common.loading') : t('common.create')}
               </Button>
             </form>
           </DialogContent>
@@ -166,8 +168,8 @@ export function CategoriesPage() {
       {/* Filter */}
       <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
         <TabsList>
-          <TabsTrigger value="expense">Расходы</TabsTrigger>
-          <TabsTrigger value="income">Доходы</TabsTrigger>
+          <TabsTrigger value="expense">{t('categories.expense')}</TabsTrigger>
+          <TabsTrigger value="income">{t('categories.income')}</TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -179,7 +181,7 @@ export function CategoriesPage() {
       ) : categories.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-gray-500">Нет категорий</p>
+            <p className="text-gray-500">{t('categories.noCategories')}</p>
           </CardContent>
         </Card>
       ) : (
