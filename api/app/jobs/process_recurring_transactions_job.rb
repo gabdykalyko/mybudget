@@ -1,0 +1,33 @@
+# frozen_string_literal: true
+
+class ProcessRecurringTransactionsJob < ApplicationJob
+  queue_as :default
+
+  def perform
+    Rails.logger.info "[RecurringTransactions] Starting to process due transactions"
+
+    processed_count = 0
+    error_count = 0
+
+    RecurringTransaction.due.find_each do |recurring|
+      process_recurring_transaction(recurring)
+      processed_count += 1
+    rescue StandardError => e
+      error_count += 1
+      Rails.logger.error "[RecurringTransactions] Failed to process recurring transaction #{recurring.id}: #{e.message}"
+      Rails.logger.error e.backtrace.first(5).join("\n")
+    end
+
+    Rails.logger.info "[RecurringTransactions] Completed: #{processed_count} processed, #{error_count} errors"
+  end
+
+  private
+
+  def process_recurring_transaction(recurring)
+    Rails.logger.info "[RecurringTransactions] Processing recurring transaction #{recurring.id} (#{recurring.description})"
+
+    transaction = recurring.create_transaction!
+
+    Rails.logger.info "[RecurringTransactions] Created transaction #{transaction.id} from recurring #{recurring.id}"
+  end
+end
