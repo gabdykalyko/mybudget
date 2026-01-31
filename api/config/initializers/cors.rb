@@ -7,15 +7,19 @@
 
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do
-    # In development, allow all origins for convenience
-    # In production, you MUST replace this with your actual domains:
-    # origins 'https://your-app.com', 'https://www.your-app.com'
+    # Configure allowed origins via CORS_ORIGINS environment variable
+    # In production, this MUST be set to your actual domains (comma-separated)
+    # Example: CORS_ORIGINS=https://your-app.com,https://www.your-app.com
     #
-    # For Expo/React Native apps, you may need to add:
-    # - Your production web domain
-    # - 'exp://*' for Expo Go
-    # - Your custom app scheme
-    origins ENV.fetch('CORS_ORIGINS', '*').split(',')
+    # In development, defaults to localhost:5173 (Vite dev server)
+    default_origins = Rails.env.production? ? nil : 'http://localhost:5173'
+    cors_origins = ENV['CORS_ORIGINS'] || default_origins
+
+    if cors_origins.nil?
+      raise 'CORS_ORIGINS environment variable must be set in production'
+    end
+
+    origins cors_origins.split(',')
 
     resource '*',
       headers: :any,

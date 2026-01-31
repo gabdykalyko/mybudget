@@ -11,7 +11,7 @@ class RecurringTransaction < ApplicationRecord
 
   # Validations
   validates :amount, presence: true, numericality: { greater_than: 0 }
-  validates :currency, presence: true, inclusion: { in: %w[KZT USD] }
+  validates :currency, presence: true, inclusion: { in: %w[KZT] }
   validates :next_date, presence: true
   validates :frequency, presence: true
 

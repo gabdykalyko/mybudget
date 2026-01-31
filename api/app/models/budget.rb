@@ -9,7 +9,7 @@ class Budget < ApplicationRecord
 
   # Validations
   validates :amount, presence: true, numericality: { greater_than: 0 }
-  validates :currency, presence: true, inclusion: { in: %w[KZT USD] }
+  validates :currency, presence: true, inclusion: { in: %w[KZT] }
   validates :period, presence: true
   validates :start_date, presence: true
   validates :category_id, uniqueness: { scope: :user_id, message: 'already has a budget' }

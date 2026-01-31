@@ -44,10 +44,6 @@ Rails.application.routes.draw do
       get 'analytics/by_period', to: 'analytics#by_period'
       get 'analytics/trends', to: 'analytics#trends'
       get 'analytics/summary', to: 'analytics#summary'
-
-      # Exchange rates
-      get 'exchange_rates', to: 'exchange_rates#index'
-      get 'exchange_rates/convert', to: 'exchange_rates#convert'
     end
   end
 end

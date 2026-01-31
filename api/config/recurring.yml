@@ -5,8 +5,3 @@ process_recurring_transactions:
   class: ProcessRecurringTransactionsJob
   schedule: every day at 1am
   description: Process due recurring transactions and create actual transactions
-
-refresh_exchange_rates:
-  class: RefreshExchangeRatesJob
-  schedule: every 6 hours
-  description: Refresh currency exchange rates from external API

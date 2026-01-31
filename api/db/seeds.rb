@@ -49,14 +49,6 @@ if user.accounts.empty?
     icon: 'piggy-bank'
   )
 
-  user.accounts.create!(
-    name: 'USD Account',
-    account_type: :card,
-    balance: 500,
-    currency: 'USD',
-    color: '#0ea5e9',
-    icon: 'dollar-sign'
-  )
 
   puts "Created #{user.accounts.count} accounts"
 end
@@ -154,25 +146,16 @@ if user.goals.empty?
   )
 
   user.goals.create!(
-    name: 'Emergency Fund',
-    target_amount: 2000,
-    current_amount: 800,
-    currency: 'USD',
+    name: 'Резервный фонд',
+    target_amount: 1_000_000,
+    current_amount: 400_000,
+    currency: 'KZT',
     deadline: nil,
     color: '#22c55e',
     icon: 'shield'
   )
 
   puts "Created #{user.goals.count} goals"
-end
-
-# Create exchange rates
-puts 'Creating exchange rates...'
-ExchangeRate.find_or_create_by!(from_currency: 'USD', to_currency: 'KZT', date: Date.current) do |r|
-  r.rate = 450.0
-end
-ExchangeRate.find_or_create_by!(from_currency: 'KZT', to_currency: 'USD', date: Date.current) do |r|
-  r.rate = 1.0 / 450.0
 end
 
 puts 'Seeding complete!'

@@ -31,9 +31,6 @@ gem "devise-jwt", "~> 0.12"
 # JSON serialization
 gem "jsonapi-serializer", "~> 2.2"
 
-# HTTP requests for exchange rates
-gem "httparty", "~> 0.22"
-
 # Background job processing
 gem "solid_queue", "~> 0.3"
 
