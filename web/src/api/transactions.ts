@@ -9,6 +9,7 @@ export interface TransactionParams {
   currency: 'KZT';
   description?: string;
   transaction_date: string;
+  cashback_amount?: number;
 }
 
 export const transactionsApi = {

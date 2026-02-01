@@ -50,6 +50,7 @@ export function TransactionsPage() {
   const [editCategoryId, setEditCategoryId] = useState('');
   const [editDescription, setEditDescription] = useState('');
   const [editDate, setEditDate] = useState('');
+  const [editCashback, setEditCashback] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -85,6 +86,7 @@ export function TransactionsPage() {
     setEditCategoryId(transaction.category?.id.toString() || '');
     setEditDescription(transaction.description || '');
     setEditDate(transaction.transaction_date);
+    setEditCashback(transaction.cashback_amount?.toString() || '');
     
     // Fetch categories for this type
     try {
@@ -108,6 +110,7 @@ export function TransactionsPage() {
         category_id: parseInt(editCategoryId),
         description: editDescription,
         transaction_date: editDate,
+        cashback_amount: editingTransaction.transaction_type === 'expense' && editCashback ? parseFloat(editCashback) : undefined,
       });
       toast.success(t('common.save'));
       setEditDialogOpen(false);
@@ -252,6 +255,11 @@ export function TransactionsPage() {
                       <p className="text-sm text-gray-400">
                         {formatDate(transaction.transaction_date)}
                       </p>
+                      {transaction.cashback_amount && transaction.cashback_amount > 0 && (
+                        <p className="text-xs text-green-600">
+                          {t('transactions.cashback')}: +{formatCurrency(transaction.cashback_amount, transaction.currency)}
+                        </p>
+                      )}
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -346,6 +354,21 @@ export function TransactionsPage() {
                 placeholder={t('transactions.description')}
               />
             </div>
+
+            {editingTransaction?.transaction_type === 'expense' && (
+              <div className="space-y-2">
+                <Label htmlFor="edit-cashback">{t('transactions.cashback')}</Label>
+                <Input
+                  id="edit-cashback"
+                  type="number"
+                  value={editCashback}
+                  onChange={(e) => setEditCashback(e.target.value)}
+                  placeholder="0"
+                  min="0"
+                  step="1"
+                />
+              </div>
+            )}
 
             <div className="flex gap-2">
               <Button type="button" variant="outline" onClick={() => setEditDialogOpen(false)} className="flex-1">

@@ -2,6 +2,8 @@
 
 class Category < ApplicationRecord
   belongs_to :user, optional: true
+  belongs_to :parent, class_name: 'Category', optional: true
+  has_many :subcategories, class_name: 'Category', foreign_key: :parent_id, dependent: :destroy
   has_many :transactions, dependent: :restrict_with_error
   has_many :budgets, dependent: :destroy
   has_many :recurring_transactions, dependent: :destroy
@@ -13,6 +15,9 @@ class Category < ApplicationRecord
   validates :name, presence: true, length: { maximum: 50 }
   validates :color, presence: true, format: { with: /\A#[0-9A-Fa-f]{6}\z/, message: 'must be a valid hex color' }
   validates :icon, presence: true
+  validate :parent_must_be_same_type
+  validate :parent_cannot_have_parent
+  validate :cannot_be_own_parent
 
   # Scopes
   scope :default_categories, -> { where(is_default: true) }
@@ -20,6 +25,34 @@ class Category < ApplicationRecord
   scope :available_for_user, ->(user_id) { where(user_id: [nil, user_id]).or(where(is_default: true)) }
   scope :expenses, -> { where(category_type: :expense) }
   scope :incomes, -> { where(category_type: :income) }
+  scope :top_level, -> { where(parent_id: nil) }
+  scope :subcategories_of, ->(parent_id) { where(parent_id: parent_id) }
+
+  private
+
+  def parent_must_be_same_type
+    return unless parent.present?
+
+    if category_type != parent.category_type
+      errors.add(:parent, 'must be the same type (expense/income)')
+    end
+  end
+
+  def parent_cannot_have_parent
+    return unless parent.present?
+
+    if parent.parent_id.present?
+      errors.add(:parent, 'cannot be a subcategory (only one level deep allowed)')
+    end
+  end
+
+  def cannot_be_own_parent
+    return unless parent_id.present?
+
+    if parent_id == id
+      errors.add(:parent, 'cannot be itself')
+    end
+  end
 
   # Default categories data
   DEFAULT_EXPENSE_CATEGORIES = [

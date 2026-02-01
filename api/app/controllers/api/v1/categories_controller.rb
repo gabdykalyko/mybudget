@@ -6,7 +6,7 @@ module Api
       before_action :set_category, only: [:show, :update, :destroy]
 
       def index
-        categories = current_user.categories.order(:category_type, :name)
+        categories = current_user.categories.top_level.includes(:subcategories).order(:category_type, :name)
 
         if params[:type].present?
           categories = categories.where(category_type: params[:type])
@@ -53,7 +53,7 @@ module Api
       end
 
       def category_params
-        params.require(:category).permit(:name, :category_type, :color, :icon)
+        params.require(:category).permit(:name, :category_type, :color, :icon, :parent_id)
       end
     end
   end

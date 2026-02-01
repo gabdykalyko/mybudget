@@ -12,8 +12,22 @@ export const categoriesApi = {
     category_type: 'expense' | 'income';
     color: string;
     icon: string;
+    parent_id?: number | null;
   }): Promise<Category> => {
     const response = await api.post('/categories', { category: params });
+    return response.data;
+  },
+
+  update: async (
+    id: number,
+    params: {
+      name?: string;
+      color?: string;
+      icon?: string;
+      parent_id?: number | null;
+    }
+  ): Promise<Category> => {
+    const response = await api.patch(`/categories/${id}`, { category: params });
     return response.data;
   },
 
@@ -21,6 +35,7 @@ export const categoriesApi = {
     await api.delete(`/categories/${id}`);
   },
 };
+
 
 
 

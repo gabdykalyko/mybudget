@@ -12,6 +12,9 @@ export interface Category {
   category_type: 'expense' | 'income';
   color: string;
   icon: string;
+  is_default?: boolean;
+  parent_id?: number | null;
+  subcategories?: Category[];
 }
 
 export interface Account {
@@ -35,6 +38,7 @@ export interface Transaction {
   created_at: string;
   category: Category | null;
   account: Account | null;
+  cashback_amount: number | null;
 }
 
 export interface Budget {

@@ -13,6 +13,10 @@ class TransactionSerializer
     transaction.converted_amount.to_f
   end
 
+  attribute :cashback_amount do |transaction|
+    transaction.cashback_amount&.to_f
+  end
+
   attribute :category do |transaction|
     next nil unless transaction.category
     

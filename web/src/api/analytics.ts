@@ -4,6 +4,8 @@ import type { DashboardData } from '@/types';
 export type SummaryData = {
   income: number;
   expense: number;
+  cashback: number;
+  net_expense: number;
   balance: number;
   transaction_count: number;
   period: {

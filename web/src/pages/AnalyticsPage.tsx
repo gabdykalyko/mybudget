@@ -53,8 +53,23 @@ interface CategoryData {
   category_id: number;
   category_name: string;
   category_color: string;
+  category_icon?: string;
+  parent_id: number | null;
+  parent_name?: string;
+  parent_color?: string;
+  parent_icon?: string;
   amount: number;
   percentage: number;
+}
+
+interface GroupedCategory {
+  id: number | string;
+  name: string;
+  color: string;
+  icon?: string;
+  amount: number;
+  percentage: number;
+  subcategories: CategoryData[];
 }
 
 interface PeriodData {
@@ -122,6 +137,57 @@ export function AnalyticsPage() {
     ? ((summary.balance / summary.income) * 100).toFixed(1)
     : '0';
 
+  // Group categories by parent
+  const groupedCategories: GroupedCategory[] = (() => {
+    const groups: Map<string, GroupedCategory> = new Map();
+
+    categoryData.forEach((item) => {
+      if (item.parent_id) {
+        // This is a subcategory
+        const parentKey = `parent-${item.parent_id}`;
+        if (!groups.has(parentKey)) {
+          groups.set(parentKey, {
+            id: parentKey,
+            name: item.parent_name || 'Unknown',
+            color: item.parent_color || item.category_color,
+            icon: item.parent_icon,
+            amount: 0,
+            percentage: 0,
+            subcategories: [],
+          });
+        }
+        const group = groups.get(parentKey)!;
+        group.subcategories.push(item);
+        group.amount += item.amount;
+      } else {
+        // This is a top-level category
+        const key = `cat-${item.category_id}`;
+        if (!groups.has(key)) {
+          groups.set(key, {
+            id: item.category_id,
+            name: item.category_name,
+            color: item.category_color,
+            icon: item.category_icon,
+            amount: item.amount,
+            percentage: item.percentage,
+            subcategories: [],
+          });
+        }
+      }
+    });
+
+    // Calculate percentages for groups
+    const result = Array.from(groups.values());
+    result.forEach((group) => {
+      group.percentage = total > 0 ? Math.round((group.amount / total) * 1000) / 10 : 0;
+      // Sort subcategories by amount
+      group.subcategories.sort((a, b) => b.amount - a.amount);
+    });
+
+    // Sort groups by amount
+    return result.sort((a, b) => b.amount - a.amount);
+  })();
+
   const activeBudgets = budgets.filter(b => b.period === 'monthly');
   const exceededBudgets = activeBudgets.filter(b => b.exceeded);
 
@@ -131,6 +197,38 @@ export function AnalyticsPage() {
       <div>
         <h1 className="text-2xl font-bold text-foreground">{t('analytics.title')}</h1>
         <p className="text-muted-foreground">{t('analytics.subtitle')}</p>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap gap-4 items-center">
+        <Tabs value={type} onValueChange={(v) => setType(v as typeof type)}>
+          <TabsList>
+            <TabsTrigger value="expense">{t('transactions.expense')}</TabsTrigger>
+            <TabsTrigger value="income">{t('transactions.income')}</TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        <DateRangeFilter onChange={setDateRange} />
+
+        <Select value={accountFilter} onValueChange={setAccountFilter}>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder={t('common.all')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t('common.all')}</SelectItem>
+            {accounts.map((account) => {
+              const Icon = getAccountIcon(account.account_type);
+              return (
+                <SelectItem key={account.id} value={account.id.toString()}>
+                  <div className="flex items-center gap-2">
+                    <Icon className="w-4 h-4" style={{ color: account.color }} />
+                    {account.name}
+                  </div>
+                </SelectItem>
+              );
+            })}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Summary Cards */}
@@ -183,6 +281,11 @@ export function AnalyticsPage() {
                 <p className="text-2xl font-bold text-red-600">
                   {formatCurrency(summary?.expense || 0)}
                 </p>
+                {(summary?.cashback || 0) > 0 && (
+                  <p className="text-xs text-green-600 mt-1">
+                    {t('analytics.cashbackEarned')}: +{formatCurrency(summary?.cashback || 0)}
+                  </p>
+                )}
               </div>
               <div className="h-12 w-12 rounded-full bg-red-100 flex items-center justify-center">
                 <ArrowDownRight className="h-6 w-6 text-red-600" />
@@ -310,38 +413,6 @@ export function AnalyticsPage() {
         </Card>
       )}
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-4 items-center">
-        <Tabs value={type} onValueChange={(v) => setType(v as typeof type)}>
-          <TabsList>
-            <TabsTrigger value="expense">{t('transactions.expense')}</TabsTrigger>
-            <TabsTrigger value="income">{t('transactions.income')}</TabsTrigger>
-          </TabsList>
-        </Tabs>
-
-        <DateRangeFilter onChange={setDateRange} />
-
-        <Select value={accountFilter} onValueChange={setAccountFilter}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder={t('common.all')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t('common.all')}</SelectItem>
-            {accounts.map((account) => {
-              const Icon = getAccountIcon(account.account_type);
-              return (
-                <SelectItem key={account.id} value={account.id.toString()}>
-                  <div className="flex items-center gap-2">
-                    <Icon className="w-4 h-4" style={{ color: account.color }} />
-                    {account.name}
-                  </div>
-                </SelectItem>
-              );
-            })}
-          </SelectContent>
-        </Select>
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Pie Chart - By Category */}
         <Card>
@@ -406,26 +477,51 @@ export function AnalyticsPage() {
               <div className="h-64 flex items-center justify-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
               </div>
-            ) : categoryData.length === 0 ? (
+            ) : groupedCategories.length === 0 ? (
               <div className="h-64 flex items-center justify-center text-muted-foreground">
                 {t('analytics.noDataPeriod')}
               </div>
             ) : (
-              <div className="space-y-3 max-h-80 overflow-y-auto">
-                {categoryData.map((item, index) => (
-                  <div key={item.category_id} className="flex items-center justify-between py-2 border-b last:border-b-0">
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm text-muted-foreground w-6">{index + 1}.</span>
-                      <div
-                        className="w-4 h-4 rounded-full"
-                        style={{ backgroundColor: item.category_color }}
-                      />
-                      <span className="font-medium">{item.category_name}</span>
+              <div className="space-y-1 max-h-80 overflow-y-auto">
+                {groupedCategories.map((group, index) => (
+                  <div key={group.id}>
+                    {/* Parent/Main Category Row */}
+                    <div className="flex items-center justify-between py-2 border-b">
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm text-muted-foreground w-6">{index + 1}.</span>
+                        <div
+                          className="w-4 h-4 rounded-full"
+                          style={{ backgroundColor: group.color }}
+                        />
+                        <span className="font-medium">{group.name}</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-semibold">{formatCurrency(group.amount)}</div>
+                        <div className="text-xs text-muted-foreground">{group.percentage}%</div>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <div className="font-semibold">{formatCurrency(item.amount)}</div>
-                      <div className="text-xs text-muted-foreground">{item.percentage}%</div>
-                    </div>
+                    {/* Subcategories */}
+                    {group.subcategories.length > 0 && (
+                      <div className="ml-9 border-l-2 border-gray-100">
+                        {group.subcategories.map((sub) => (
+                          <div
+                            key={sub.category_id}
+                            className="flex items-center justify-between py-1.5 pl-3 text-sm"
+                          >
+                            <div className="flex items-center gap-2">
+                              <div
+                                className="w-3 h-3 rounded-full"
+                                style={{ backgroundColor: sub.category_color }}
+                              />
+                              <span className="text-muted-foreground">{sub.category_name}</span>
+                            </div>
+                            <div className="text-right">
+                              <span className="text-muted-foreground">{formatCurrency(sub.amount)}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

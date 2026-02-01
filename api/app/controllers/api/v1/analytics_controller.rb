@@ -27,15 +27,25 @@ module Api
         category_ids = by_category.keys
         categories = Category.where(id: category_ids).index_by(&:id)
 
+        # Also fetch parent categories for subcategories
+        parent_ids = categories.values.map(&:parent_id).compact.uniq
+        parent_categories = Category.where(id: parent_ids).index_by(&:id)
+
         result = by_category.map do |category_id, amount|
           category = categories[category_id]
           next unless category
+
+          parent = category.parent_id ? parent_categories[category.parent_id] : nil
 
           {
             category_id: category_id,
             category_name: category.name,
             category_color: category.color,
             category_icon: category.icon,
+            parent_id: category.parent_id,
+            parent_name: parent&.name,
+            parent_color: parent&.color,
+            parent_icon: parent&.icon,
             amount: amount.to_f,
             percentage: 0
           }
@@ -92,11 +102,14 @@ module Api
 
         income = transactions.incomes.sum(:converted_amount)
         expense = transactions.expenses.sum(:converted_amount)
+        cashback = transactions.expenses.sum(:cashback_amount)
 
         render json: {
           income: income.to_f,
           expense: expense.to_f,
-          balance: (income - expense).to_f,
+          cashback: cashback.to_f,
+          net_expense: (expense - cashback).to_f,
+          balance: (income - expense + cashback).to_f,
           transaction_count: transactions.count,
           period: { start_date: start_date, end_date: end_date }
         }
@@ -107,11 +120,12 @@ module Api
       def calculate_balance
         income = current_user.transactions.incomes.sum(:converted_amount)
         expense = current_user.transactions.expenses.sum(:converted_amount)
+        accounts_balance = current_user.accounts.sum(:balance)
 
         {
           total_income: income.to_f,
           total_expense: expense.to_f,
-          balance: (income - expense).to_f,
+          balance: accounts_balance.to_f,
           currency: current_user.default_currency
         }
       end

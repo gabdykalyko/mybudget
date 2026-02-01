@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_01_31_155614) do
+ActiveRecord::Schema[7.2].define(version: 2026_02_01_175723) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -50,7 +50,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_31_155614) do
     t.boolean "is_default", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "parent_id"
+    t.index ["parent_id"], name: "index_categories_on_parent_id"
     t.index ["user_id", "category_type"], name: "index_categories_on_user_id_and_category_type"
+    t.index ["user_id", "parent_id"], name: "index_categories_on_user_id_and_parent_id"
     t.index ["user_id"], name: "index_categories_on_user_id"
   end
 
@@ -238,6 +241,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_31_155614) do
     t.date "transaction_date", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "cashback_amount", precision: 15, scale: 2
     t.index ["account_id"], name: "index_transactions_on_account_id"
     t.index ["category_id"], name: "index_transactions_on_category_id"
     t.index ["user_id", "category_id", "transaction_date"], name: "idx_transactions_user_category_date"
@@ -280,6 +284,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_31_155614) do
   add_foreign_key "accounts", "users"
   add_foreign_key "budgets", "categories"
   add_foreign_key "budgets", "users"
+  add_foreign_key "categories", "categories", column: "parent_id"
   add_foreign_key "categories", "users"
   add_foreign_key "goals", "users"
   add_foreign_key "recurring_transactions", "accounts"

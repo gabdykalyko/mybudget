@@ -64,7 +64,8 @@
     "addFirst": "Add your first transaction to track finances",
     "deleteConfirm": "Delete this transaction?",
     "editTransaction": "Edit transaction",
-    "saveChanges": "Save changes"
+    "saveChanges": "Save changes",
+    "cashback": "Cashback"
   },
   "accounts": {
     "title": "Accounts",
@@ -112,11 +113,16 @@
     "expense": "Expense",
     "income": "Income",
     "newCategory": "New category",
+    "editCategory": "Edit category",
     "name": "Name",
     "color": "Color",
     "icon": "Icon",
     "noCategories": "No categories",
-    "deleteConfirm": "Delete this category?"
+    "deleteConfirm": "Delete this category?",
+    "parentCategory": "Parent category",
+    "noParent": "No parent (top-level)",
+    "subcategories": "subcategories",
+    "addSubcategory": "Add subcategory"
   },
   "analytics": {
     "title": "Analytics",
@@ -125,10 +131,12 @@
     "incomeTooltip": "Total money received during this period",
     "expenses": "Expenses",
     "expensesTooltip": "Total money spent during this period",
+    "cashbackEarned": "Cashback earned",
+    "netExpense": "Net expense",
     "savings": "Savings",
-    "savingsTooltip": "Income minus expenses. Positive = saved, negative = overspent",
+    "savingsTooltip": "Income minus expenses plus cashback. Positive = saved, negative = overspent",
     "savingsRate": "Savings rate",
-    "savingsRateTooltip": "Percentage of income saved: (Income - Expenses) / Income. 20%+ is good, negative means overspending",
+    "savingsRateTooltip": "Percentage of income saved: (Income - Expenses + Cashback) / Income. 20%+ is good, negative means overspending",
     "budgetVsActual": "Budget vs Actual",
     "exceeded": "exceeded",
     "used": "used",

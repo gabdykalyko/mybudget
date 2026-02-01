@@ -59,7 +59,7 @@ module Api
       end
 
       def transaction_params
-        params.require(:transaction).permit(:account_id, :category_id, :transaction_type, :amount, :currency, :description, :transaction_date)
+        params.require(:transaction).permit(:account_id, :category_id, :transaction_type, :amount, :currency, :description, :transaction_date, :cashback_amount)
       end
     end
   end
