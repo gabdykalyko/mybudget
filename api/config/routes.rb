@@ -47,4 +47,9 @@ Rails.application.routes.draw do
       get 'analytics/summary', to: 'analytics#summary'
     end
   end
+
+  # The React app is built into public/. Any other non-API HTML request gets its index.html,
+  # so client-side routes (e.g. /transactions) survive a page reload.
+  get '*path', to: 'spa#index', constraints: ->(req) { !req.path.start_with?('/api/') && req.format.html? }
+  root 'spa#index'
 end

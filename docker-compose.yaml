@@ -1,0 +1,34 @@
+# Coolify (Docker Compose build pack): the app plus its own Postgres.
+# SERVICE_PASSWORD_* / SERVICE_BASE64_* are Coolify magic variables: generated once, kept across deploys.
+services:
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://budget:${SERVICE_PASSWORD_POSTGRES}@db:5432/budget
+      SECRET_KEY_BASE: ${SERVICE_BASE64_128_RAILS}
+      DEVISE_JWT_SECRET_KEY: ${SERVICE_BASE64_128_JWT}
+      CORS_ORIGINS: https://budget.hokage.dev
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      RAILS_LOG_LEVEL: info
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: budget
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      POSTGRES_DB: budget
+    volumes:
+      - budget-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U budget -d budget"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  budget-pg-data:

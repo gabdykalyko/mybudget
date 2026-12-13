@@ -1,0 +1,9 @@
+.git
+web/node_modules
+web/dist
+web/.env*
+api/log/*
+api/tmp/*
+api/.env*
+api/config/master.key
+api/spec

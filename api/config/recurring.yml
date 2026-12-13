@@ -1,7 +1,0 @@
-# Recurring job schedule for Solid Queue
-# Jobs are executed based on cron-like schedules
-
-process_recurring_transactions:
-  class: ProcessRecurringTransactionsJob
-  schedule: every day at 1am
-  description: Process due recurring transactions and create actual transactions

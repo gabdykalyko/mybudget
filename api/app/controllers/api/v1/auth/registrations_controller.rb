@@ -5,8 +5,16 @@ module Api
     module Auth
       class RegistrationsController < Devise::RegistrationsController
         respond_to :json
+        before_action :ensure_signup_open, only: :create
 
         private
+
+        # A personal instance on the open internet: set ALLOW_SIGNUP=false once the family has accounts.
+        def ensure_signup_open
+          return unless ENV['ALLOW_SIGNUP'] == 'false'
+
+          render json: { errors: ['Регистрация закрыта'] }, status: :forbidden
+        end
 
         def respond_with(resource, _opts = {})
           if resource.persisted?
