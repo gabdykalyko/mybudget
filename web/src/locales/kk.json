@@ -186,5 +186,22 @@
     "generic": "Бірдеңе дұрыс болмады",
     "networkError": "Желі қатесі",
     "unauthorized": "Сессия аяқталды, қайта кіріңіз"
+  },
+  "telegram": {
+    "or": "немесе",
+    "loginButton": "Telegram арқылы кіру",
+    "waiting": "Telegram-да растауды күтудеміз…",
+    "waitingHint": "Ботты ашып, «Start», содан кейін «Подтвердить» батырмасын басыңыз да, осында оралыңыз.",
+    "openAgain": "Telegram-ды қайта ашу",
+    "done": "Дайын, кіріп жатырмыз…",
+    "rejected": "Кіру Telegram-да тоқтатылды.",
+    "expired": "Уақыт бітті. Қайталап көріңіз.",
+    "linkDescription": "Telegram арқылы құпиясөзсіз кіріңіз.",
+    "linkButton": "Telegram-ды байланыстыру",
+    "linked": "Telegram байланыстырылған",
+    "linkedToast": "Telegram байланыстырылды",
+    "unlink": "Ажырату",
+    "unlinkConfirm": "Telegram-ды ажырату керек пе? Тек email мен құпиясөз арқылы кіре аласыз.",
+    "noEmail": "Көрсетілмеген (Telegram арқылы кіру)"
   }
 }

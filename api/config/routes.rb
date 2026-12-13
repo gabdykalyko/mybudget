@@ -4,6 +4,8 @@ Rails.application.routes.draw do
   # Health check
   get 'up' => 'rails/health#show', as: :rails_health_check
 
+  post 'telegram/webhook', to: 'telegram_webhook#create'
+
   namespace :api do
     namespace :v1 do
       # Authentication
@@ -18,6 +20,12 @@ Rails.application.routes.draw do
                    sessions: 'api/v1/auth/sessions',
                    registrations: 'api/v1/auth/registrations'
                  }
+
+      # Telegram login (public) and linking (signed in)
+      get 'auth/telegram/status', to: 'auth/telegram#status_info'
+      post 'auth/telegram', to: 'auth/telegram#create'
+      get 'auth/telegram/:token', to: 'auth/telegram#show'
+      resource :telegram_link, only: [:create, :destroy], path: 'user/telegram'
 
       # Current user
       resource :user, only: [:show, :update]

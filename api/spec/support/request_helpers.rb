@@ -14,3 +14,7 @@ end
 RSpec.configure do |config|
   config.include RequestHelpers, type: :request
 end
+
+RSpec.configure do |config|
+  config.include ActiveSupport::Testing::TimeHelpers
+end

@@ -7,12 +7,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { TelegramAuthButton } from '@/components/TelegramAuthButton';
 import logo from '@/assets/logo.png';
 
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { signIn, isLoading, error, clearError } = useAuthStore();
+  const { signIn, isLoading, error, clearError, setSession } = useAuthStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -71,6 +72,19 @@ export function LoginPage() {
               {isLoading ? t('common.loading') : t('auth.signIn')}
             </Button>
           </form>
+          <div className="my-4 flex items-center gap-3 text-xs uppercase text-muted-foreground">
+            <div className="h-px flex-1 bg-border" />
+            {t('telegram.or')}
+            <div className="h-px flex-1 bg-border" />
+          </div>
+          <TelegramAuthButton
+            onDone={(result) => {
+              if (result.token && result.user) {
+                setSession(result.token, result.user);
+                navigate('/');
+              }
+            }}
+          />
           <div className="mt-6 text-center text-sm text-gray-600">
             {t('auth.noAccount')}{' '}
             <Link to="/register" className="text-indigo-600 hover:underline font-medium">

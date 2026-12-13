@@ -1,9 +1,11 @@
 export interface User {
   id: number;
-  email: string;
+  email: string | null; // null for accounts created through Telegram
   name: string;
   default_currency: 'KZT';
   created_at: string;
+  telegram_linked: boolean;
+  telegram_username: string | null;
 }
 
 export interface Category {

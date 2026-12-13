@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_02_01_175723) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_14_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -229,6 +229,20 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_01_175723) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "telegram_logins", force: :cascade do |t|
+    t.string "token", null: false
+    t.string "poll_secret_digest", null: false
+    t.string "purpose", default: "login", null: false
+    t.string "status", default: "pending", null: false
+    t.bigint "user_id"
+    t.string "client_info"
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_telegram_logins_on_token", unique: true
+    t.index ["user_id"], name: "index_telegram_logins_on_user_id"
+  end
+
   create_table "transactions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "account_id"
@@ -277,8 +291,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_01_175723) do
     t.string "default_currency"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "telegram_id"
+    t.string "telegram_username"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["telegram_id"], name: "index_users_on_telegram_id", unique: true
   end
 
   add_foreign_key "accounts", "users"
@@ -296,6 +313,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_01_175723) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "telegram_logins", "users", on_delete: :cascade
   add_foreign_key "transactions", "accounts"
   add_foreign_key "transactions", "categories"
   add_foreign_key "transactions", "users"

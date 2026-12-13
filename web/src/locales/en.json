@@ -186,5 +186,22 @@
     "generic": "Something went wrong",
     "networkError": "Network error",
     "unauthorized": "Session expired, please login again"
+  },
+  "telegram": {
+    "or": "or",
+    "loginButton": "Sign in with Telegram",
+    "waiting": "Waiting for confirmation in Telegram…",
+    "waitingHint": "Open the bot, tap “Start”, then “Подтвердить”, and come back here.",
+    "openAgain": "Open Telegram again",
+    "done": "Done, signing you in…",
+    "rejected": "Sign-in was cancelled in Telegram.",
+    "expired": "Time ran out. Please try again.",
+    "linkDescription": "Sign in without a password through Telegram.",
+    "linkButton": "Connect Telegram",
+    "linked": "Telegram connected",
+    "linkedToast": "Telegram connected",
+    "unlink": "Disconnect",
+    "unlinkConfirm": "Disconnect Telegram? You will only be able to sign in with email and password.",
+    "noEmail": "Not set (signed in with Telegram)"
   }
 }

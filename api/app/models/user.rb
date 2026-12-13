@@ -16,12 +16,36 @@ class User < ApplicationRecord
   has_many :goals, dependent: :destroy
   has_many :transfers, dependent: :destroy
 
+  has_many :telegram_logins, dependent: :delete_all
+
+  # Telegram-only accounts have no real email: Devise needs a unique one, so they get a
+  # placeholder on the reserved .invalid TLD, which can never receive mail.
+  PLACEHOLDER_EMAIL_DOMAIN = 'telegram.invalid'
+
   # Validations
   validates :name, presence: true, length: { maximum: 100 }
+  validates :telegram_id, uniqueness: true, allow_nil: true
   validates :default_currency, presence: true, inclusion: { in: %w[KZT] }
 
   # Defaults
   after_initialize :set_defaults, if: :new_record?
+
+  def self.from_telegram!(from)
+    find_by(telegram_id: from['id']) || create!(
+      telegram_id: from['id'],
+      telegram_username: from['username'],
+      name: [from['first_name'], from['last_name']].compact.join(' ').presence || from['username'] || 'Telegram',
+      email: "tg#{from['id']}@#{PLACEHOLDER_EMAIL_DOMAIN}",
+      password: Devise.friendly_token(32)
+    ).tap do |user|
+      Category.create_defaults_for_user(user)
+      Account.create_defaults_for_user(user)
+    end
+  end
+
+  def real_email?
+    !email.to_s.end_with?("@#{PLACEHOLDER_EMAIL_DOMAIN}")
+  end
 
   private
 

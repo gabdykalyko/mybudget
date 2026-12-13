@@ -8,6 +8,8 @@ services:
       SECRET_KEY_BASE: ${SERVICE_BASE64_128_RAILS}
       DEVISE_JWT_SECRET_KEY: ${SERVICE_BASE64_128_JWT}
       CORS_ORIGINS: https://budget.hokage.dev
+      APP_URL: https://budget.hokage.dev
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
       RAILS_LOG_LEVEL: info
     depends_on:

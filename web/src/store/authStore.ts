@@ -13,6 +13,8 @@ interface AuthState {
   signOut: () => Promise<void>;
   loadUser: () => Promise<void>;
   clearError: () => void;
+  setSession: (token: string, user: User) => void;
+  setUser: (user: User) => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -81,6 +83,14 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   clearError: () => set({ error: null }),
+
+  // After "Войти через Telegram": the server hands out the same JWT as a password sign in.
+  setSession: (token, user) => {
+    localStorage.setItem('token', token);
+    set({ user, isAuthenticated: true, isLoading: false, error: null });
+  },
+
+  setUser: (user) => set({ user }),
 }));
 
 
