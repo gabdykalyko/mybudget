@@ -5,6 +5,9 @@ class Transaction < ApplicationRecord
   belongs_to :account, optional: true
   belongs_to :category
 
+  include OwnedReferences
+  validates_owned :account
+
   # Enums
   enum :transaction_type, { expense: 0, income: 1 }
 

@@ -5,6 +5,9 @@ class RecurringTransaction < ApplicationRecord
   belongs_to :account, optional: true
   belongs_to :category
 
+  include OwnedReferences
+  validates_owned :account, :category
+
   # Enums
   enum :transaction_type, { expense: 0, income: 1 }
   enum :frequency, { daily: 0, weekly: 1, monthly: 2, yearly: 3 }

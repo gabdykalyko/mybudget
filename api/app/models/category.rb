@@ -3,6 +3,9 @@
 class Category < ApplicationRecord
   belongs_to :user, optional: true
   belongs_to :parent, class_name: 'Category', optional: true
+
+  include OwnedReferences
+  validates_owned :parent
   has_many :subcategories, class_name: 'Category', foreign_key: :parent_id, dependent: :destroy
   has_many :transactions, dependent: :restrict_with_error
   has_many :budgets, dependent: :destroy

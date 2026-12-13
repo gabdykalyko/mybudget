@@ -5,6 +5,8 @@ module Api
     module Auth
       class RegistrationsController < Devise::RegistrationsController
         respond_to :json
+        rate_limit to: 10, within: 3.minutes, only: :create,
+                   with: -> { render json: { errors: ['Слишком много попыток. Попробуйте через пару минут.'] }, status: :too_many_requests }
         before_action :ensure_signup_open, only: :create
 
         private

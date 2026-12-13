@@ -4,6 +4,9 @@ class Budget < ApplicationRecord
   belongs_to :user
   belongs_to :category
 
+  include OwnedReferences
+  validates_owned :category
+
   # Enums
   enum :period, { monthly: 0, weekly: 1, yearly: 2 }
 
