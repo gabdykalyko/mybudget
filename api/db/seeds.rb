@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+# Demo data with a well-known password: never on a real server (db:prepare seeds a fresh production DB).
+return if Rails.env.production?
+
 puts 'Creating test user...'
 
 user = User.find_or_create_by!(email: 'test@example.com') do |u|
