@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,7 +32,12 @@ export function LoginPage() {
               }
             }}
           />
-          <p className="text-center text-xs text-muted-foreground">{t('telegram.footnote')}</p>
+          <p className="text-center text-xs text-muted-foreground">
+            {t('telegram.footnote')}{' '}
+            <Link to="/privacy" className="underline hover:text-foreground">
+              {t('telegram.privacy')}
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </div>

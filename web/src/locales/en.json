@@ -166,7 +166,11 @@
     "currency": "Currency",
     "notifications": "Notifications",
     "about": "About",
-    "version": "Version"
+    "version": "Version",
+    "deleteTitle": "Delete account",
+    "deleteDescription": "Your account and all your data — accounts, transactions, categories, budgets and goals — will be deleted for good. This cannot be undone.",
+    "deleteButton": "Delete account for good",
+    "deleteConfirm": "Delete your account and all data for good? This cannot be undone."
   },
   "dates": {
     "today": "Today",
@@ -197,6 +201,7 @@
     "expired": "Time ran out. Please try again.",
     "intro": "Sign in and sign up with Telegram — no passwords",
     "footnote": "New here? Your account is created when you confirm in Telegram.",
-    "signedInWith": "Signed in with Telegram"
+    "signedInWith": "Signed in with Telegram",
+    "privacy": "Privacy policy"
   }
 }

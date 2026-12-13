@@ -15,6 +15,12 @@ module Api
         end
       end
 
+      # Deletes the account and all its data for good. The JWT dies with the user.
+      def destroy
+        current_user.erase!
+        head :no_content
+      end
+
       private
 
       def user_params

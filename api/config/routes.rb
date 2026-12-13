@@ -21,7 +21,7 @@ Rails.application.routes.draw do
       get 'auth/telegram/:token', to: 'auth/telegram#show'
 
       # Current user
-      resource :user, only: [:show, :update]
+      resource :user, only: [:show, :update, :destroy]
 
       # Resources
       resources :categories

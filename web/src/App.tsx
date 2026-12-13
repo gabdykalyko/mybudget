@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { useAuthStore } from '@/store/authStore';
 import { Layout } from '@/components/Layout';
 import { LoginPage } from '@/pages/LoginPage';
+import { PrivacyPage } from '@/pages/PrivacyPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { TransactionsPage } from '@/pages/TransactionsPage';
 import { NewTransactionPage } from '@/pages/NewTransactionPage';
@@ -68,6 +69,7 @@ export default function App() {
           }
         />
         <Route path="/register" element={<Navigate to="/login" replace />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
 
         {/* Protected routes */}
         <Route

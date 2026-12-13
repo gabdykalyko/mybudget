@@ -12,6 +12,11 @@ export const authApi = {
     return response.data;
   },
 
+  // Deletes the account and all its data, for good.
+  deleteAccount: async (): Promise<void> => {
+    await api.delete('/user');
+  },
+
   getCurrentUser: async (): Promise<User> => {
     const response = await api.get('/user');
     return response.data;

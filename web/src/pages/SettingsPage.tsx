@@ -14,9 +14,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { User, Globe, LogOut, Languages } from 'lucide-react';
+import { User, Globe, LogOut, Languages, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const LANGUAGES = [
   { code: 'en', name: 'English', flag: '🇬🇧' },
@@ -49,6 +49,22 @@ export function SettingsPage() {
       toast.error(t('errors.generic'));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    if (!confirm(t('settings.deleteConfirm'))) return;
+    setDeleting(true);
+    try {
+      await authApi.deleteAccount();
+      localStorage.removeItem('token');
+      useAuthStore.setState({ user: null, isAuthenticated: false });
+      navigate('/login');
+    } catch {
+      toast.error(t('errors.generic'));
+      setDeleting(false);
     }
   };
 
@@ -156,9 +172,28 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
+      {/* Delete account */}
+      <Card className="border-red-200">
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <Trash2 className="w-5 h-5 text-red-500" />
+            <CardTitle>{t('settings.deleteTitle')}</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">{t('settings.deleteDescription')}</p>
+          <Button variant="destructive" onClick={handleDeleteAccount} disabled={deleting}>
+            {deleting ? t('common.loading') : t('settings.deleteButton')}
+          </Button>
+        </CardContent>
+      </Card>
+
       {/* App Info */}
       <div className="text-center text-sm text-muted-foreground py-4">
-        MyBudget v1.0.0
+        MyBudget v1.0.0 ·{' '}
+        <Link to="/privacy" className="underline hover:text-foreground">
+          {t('telegram.privacy')}
+        </Link>
       </div>
     </div>
   );

@@ -44,6 +44,19 @@ class User < ApplicationRecord
     end
   end
 
+  # "Удалить аккаунт": everything the person ever entered, gone at once. Plain deletes in
+  # dependency order: the model callbacks would recompute balances of accounts that are
+  # about to disappear, and categories refuse to go while transactions point at them.
+  def erase!
+    transaction do
+      [transactions, transfers, recurring_transactions, budgets, goals, accounts].each(&:delete_all)
+      categories.update_all(parent_id: nil)
+      categories.delete_all
+      telegram_logins.delete_all
+      self.class.where(id: id).delete_all
+    end
+  end
+
   def real_email?
     !email.to_s.end_with?("@#{PLACEHOLDER_EMAIL_DOMAIN}")
   end
