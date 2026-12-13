@@ -24,7 +24,7 @@ module Telegram
       return unless message.dig('chat', 'type') == 'private'
 
       chat_id = message.dig('chat', 'id')
-      token = message['text'].to_s[%r{\A/start (?:login|link)_([A-Za-z0-9_-]{32})\z}, 1]
+      token = message['text'].to_s[%r{\A/start login_([A-Za-z0-9_-]{32})\z}, 1]
       login = token && TelegramLogin.find_by(token: token)
 
       if login&.pending?
@@ -37,7 +37,7 @@ module Telegram
     end
 
     def ask_to_confirm(chat_id, login)
-      action = login.purpose == 'link' ? "Привязать этот Telegram к аккаунту #{login.user.name}?" : 'Войти на budget.hokage.dev?'
+      action = 'Войти на budget.hokage.dev?'
       device = login.client_info.present? ? "\nУстройство: #{login.client_info}" : ''
       Client.call('sendMessage', chat_id: chat_id,
                                  text: "🔐 #{action}#{device}\n\nЕсли вы не нажимали «Войти через Telegram» — нажмите «Это не я».",
@@ -67,22 +67,13 @@ module Telegram
     end
 
     def confirm(login, from)
-      if login.purpose == 'link'
-        owner = User.find_by(telegram_id: from['id'])
-        return '⚠️ Этот Telegram уже привязан к другому аккаунту.' if owner && owner != login.user
-
-        login.user.update!(telegram_id: from['id'], telegram_username: from['username'])
-        login.update!(status: 'confirmed')
-        '✅ Telegram привязан. Теперь можно входить без пароля.'
-      else
-        if ENV['ALLOW_SIGNUP'] == 'false' && !User.exists?(telegram_id: from['id'])
-          login.update!(status: 'rejected')
-          return '🚫 Регистрация новых пользователей сейчас закрыта.'
-        end
-
-        login.update!(user: User.from_telegram!(from), status: 'confirmed')
-        '✅ Вход подтверждён. Вернитесь на сайт.'
+      if ENV['ALLOW_SIGNUP'] == 'false' && !User.exists?(telegram_id: from['id'])
+        login.update!(status: 'rejected')
+        return '🚫 Регистрация новых пользователей сейчас закрыта.'
       end
+
+      login.update!(user: User.from_telegram!(from), status: 'confirmed')
+      '✅ Вход подтверждён. Вернитесь на сайт.'
     end
 
     def say(chat_id, text)

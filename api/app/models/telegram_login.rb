@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# A login (or account-link) request that the browser starts and the Telegram bot confirms.
+# A login request that the browser starts and the Telegram bot confirms.
 #
 # The browser makes up a random token (goes into the t.me deep link) and a secret (never
 # leaves the browser except to us). Only whoever holds the secret can collect the session,
@@ -8,7 +8,7 @@
 class TelegramLogin < ApplicationRecord
   TTL = 10.minutes
   TOKEN_FORMAT = /\A[A-Za-z0-9_-]{32}\z/
-  PURPOSES = %w[login link].freeze
+  PURPOSES = %w[login].freeze
   STATUSES = %w[pending confirmed rejected used].freeze
 
   belongs_to :user, optional: true
@@ -16,14 +16,13 @@ class TelegramLogin < ApplicationRecord
   validates :token, format: { with: TOKEN_FORMAT }, uniqueness: true
   validates :purpose, inclusion: { in: PURPOSES }
   validates :status, inclusion: { in: STATUSES }
-  validates :user, presence: true, if: -> { purpose == 'link' }
 
   scope :live, -> { where('expires_at > ?', Time.current) }
 
-  def self.start!(token:, secret:, purpose: 'login', user: nil, client_info: nil)
+  def self.start!(token:, secret:, client_info: nil)
     raise ArgumentError, 'secret too short' if secret.to_s.length < 32
 
-    create!(token: token, poll_secret_digest: digest(secret), purpose: purpose, user: user,
+    create!(token: token, poll_secret_digest: digest(secret),
             client_info: client_info.to_s.first(200), expires_at: TTL.from_now)
   end
 

@@ -2,91 +2,33 @@
 
 require 'rails_helper'
 
+# Signing in is Telegram-only (see telegram_login_spec.rb). Password endpoints must be gone.
 RSpec.describe 'Api::V1::Auth', type: :request do
-  describe 'POST /api/v1/auth/sign_up' do
-    let(:valid_params) do
-      {
-        user: {
-          email: 'test@example.com',
-          password: 'password123',
-          password_confirmation: 'password123',
-          name: 'Test User'
-        }
-      }
-    end
+  let(:user) { create(:user, password: 'password123') }
 
-    context 'with valid params' do
-      it 'creates a new user' do
-        expect {
-          post '/api/v1/auth/sign_up', params: valid_params
-        }.to change(User, :count).by(1)
-
-        expect(response).to have_http_status(:created)
-      end
-
-      it 'returns token in response body' do
-        post '/api/v1/auth/sign_up', params: valid_params
-        expect(json_response['token']).to be_present
-      end
-    end
-
-    context 'with invalid params' do
-      it 'returns error for missing email' do
-        post '/api/v1/auth/sign_up', params: { user: { password: 'password123', name: 'Test' } }
-        expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it 'returns error for duplicate email' do
-        create(:user, email: 'test@example.com')
-        post '/api/v1/auth/sign_up', params: valid_params
-        expect(response).to have_http_status(:unprocessable_entity)
-      end
-    end
+  it 'has no password sign in' do
+    post '/api/v1/auth/sign_in', params: { user: { email: user.email, password: 'password123' } }
+    expect(response).to have_http_status(:not_found)
+    expect(response.headers['Authorization']).to be_nil
   end
 
-  describe 'POST /api/v1/auth/sign_in' do
-    let!(:user) { create(:user, email: 'test@example.com', password: 'password123') }
-
-    context 'with valid credentials' do
-      it 'returns success' do
-        post '/api/v1/auth/sign_in', params: { user: { email: 'test@example.com', password: 'password123' } }
-        expect(response).to have_http_status(:ok)
-      end
-
-      it 'returns token in response body' do
-        post '/api/v1/auth/sign_in', params: { user: { email: 'test@example.com', password: 'password123' } }
-        expect(json_response['token']).to be_present
-      end
-    end
-
-    context 'with invalid credentials' do
-      it 'returns unauthorized for wrong password' do
-        post '/api/v1/auth/sign_in', params: { user: { email: 'test@example.com', password: 'wrongpassword' } }
-        expect(response).to have_http_status(:unauthorized)
-      end
-
-      it 'returns unauthorized for non-existent user' do
-        post '/api/v1/auth/sign_in', params: { user: { email: 'nonexistent@example.com', password: 'password123' } }
-        expect(response).to have_http_status(:unauthorized)
-      end
-    end
+  it 'has no sign up' do
+    post '/api/v1/auth/sign_up', params: { user: { email: 'new@example.com', password: 'password123', name: 'N' } }
+    expect(response).to have_http_status(:not_found)
+    expect(User.find_by(email: 'new@example.com')).to be_nil
   end
 
-  describe 'DELETE /api/v1/auth/sign_out' do
-    let(:user) { create(:user) }
+  it 'has no password reset' do
+    post '/api/v1/auth/password', params: { user: { email: user.email } }
+    expect(response).to have_http_status(:not_found)
+  end
 
-    context 'when authenticated' do
-      it 'signs out successfully' do
-        delete '/api/v1/auth/sign_out', headers: auth_headers(user)
-        expect(response).to have_http_status(:ok)
-      end
-    end
+  it 'signs out and revokes the token' do
+    headers = auth_headers(user)
+    delete '/api/v1/auth/sign_out', headers: headers
+    expect(response).to have_http_status(:ok)
 
-    context 'when not authenticated' do
-      it 'still returns ok (endpoint does not require auth)' do
-        delete '/api/v1/auth/sign_out'
-        expect(response).to have_http_status(:ok)
-      end
-    end
+    get '/api/v1/user', headers: headers
+    expect(response).to have_http_status(:unauthorized)
   end
 end

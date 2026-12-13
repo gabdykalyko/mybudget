@@ -8,24 +8,17 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      # Authentication
-      devise_for :users,
-                 path: 'auth',
-                 path_names: {
-                   sign_in: 'sign_in',
-                   sign_out: 'sign_out',
-                   registration: 'sign_up'
-                 },
-                 controllers: {
-                   sessions: 'api/v1/auth/sessions',
-                   registrations: 'api/v1/auth/registrations'
-                 }
+      # Authentication: Telegram only (see auth/telegram below). Devise stays for the JWT
+      # session and sign out; password sign in, sign up and reset are gone.
+      devise_for :users, path: 'auth', skip: [:sessions, :registrations, :passwords]
+      devise_scope :api_v1_user do
+        delete 'auth/sign_out', to: 'auth/sessions#destroy'
+      end
 
-      # Telegram login (public) and linking (signed in)
+      # Telegram login
       get 'auth/telegram/status', to: 'auth/telegram#status_info'
       post 'auth/telegram', to: 'auth/telegram#create'
       get 'auth/telegram/:token', to: 'auth/telegram#show'
-      resource :telegram_link, only: [:create, :destroy], path: 'user/telegram'
 
       # Current user
       resource :user, only: [:show, :update]

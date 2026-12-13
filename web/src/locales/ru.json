@@ -188,7 +188,6 @@
     "unauthorized": "Сессия истекла, войдите снова"
   },
   "telegram": {
-    "or": "или",
     "loginButton": "Войти через Telegram",
     "waiting": "Ждём подтверждения в Telegram…",
     "waitingHint": "Откройте бота, нажмите «Start», затем «Подтвердить» — и возвращайтесь сюда.",
@@ -196,12 +195,8 @@
     "done": "Готово, входим…",
     "rejected": "Вход отменён в Telegram.",
     "expired": "Время вышло. Попробуйте ещё раз.",
-    "linkDescription": "Входите без пароля через Telegram.",
-    "linkButton": "Привязать Telegram",
-    "linked": "Telegram привязан",
-    "linkedToast": "Telegram привязан",
-    "unlink": "Отвязать",
-    "unlinkConfirm": "Отвязать Telegram? Входить можно будет только по email и паролю.",
-    "noEmail": "Не указан (вход через Telegram)"
+    "intro": "Вход и регистрация — через Telegram, без паролей",
+    "footnote": "Впервые здесь? Аккаунт создастся сам после подтверждения в Telegram.",
+    "signedInWith": "Вход через Telegram"
   }
 }

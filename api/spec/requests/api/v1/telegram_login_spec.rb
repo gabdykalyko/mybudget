@@ -57,8 +57,8 @@ RSpec.describe 'Telegram login', type: :request do
 
     poll
     expect(json_response['status']).to eq('confirmed')
-    expect(json_response['user']['email']).to be_nil
-    expect(json_response['user']['telegram_linked']).to be(true)
+    expect(json_response['user']).not_to have_key('email')
+    expect(json_response['user']['telegram_username']).to eq('aigerim')
     get '/api/v1/user', headers: { 'Authorization' => "Bearer #{json_response['token']}" }
     expect(response).to have_http_status(:ok)
 
@@ -121,42 +121,5 @@ RSpec.describe 'Telegram login', type: :request do
     expect(response).to have_http_status(:unprocessable_entity)
     post '/api/v1/auth/telegram', params: { token: token, secret: 'short' }.to_json, headers: { 'CONTENT_TYPE' => 'application/json' }
     expect(response).to have_http_status(:unprocessable_entity)
-  end
-
-  describe 'linking Telegram to an email account' do
-    let(:user) { create(:user) }
-
-    def start_link
-      post '/api/v1/user/telegram', params: { token: token, secret: secret }.to_json,
-                                    headers: auth_headers(user).merge('CONTENT_TYPE' => 'application/json')
-    end
-
-    it 'links, then logs in through Telegram to the same account' do
-      start_link
-      expect(json_response['url']).to eq("https://t.me/hokage_budget_bot?start=link_#{token}")
-      press('ok')
-      poll
-      expect(json_response['status']).to eq('linked')
-      expect(user.reload.telegram_id).to eq(777_001)
-    end
-
-    it 'will not steal a Telegram already linked to someone else' do
-      create(:user, telegram_id: 777_001)
-      start_link
-      press('ok')
-      expect(user.reload.telegram_id).to be_nil
-      expect(sent.last[1][:text]).to include('уже привязан')
-    end
-
-    it 'unlinks for email accounts but not for Telegram-only ones' do
-      user.update!(telegram_id: 777_001)
-      delete '/api/v1/user/telegram', headers: auth_headers(user)
-      expect(user.reload.telegram_id).to be_nil
-
-      tg_only = User.from_telegram!(tg_user)
-      delete '/api/v1/user/telegram', headers: auth_headers(tg_only)
-      expect(response).to have_http_status(:unprocessable_entity)
-      expect(tg_only.reload.telegram_id).to eq(777_001)
-    end
   end
 end

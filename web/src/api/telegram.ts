@@ -1,10 +1,8 @@
 import api from './client';
 import type { User } from '@/types';
 
-export type TelegramPurpose = 'login' | 'link';
-
 export interface TelegramPollResult {
-  status: 'pending' | 'confirmed' | 'linked' | 'rejected' | 'expired';
+  status: 'pending' | 'confirmed' | 'rejected' | 'expired';
   token?: string;
   user?: User;
 }
@@ -15,8 +13,8 @@ export const telegramApi = {
     return response.data;
   },
 
-  start: async (purpose: TelegramPurpose, token: string, secret: string): Promise<void> => {
-    await api.post(purpose === 'link' ? '/user/telegram' : '/auth/telegram', { token, secret });
+  start: async (token: string, secret: string): Promise<void> => {
+    await api.post('/auth/telegram', { token, secret });
   },
 
   // 410 Gone carries the final status (rejected / expired) in its body.
@@ -28,8 +26,4 @@ export const telegramApi = {
     return response.status === 429 ? { status: 'pending' } : response.data;
   },
 
-  unlink: async (): Promise<User> => {
-    const response = await api.delete('/user/telegram');
-    return response.data;
-  },
 };

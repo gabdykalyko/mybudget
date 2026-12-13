@@ -84,7 +84,7 @@ export function Layout() {
                   </Avatar>
                   <div className="flex-1 text-left">
                     <p className="text-sm font-medium">{user?.name}</p>
-                    <p className="text-xs text-muted-foreground">{user?.email}</p>
+                    {user?.telegram_username && <p className="text-xs text-muted-foreground">@{user.telegram_username}</p>}
                   </div>
                 </Button>
               </DropdownMenuTrigger>

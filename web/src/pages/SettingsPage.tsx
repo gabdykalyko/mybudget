@@ -2,9 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
 import { authApi } from '@/api/auth';
-import { telegramApi } from '@/api/telegram';
-import { TelegramAuthButton } from '@/components/TelegramAuthButton';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { User, Globe, LogOut, Languages, Send } from 'lucide-react';
+import { User, Globe, LogOut, Languages } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 
@@ -44,24 +42,13 @@ export function SettingsPage() {
 
     setSaving(true);
     try {
-      await authApi.getCurrentUser();
+      setUser(await authApi.updateUser({ name: name.trim() }));
       toast.success(t('common.save'));
     } catch (error) {
       console.error('Failed to save settings:', error);
       toast.error(t('errors.generic'));
     } finally {
       setSaving(false);
-    }
-  };
-
-  const reloadUser = async () => setUser(await authApi.getCurrentUser());
-
-  const handleUnlinkTelegram = async () => {
-    if (!confirm(t('telegram.unlinkConfirm'))) return;
-    try {
-      setUser(await telegramApi.unlink());
-    } catch {
-      toast.error(t('errors.generic'));
     }
   };
 
@@ -117,12 +104,15 @@ export function SettingsPage() {
             <User className="w-5 h-5 text-muted-foreground" />
             <CardTitle>{t('settings.profile')}</CardTitle>
           </div>
-          <CardDescription>{t('auth.email')} & {t('auth.name')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">{t('auth.email')}</Label>
-            <Input id="email" value={user?.email || t('telegram.noEmail')} disabled className="bg-muted" />
+            <Label>Telegram</Label>
+            <Input
+              value={user?.telegram_username ? `@${user.telegram_username}` : t('telegram.signedInWith')}
+              disabled
+              className="bg-muted"
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="name">{t('auth.name')}</Label>
@@ -136,41 +126,6 @@ export function SettingsPage() {
           <Button onClick={handleSave} disabled={saving}>
             {saving ? t('common.loading') : t('common.save')}
           </Button>
-        </CardContent>
-      </Card>
-
-      {/* Telegram */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Send className="w-5 h-5 text-muted-foreground" />
-            <CardTitle>Telegram</CardTitle>
-          </div>
-          <CardDescription>{t('telegram.linkDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {user?.telegram_linked ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm">
-                ✅ {t('telegram.linked')}
-                {user.telegram_username && <span className="font-medium"> @{user.telegram_username}</span>}
-              </p>
-              {user.email && (
-                <Button variant="outline" size="sm" onClick={handleUnlinkTelegram}>
-                  {t('telegram.unlink')}
-                </Button>
-              )}
-            </div>
-          ) : (
-            <TelegramAuthButton
-              purpose="link"
-              label={t('telegram.linkButton')}
-              onDone={async () => {
-                await reloadUser();
-                toast.success(t('telegram.linkedToast'));
-              }}
-            />
-          )}
         </CardContent>
       </Card>
 

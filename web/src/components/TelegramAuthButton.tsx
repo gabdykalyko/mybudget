@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useTelegramAuth } from '@/hooks/useTelegramAuth';
-import type { TelegramPollResult, TelegramPurpose } from '@/api/telegram';
+import type { TelegramPollResult } from '@/api/telegram';
 
 function TelegramIcon({ className }: { className?: string }) {
   return (
@@ -12,15 +12,13 @@ function TelegramIcon({ className }: { className?: string }) {
 }
 
 interface Props {
-  purpose?: TelegramPurpose;
-  label?: string;
   onDone: (result: TelegramPollResult) => void;
 }
 
 /** "Войти через Telegram" with its waiting state. Renders nothing if the server has no bot. */
-export function TelegramAuthButton({ purpose = 'login', label, onDone }: Props) {
+export function TelegramAuthButton({ onDone }: Props) {
   const { t } = useTranslation();
-  const { available, state, link, begin, cancel } = useTelegramAuth(purpose, onDone);
+  const { available, state, link, begin, cancel } = useTelegramAuth(onDone);
 
   if (!available) return null;
 
@@ -54,7 +52,7 @@ export function TelegramAuthButton({ purpose = 'login', label, onDone }: Props) 
     <div className="space-y-2">
       <Button type="button" onClick={begin} className="w-full bg-[#2AABEE] hover:bg-[#229ED9] text-white">
         <TelegramIcon className="w-5 h-5 mr-2" />
-        {label ?? t('telegram.loginButton')}
+        {t('telegram.loginButton')}
       </Button>
       {state === 'rejected' && <p className="text-sm text-red-600">{t('telegram.rejected')}</p>}
       {state === 'expired' && <p className="text-sm text-red-600">{t('telegram.expired')}</p>}

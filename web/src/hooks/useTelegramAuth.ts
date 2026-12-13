@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { telegramApi, type TelegramPollResult, type TelegramPurpose } from '@/api/telegram';
+import { telegramApi, type TelegramPollResult } from '@/api/telegram';
 
 const POLL_MS = 2000;
 const TIMEOUT_MS = 10 * 60 * 1000;
@@ -16,7 +16,7 @@ export type TelegramAuthState = 'idle' | 'waiting' | 'done' | 'rejected' | 'expi
  * open the bot right inside the click so no popup blocker interferes, then poll until the
  * person confirms in Telegram.
  */
-export function useTelegramAuth(purpose: TelegramPurpose, onDone: (result: TelegramPollResult) => void) {
+export function useTelegramAuth(onDone: (result: TelegramPollResult) => void) {
   const [bot, setBot] = useState<string | null>(null);
   const [state, setState] = useState<TelegramAuthState>('idle');
   const [link, setLink] = useState<string | null>(null);
@@ -48,13 +48,13 @@ export function useTelegramAuth(purpose: TelegramPurpose, onDone: (result: Teleg
     stop();
     const token = randomString(24); // 32 characters
     const secret = randomString(32);
-    const url = `https://t.me/${bot}?start=${purpose}_${token}`;
+    const url = `https://t.me/${bot}?start=login_${token}`;
     setLink(url);
     window.open(url, '_blank', 'noopener');
     setState('waiting');
 
     try {
-      await telegramApi.start(purpose, token, secret);
+      await telegramApi.start(token, secret);
     } catch {
       setState('error');
       return;
@@ -65,7 +65,7 @@ export function useTelegramAuth(purpose: TelegramPurpose, onDone: (result: Teleg
       if (Date.now() - startedAt > TIMEOUT_MS) return setState('expired');
       try {
         const result = await telegramApi.poll(token, secret);
-        if (result.status === 'confirmed' || result.status === 'linked') {
+        if (result.status === 'confirmed') {
           setState('done');
           onDoneRef.current(result);
           return;
@@ -77,7 +77,7 @@ export function useTelegramAuth(purpose: TelegramPurpose, onDone: (result: Teleg
       timer.current = window.setTimeout(tick, POLL_MS);
     };
     timer.current = window.setTimeout(tick, POLL_MS);
-  }, [bot, purpose, stop]);
+  }, [bot, stop]);
 
   return { available: !!bot, state, link, begin, cancel };
 }
