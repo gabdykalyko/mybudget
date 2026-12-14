@@ -162,6 +162,7 @@ jobs:
             -e DATABASE_URL=postgres://budget:ci@db:5432/budget \
             -e SECRET_KEY_BASE=ci-only-not-a-secret \
             -e DEVISE_JWT_SECRET_KEY=ci-only-not-a-secret \
+            -e CORS_ORIGINS=https://budget.hokage.dev \
             budget:ci
           for i in $(seq 1 60); do curl -fs http://localhost:3000/up >/dev/null && break; sleep 2; done
           curl -fsS http://localhost:3000/up >/dev/null
