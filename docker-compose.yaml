@@ -2,7 +2,11 @@
 # SERVICE_PASSWORD_* / SERVICE_BASE64_* are Coolify magic variables: generated once, kept across deploys.
 services:
   app:
-    build: .
+    build:
+      context: .
+      args:
+        SOURCE_COMMIT: ${SOURCE_COMMIT:-}
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
     environment:
       DATABASE_URL: postgres://budget:${SERVICE_PASSWORD_POSTGRES}@db:5432/budget
       SECRET_KEY_BASE: ${SERVICE_BASE64_128_RAILS}
@@ -12,6 +16,8 @@ services:
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
       RAILS_LOG_LEVEL: info
+      # Error tracking: empty means off. Set in Coolify's UI.
+      SENTRY_DSN: ${SENTRY_DSN:-}
     depends_on:
       db:
         condition: service_healthy

@@ -20,7 +20,7 @@ module Api
         if account.save
           render json: AccountSerializer.new(account).serializable_hash[:data][:attributes], status: :created
         else
-          render json: { errors: account.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: account.errors.full_messages }, status: :unprocessable_content
         end
       end
 
@@ -28,7 +28,7 @@ module Api
         if @account.update(account_params)
           render json: AccountSerializer.new(@account).serializable_hash[:data][:attributes]
         else
-          render json: { errors: @account.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: @account.errors.full_messages }, status: :unprocessable_content
         end
       end
 

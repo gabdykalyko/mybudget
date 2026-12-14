@@ -20,7 +20,7 @@ module Api
         if recurring.save
           render json: RecurringTransactionSerializer.new(recurring).serializable_hash[:data][:attributes], status: :created
         else
-          render json: { errors: recurring.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: recurring.errors.full_messages }, status: :unprocessable_content
         end
       end
 
@@ -28,7 +28,7 @@ module Api
         if @recurring_transaction.update(recurring_transaction_params)
           render json: RecurringTransactionSerializer.new(@recurring_transaction).serializable_hash[:data][:attributes]
         else
-          render json: { errors: @recurring_transaction.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: @recurring_transaction.errors.full_messages }, status: :unprocessable_content
         end
       end
 

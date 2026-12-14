@@ -2,15 +2,20 @@
 # One image for budget.hokage.dev: the React app is built and served by Rails from public/,
 # so the web app and the API share one origin (no CORS in practice, /api/v1 is relative).
 
-FROM node:22-alpine AS web
+FROM node:24-alpine AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
 ENV VITE_API_URL=/api/v1
+# Browser error tracking: Vite bakes these in at build time, so they are build
+# arguments (passed by docker-compose.yaml). An empty DSN builds Sentry out.
+ARG VITE_SENTRY_DSN=""
+ARG SOURCE_COMMIT=""
+ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN VITE_SENTRY_RELEASE=$SOURCE_COMMIT
 RUN npm run build
 
-FROM docker.io/library/ruby:3.2.8-slim AS base
+FROM docker.io/library/ruby:3.3.14-slim AS base
 WORKDIR /rails
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y curl libjemalloc2 postgresql-client && \
@@ -40,6 +45,10 @@ RUN groupadd --system --gid 1000 rails && \
     chown -R rails:rails db log tmp
 USER 1000:1000
 ENV SOLID_QUEUE_IN_PUMA=1
+# The commit this image was built from, for Sentry's releases. Coolify passes it
+# as a build argument. Last, so a new commit does not invalidate the layers above.
+ARG SOURCE_COMMIT=""
+ENV SOURCE_COMMIT=$SOURCE_COMMIT
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD curl -fs http://localhost:3000/up || exit 1

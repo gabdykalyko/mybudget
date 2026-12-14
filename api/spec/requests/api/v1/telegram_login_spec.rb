@@ -118,8 +118,8 @@ RSpec.describe 'Telegram login', type: :request do
 
   it 'rejects malformed tokens and short secrets' do
     post '/api/v1/auth/telegram', params: { token: 'short', secret: secret }.to_json, headers: { 'CONTENT_TYPE' => 'application/json' }
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     post '/api/v1/auth/telegram', params: { token: token, secret: 'short' }.to_json, headers: { 'CONTENT_TYPE' => 'application/json' }
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
   end
 end

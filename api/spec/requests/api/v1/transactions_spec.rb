@@ -92,7 +92,7 @@ RSpec.describe 'Api::V1::Transactions', type: :request do
       it 'returns errors for invalid amount' do
         invalid_params = valid_params.deep_merge(transaction: { amount: -100 })
         post '/api/v1/transactions', params: invalid_params, headers: headers
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
   end

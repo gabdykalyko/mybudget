@@ -134,7 +134,7 @@ RSpec.describe 'Api::V1::Transfers', type: :request do
         invalid_params = valid_params.deep_merge(transfer: { to_account_id: from_account.id })
         post '/api/v1/transfers', params: invalid_params, headers: headers
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(json_response['errors']).to include('To account must be different from source account')
       end
 
@@ -142,7 +142,7 @@ RSpec.describe 'Api::V1::Transfers', type: :request do
         invalid_params = valid_params.deep_merge(transfer: { amount: 200_000 })
         post '/api/v1/transfers', params: invalid_params, headers: headers
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(json_response['errors']).to include('Amount exceeds available balance in source account')
       end
 
@@ -150,7 +150,7 @@ RSpec.describe 'Api::V1::Transfers', type: :request do
         invalid_params = valid_params.deep_merge(transfer: { amount: -100 })
         post '/api/v1/transfers', params: invalid_params, headers: headers
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
   end
