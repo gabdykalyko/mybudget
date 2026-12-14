@@ -21,7 +21,7 @@ RSpec.describe "Analytics", type: :request do
       tags "Analytics"
       operationId "getDashboard"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
 
       response "200", "the numbers" do
         schema "$ref" => "#/components/schemas/Dashboard"
@@ -35,7 +35,7 @@ RSpec.describe "Analytics", type: :request do
       tags "Analytics"
       operationId "getByCategory"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :type, in: :query, schema: { type: :string, enum: %w[expense income] }, required: false,
                 description: "expense when absent"
       parameter name: :start_date, in: :query, schema: { type: :string, format: :date }, required: false,
@@ -58,7 +58,7 @@ RSpec.describe "Analytics", type: :request do
       tags "Analytics"
       operationId "getByPeriod"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :period, in: :query, schema: { type: :string, enum: %w[daily weekly monthly yearly] },
                 required: false, description: "monthly when absent"
       parameter name: :months, in: :query, schema: { type: :integer, minimum: 1 }, required: false,
@@ -80,7 +80,7 @@ RSpec.describe "Analytics", type: :request do
       tags "Analytics"
       operationId "getSummary"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :start_date, in: :query, schema: { type: :string, format: :date }, required: false,
                 description: "The start of this month when absent"
       parameter name: :end_date, in: :query, schema: { type: :string, format: :date }, required: false,

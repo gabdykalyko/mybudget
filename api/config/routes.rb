@@ -19,6 +19,9 @@ Rails.application.routes.draw do
       get "auth/telegram/status", to: "auth/telegram#status_info"
       post "auth/telegram", to: "auth/telegram#create"
       get "auth/telegram/:token", to: "auth/telegram#show"
+      # The web: the same poll, answered with the session cookie, not a JWT.
+      post "auth/telegram/:token/session", to: "auth/telegram#session_poll"
+      get "auth/csrf", to: "auth/telegram#csrf"
 
       # Current user
       resource :user, only: [ :show, :update, :destroy ]

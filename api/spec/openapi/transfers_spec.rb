@@ -13,7 +13,7 @@ RSpec.describe "Transfers", type: :request do
       tags "Transfers"
       operationId "listTransfers"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :page, in: :query, schema: { type: :integer, minimum: 1 }, required: false
       parameter name: :per_page, in: :query, schema: { type: :integer, minimum: 1 }, required: false
 
@@ -29,7 +29,7 @@ RSpec.describe "Transfers", type: :request do
       operationId "createTransfer"
       consumes "application/json"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :body, in: :body, schema: {
         type: :object, additionalProperties: false,
         properties: { transfer: { "$ref" => "#/components/schemas/TransferInput" } }, required: %w[transfer]

@@ -72,6 +72,31 @@ leaves to the project or a deviation from it, with the reason.
   `Budget.spent` that the API never sent), and GraphQL (dentistry keeps its
   own; REST is what this API is).
 
+### The web signs in with a cookie, the phone with a token
+- **Decided 2026-12-14** with ADR 0001 (STANDARDS §2 and §8); a change to the
+  sign-in chain that the ADR itself agreed.
+- **Picked**: the Telegram flow stays as it is (token in the link, secret
+  with the client, the bot asks to confirm, the first poll after the
+  confirmation wins). Only the last step differs by client:
+  - the phone polls `GET /api/v1/auth/telegram/:token` and gets a JWT, which it
+    keeps in `expo-secure-store` and sends as Bearer;
+  - the web polls `POST /api/v1/auth/telegram/:token/session` with the CSRF
+    token from `GET /api/v1/auth/csrf`, and gets the Rails session cookie
+    (`_budget_session`: httpOnly, `SameSite=Lax`, `Secure` in production, 30
+    days). The session is reset on sign-in (no fixation), sign-out and account
+    deletion end it.
+- **CSRF**: every request signed in by the cookie needs `X-CSRF-Token`; a
+  Bearer request and a request with nobody in the session do not
+  (`ApplicationController#forgery_harmless?`). The cookie poll always checks
+  it, so another site cannot sign a visitor in as someone else.
+- **Why**: a cookie the page's scripts cannot read cannot be stolen by XSS;
+  a JWT in `localStorage` (what `web/` does) can. The phone has no such
+  problem and a secure store, so it keeps the token.
+- **Rejected**: one JWT for both (the ADR's reason above), and a separate
+  sign-in endpoint for the web (the poll already is the point where a
+  sign-in is handed over; a second kind of answer from it is smaller).
+- `web/` keeps its JWT until it is removed; it gets no cookie code.
+
 ## Deploy
 
 ### One image from GitHub Actions, run by Coolify; Render is gone
