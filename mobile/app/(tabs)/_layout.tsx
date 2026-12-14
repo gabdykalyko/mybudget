@@ -42,7 +42,9 @@ export default function TabsLayout() {
               // A browser has no safe area to pad the labels away from the edge.
               ...(Platform.OS === "web" ? { height: 60, paddingBottom: 6 } : null),
             },
-        tabBarLabelStyle: { fontSize: wide ? 15 : 11, fontWeight: "500" },
+        // Five sections on a 390 px phone: "Операциялар" needs the whole width.
+        tabBarLabelStyle: { fontSize: wide ? 15 : 10, fontWeight: "500", letterSpacing: wide ? 0 : -0.3 },
+        tabBarItemStyle: wide ? undefined : { paddingHorizontal: 0 },
         headerStyle: { backgroundColor: colors.bg },
         headerShadowVisible: false,
         headerTitleStyle: { fontSize: 20, fontWeight: "700", color: colors.text },
@@ -52,6 +54,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: t("nav.dashboard"), tabBarIcon: icon("home") }} />
       <Tabs.Screen name="transactions" options={{ title: t("nav.transactions"), tabBarIcon: icon("list") }} />
       <Tabs.Screen name="accounts" options={{ title: t("nav.accounts"), tabBarIcon: icon("credit-card") }} />
+      <Tabs.Screen name="analytics" options={{ title: t("nav.analytics"), tabBarIcon: icon("pie-chart") }} />
       <Tabs.Screen name="settings" options={{ title: t("nav.settings"), tabBarIcon: icon("settings") }} />
     </Tabs>
   )
