@@ -1,12 +1,10 @@
 # Coolify (Docker Compose build pack): the app plus its own Postgres.
+# The app image is built by GitHub Actions and pushed to GHCR (.github/workflows/image.yml);
+# there is no build: section, so Coolify only pulls it and nothing is built on the server.
 # SERVICE_PASSWORD_* / SERVICE_BASE64_* are Coolify magic variables: generated once, kept across deploys.
 services:
   app:
-    build:
-      context: .
-      args:
-        SOURCE_COMMIT: ${SOURCE_COMMIT:-}
-        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+    image: ghcr.io/gabdykalyko/mybudget:main
     environment:
       DATABASE_URL: postgres://budget:${SERVICE_PASSWORD_POSTGRES}@db:5432/budget
       SECRET_KEY_BASE: ${SERVICE_BASE64_128_RAILS}
@@ -16,12 +14,16 @@ services:
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
       RAILS_LOG_LEVEL: info
-      # Error tracking: empty means off. Set in Coolify's UI.
+      # Error tracking: empty means off. Set in Coolify's UI. The release (SOURCE_COMMIT) is baked
+      # into the image by the build; the browser DSN is the GitHub variable VITE_SENTRY_DSN.
       SENTRY_DSN: ${SENTRY_DSN:-}
     depends_on:
       db:
         condition: service_healthy
     restart: unless-stopped
+    # Peak 346 MB on 14.12.2026, so 512m (hokage-ops STANDARDS.md §3, web with jobs inside).
+    mem_limit: 512m
+    mem_reservation: 256m
 
   db:
     image: postgres:16-alpine
@@ -37,6 +39,8 @@ services:
       timeout: 5s
       retries: 10
     restart: unless-stopped
+    mem_limit: 256m
+    mem_reservation: 128m
 
 volumes:
   budget-pg-data:
