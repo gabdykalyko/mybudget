@@ -11,15 +11,6 @@ updates:
       gems:
         update-types: [minor, patch]
 
-  - package-ecosystem: npm
-    directory: /web
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      npm:
-        update-types: [minor, patch]
-
   # The Expo SDK pins expo-*, react, react-native and their native modules
   # together: they move with `npx expo install --fix` at an SDK upgrade, not
   # one by one.

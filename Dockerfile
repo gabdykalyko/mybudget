@@ -1,21 +1,8 @@
 # syntax = docker/dockerfile:1
 # One image for budget.hokage.dev: Rails serves the API, the public pages
-# (landing, privacy), the old React app from public/ and the Expo app's web
-# build from public/app, all from one origin (no CORS in practice, /api/v1 is
-# relative, and the app signs in with the session cookie).
-
-FROM node:24-alpine AS web
-WORKDIR /web
-COPY web/package.json web/package-lock.json ./
-RUN npm ci
-COPY web/ ./
-ENV VITE_API_URL=/api/v1
-# Browser error tracking: Vite bakes these in at build time, so they are build
-# arguments (passed by docker-compose.yaml). An empty DSN builds Sentry out.
-ARG VITE_SENTRY_DSN=""
-ARG SOURCE_COMMIT=""
-ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN VITE_SENTRY_RELEASE=$SOURCE_COMMIT
-RUN npm run build
+# (landing, privacy) and the Expo app's web build from public/app, all from
+# one origin (no CORS in practice, /api/v1 is relative, and the app signs in
+# with the session cookie).
 
 # The Expo app in mobile/, exported as static files (`web.output: "single"`,
 # `experiments.baseUrl: "/app"` in mobile/app.json): no Node server at run time.
@@ -61,7 +48,6 @@ RUN SECRET_KEY_BASE_DUMMY=1 CORS_ORIGINS=http://localhost ./bin/rails assets:pre
 FROM base
 COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --from=build /rails /rails
-COPY --from=web /web/dist /rails/public
 # The app's web build, served under /app (lib/middleware/web_client.rb).
 COPY --from=app /mobile/dist /rails/public/app
 RUN groupadd --system --gid 1000 rails && \

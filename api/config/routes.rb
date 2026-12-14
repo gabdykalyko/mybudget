@@ -60,7 +60,18 @@ Rails.application.routes.draw do
     get "privacy", to: "pages#privacy", as: :privacy
   end
 
-  # The old React app is built into public/. Any other non-API HTML request gets its index.html,
-  # so client-side routes (e.g. /transactions) survive a page reload.
-  get "*path", to: "spa#index", constraints: ->(req) { !req.path.start_with?("/api/") && req.format.html? }
+  # The old React client's addresses (web/src/App.tsx until December 2026)
+  # open the same screen in the app, so bookmarks and links people kept still
+  # work. The query string goes along (/transactions/new?type=income).
+  {
+    "login" => "login", "register" => "login",
+    "transactions" => "transactions", "transactions/new" => "transaction/new",
+    "accounts" => "accounts", "categories" => "categories",
+    "analytics" => "analytics", "settings" => "settings"
+  }.each do |old, screen|
+    get old, to: redirect(status: 301) { |_params, request|
+      query = request.query_string.presence
+      "/app/#{screen}#{"?#{query}" if query}"
+    }
+  end
 end
