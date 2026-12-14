@@ -57,13 +57,6 @@ module Api
     # Use Solid Queue for background job processing
     config.active_job.queue_adapter = :solid_queue
 
-    # The old React app's index.html sits in public/ (the image copies web/'s
-    # build there), and the static file server would answer "/" with it before
-    # the router sees the request. "/" is the public landing (PagesController),
-    # so the static server serves files by their own names only; the React
-    # app's routes still get its index.html from SpaController.
-    config.public_file_server.index_name = "do-not-serve-directory-index"
-
     # The Docker image puts the Expo app's web build in public/app and this
     # process serves it under /app (lib/middleware/web_client.rb). Ahead of
     # the static server, so index.html goes out with no-cache rather than as

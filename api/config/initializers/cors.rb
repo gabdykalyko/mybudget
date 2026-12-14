@@ -7,14 +7,10 @@
 
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do
-    # Configure allowed origins via CORS_ORIGINS environment variable
-    # In production, this MUST be set to your actual domains (comma-separated)
-    # Example: CORS_ORIGINS=https://your-app.com,https://www.your-app.com
-    #
-    # In development, defaults to localhost:5173 (Vite dev server)
-    # Development: the Vite SPA (web/, :5173) and the Expo app's web target
-    # (Metro, :8081). Production is one origin and names it in CORS_ORIGINS.
-    default_origins = Rails.env.production? ? nil : "http://localhost:5173,http://localhost:8081"
+    # Production is one origin (the API, the public pages and the app under
+    # /app) and names it in CORS_ORIGINS. Development: the Expo app's web
+    # target on Metro (:8081), which calls the API on :3000.
+    default_origins = Rails.env.production? ? nil : "http://localhost:8081"
     cors_origins = ENV["CORS_ORIGINS"] || default_origins
 
     if cors_origins.nil?

@@ -13,7 +13,7 @@
 #   since every deploy points it at new bundles.
 # - A file there goes to the static server. The bundles and assets carry a
 #   hash in their names, so they are cached for a year.
-# - Everything else is Rails as before (the API, /up, web/'s pages at /).
+# - Everything else is Rails as before (the API, /up, the public pages).
 #
 # Only installed when the image put the web build in public/app
 # (config/application.rb).

@@ -21,18 +21,6 @@ RSpec.describe "Public pages", type: :request do
                                        'hreflang="en" href="http://www.example.com/en"')
     end
 
-    it "is what / answers even with the old React app's index.html in public/" do
-      index = Rails.public_path.join("index.html")
-      skip "public/index.html belongs to a local build" if index.exist?
-
-      index.write("<!doctype html><title>old web client</title>")
-      page "/"
-      expect(response.body).to include("Куда уходят деньги")
-      expect(response.body).not_to include("old web client")
-    ensure
-      index&.delete if index&.read&.include?("old web client")
-    end
-
     it "is Kazakh under /kk, and its links stay Kazakh" do
       page "/kk"
 
@@ -49,7 +37,7 @@ RSpec.describe "Public pages", type: :request do
     it "has no other language prefix" do
       page "/de"
 
-      expect(response.body).not_to include("<html lang=")
+      expect(response).to have_http_status(:not_found)
     end
 
     it "stays out of search unless the owner opens it up" do

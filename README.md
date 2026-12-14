@@ -8,7 +8,7 @@ https://budget.hokage.dev, вход только через Telegram-бота.
 
 ```
 api/   Rails 8.1 (API), Postgres 16, Solid Queue внутри Puma
-web/   React + Vite (SPA) — уходит по ADR 0001, см. docs/decisions.md
+mobile/ Expo-приложение: iOS, Android и веб под /app
 ```
 
 Клиентская архитектура описана в ADR 0001 (`gabdykalyko/hokage-ops`):
@@ -19,8 +19,8 @@ iOS, Android и веба под `/app`. Почему так и в каком п�
 ## Запуск
 
 ```bash
-cd api && bin/setup --skip-server && bin/rails server   # API на :3000
-cd web && npm install && npm run dev                    # SPA на :5173, /api проксируется на :3000
+cd api && bin/setup --skip-server && bin/rails server   # API и публичные страницы на :3000
+cd mobile && npm install && npx expo start              # приложение; w — веб-сборка
 ```
 
 Без `TELEGRAM_BOT_TOKEN` кнопки входа нет. Проверки: `cd api && bin/ci`.

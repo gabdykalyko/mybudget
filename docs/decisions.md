@@ -134,12 +134,12 @@ leaves to the project or a deviation from it, with the reason.
   `index.html` with `no-cache`, since each deploy points it at new bundles; the
   bundles and assets carry a hash in their names and are cached for a year.
 - **Build-time values**: `EXPO_PUBLIC_SENTRY_DSN` is a GitHub Actions variable
-  passed as a build argument by `image.yml`, like `VITE_SENTRY_DSN`; empty
-  leaves Sentry off in the app.
+  passed as a build argument by `image.yml`; empty leaves Sentry off in the
+  app.
 - **Checked in CI**: the `docker` job boots the image against a throwaway
   Postgres and asks `/up`, the app's routes and a bundle for the headers above.
-- `web/` stays at `/` until the app has everything it does; then it goes, and
-  its addresses redirect under `/app`.
+- `web/` stayed until the app had everything it did; see "The old React
+  client is gone".
 
 ### Public pages on Rails: the landing and the privacy policy
 - **Decided 2026-12-15** (ADR 0001, STANDARDS §8; `PublicController`,
@@ -159,16 +159,40 @@ leaves to the project or a deviation from it, with the reason.
   the three.
 - **The app**: «Открыть приложение» goes to `/app` (`?lng=kk`/`en` from the
   other languages); the app links the policy in its own language.
-- `/` was `web/`'s dashboard: until `web/` is removed, reloading `/` shows the
-  landing, and `web/`'s other addresses work as before.
+- `/` was `web/`'s dashboard; it is the landing now.
+
+### The old React client is gone; its addresses open the app
+- **Decided 2026-12-15** (ADR 0001; `api/config/routes.rb`).
+- **Compared first**, screen by screen, `web/src/pages` with `mobile/app`:
+  every API call `web/` made, the app makes too. Sign-in by Telegram; the
+  dashboard (balance, the month, recent operations, +income/+expense);
+  operations with the date presets, a custom range, type and account
+  filters, edit and delete; a new operation (`?type=income` kept); accounts
+  with add, edit, delete and a transfer that refuses more than the balance;
+  categories and subcategories with icon and colour, the default category, a
+  refusal for one with operations; analytics (summary and savings rate,
+  budget vs actual, by category, six months); settings (Telegram
+  username, display name, language, sign out, delete account); the privacy policy (now on
+  Rails). What changed on purpose: the charts are SVG instead of Recharts, a
+  parent category's own operations are counted once (web/ listed it twice),
+  and «Транзакции» became «Операции» everywhere.
+- **Removed**: `web/`, `SpaController` and its catch-all route, the Vite stage
+  of the image, the `web` CI job, the `VITE_SENTRY_DSN` build argument, the
+  Dependabot entry for `/web`, the Vite origin in development CORS. With it
+  goes `web/`'s JWT in `localStorage`; the web signs in with the cookie only.
+- **Old addresses**: `/login`, `/register`, `/transactions`,
+  `/transactions/new`, `/accounts`, `/categories`, `/analytics`, `/settings`
+  answer 301 to the same screen under `/app`, with the query string. Any other
+  path is a 404.
+- Dependabot's open PRs for `web/` (#4–#8) are left for the owner to close.
 
 ## Deploy
 
 ### One image from GitHub Actions, run by Coolify; Render is gone
 - **Decided 2026-12-14** (STANDARDS §3; `.github/workflows/image.yml`).
 - **Picked**: CI builds the image on a green `main`, pushes it to GHCR and asks
-  Coolify to deploy; the server only pulls. Build-time values (`VITE_*`, later
-  `EXPO_PUBLIC_*`) are GitHub Actions variables, not Coolify ones.
+  Coolify to deploy; the server only pulls. Build-time values (`EXPO_PUBLIC_*`,
+  earlier `VITE_*`) are GitHub Actions variables, not Coolify ones.
 - **Removed 2026-12-15**: `api/render.yaml` (the Render account is deleted) and
   `api/Dockerfile`, the unused Rails template; the root `Dockerfile` is the
   only image.

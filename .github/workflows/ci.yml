@@ -60,33 +60,7 @@ jobs:
       - name: OpenAPI is up to date
         run: bin/openapi && git diff --exit-code swagger/openapi.yaml
 
-  web:
-    runs-on: ubuntu-24.04
-    defaults:
-      run:
-        working-directory: web
-    steps:
-      - uses: actions/checkout@v7
-
-      # The Docker image builds the web app on node:24; same major here.
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-
-      - run: npm ci
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Typecheck
-        run: npx tsc -b
-
-      - name: Build
-        run: npx vite build
-
-  # The Expo app (mobile/): iOS, Android and, later, the web under /app
+  # The Expo app (mobile/): iOS, Android and the web under /app
   # (docs/decisions.md, "ADR 0001 applies").
   mobile:
     runs-on: ubuntu-24.04
@@ -177,7 +151,7 @@ jobs:
             || { echo "::error::$bundle is not cached for a year"; exit 1; }
           curl -fsS "${https[@]}" http://localhost:3000/api/v1/auth/telegram/status | grep -q '"enabled"'
           # The public pages are Rails' own, with the Tailwind build in place,
-          # and / is the landing even though web/'s index.html is in public/.
+          # and the old client's addresses open the app.
           curl -fsS "${https[@]}" http://localhost:3000/ | grep -q 'og/budget-ru.png' \
             || { echo "::error::/ is not the landing"; exit 1; }
           curl -fsS "${https[@]}" http://localhost:3000/kk -o /tmp/kk.html
@@ -185,6 +159,8 @@ jobs:
           css=$(grep -oE '/assets/tailwind-[^"]+\.css' /tmp/kk.html | head -1)
           curl -fsS "${https[@]}" -o /dev/null "http://localhost:3000$css"
           curl -fsS "${https[@]}" http://localhost:3000/privacy | grep -q 'Hetzner'
+          curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "${https[@]}" 'http://localhost:3000/transactions/new?type=income' \
+            | grep -q '^301 .*/app/transaction/new?type=income$' || { echo "::error::/transactions/new does not open the app"; exit 1; }
 
       - name: The container's log
         if: failure()

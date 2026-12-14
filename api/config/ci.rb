@@ -8,7 +8,9 @@ CI.run do
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
   step "Tests: RSpec", "bundle exec rspec"
 
-  step "Web: install", "npm --prefix ../web ci"
-  step "Web: lint", "npm --prefix ../web run lint"
-  step "Web: typecheck and build", "npm --prefix ../web run build"
+  step "App: install", "npm --prefix ../mobile ci"
+  step "App: typecheck", "cd ../mobile && npx tsc --noEmit"
+  step "App: lint", "npm --prefix ../mobile run lint"
+  step "App: tests", "cd ../mobile && npx jest"
+  step "Design tokens are up to date", "node ../scripts/build-tokens.mjs --check"
 end
