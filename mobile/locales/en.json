@@ -66,7 +66,8 @@
   "accounts": {
     "title": "Accounts",
     "totalBalance": "Total balance",
-    "accountsCount": "{{count}} accounts",
+    "accountsCount_one": "{{count}} account",
+    "accountsCount_other": "{{count}} accounts",
     "newAccount": "New account",
     "editAccount": "Edit account",
     "name": "Name",
@@ -83,7 +84,10 @@
       "card": "Card",
       "savings": "Savings",
       "investment": "Investment"
-    }
+    },
+    "saved": "Account saved",
+    "created": "Account added",
+    "deleted": "Account deleted"
   },
   "transfer": {
     "title": "Transfer between accounts",
