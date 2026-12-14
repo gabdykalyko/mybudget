@@ -78,6 +78,7 @@ jobs:
           build-args: |
             SOURCE_COMMIT=${{ steps.rev.outputs.sha }}
             VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
+            EXPO_PUBLIC_SENTRY_DSN=${{ vars.EXPO_PUBLIC_SENTRY_DSN }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
