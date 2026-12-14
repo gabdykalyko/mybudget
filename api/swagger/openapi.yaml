@@ -1,0 +1,1391 @@
+---
+openapi: 3.0.3
+info:
+  title: Budget API
+  version: '1'
+  description: The JSON API the Budget app calls (iOS, Android and its web build under
+    /app). Amounts are in tenge (KZT), dates are ISO dates in the person's own calendar.
+servers:
+- url: "/api/v1"
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: string
+      required:
+      - error
+    Errors:
+      type: object
+      additionalProperties: false
+      description: 'Validation failed: one message per problem, in the API''s language.'
+      properties:
+        errors:
+          type: array
+          items:
+            type: string
+      required:
+      - errors
+    User:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        default_currency:
+          type: string
+          enum:
+          - KZT
+        created_at:
+          type: string
+          format: date-time
+        telegram_username:
+          type: string
+          nullable: true
+      required:
+      - id
+      - name
+      - default_currency
+      - created_at
+      - telegram_username
+    Account:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        account_type:
+          type: string
+          enum:
+          - cash
+          - card
+          - savings
+          - investment
+        currency:
+          type: string
+          enum:
+          - KZT
+        color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        icon:
+          type: string
+        balance:
+          type: number
+          description: Tenge; the API keeps two decimals
+      required:
+      - id
+      - name
+      - account_type
+      - currency
+      - color
+      - icon
+      - balance
+    AccountInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          maxLength: 50
+        account_type:
+          type: string
+          enum:
+          - cash
+          - card
+          - savings
+          - investment
+        balance:
+          type: number
+        currency:
+          type: string
+          enum:
+          - KZT
+        color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        icon:
+          type: string
+    Subcategory:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category_type:
+          type: string
+          enum:
+          - expense
+          - income
+        color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        icon:
+          type: string
+        is_default:
+          type: boolean
+          nullable: true
+        parent_id:
+          type: integer
+          nullable: true
+      required:
+      - id
+      - name
+      - category_type
+      - color
+      - icon
+      - is_default
+      - parent_id
+    Category:
+      type: object
+      additionalProperties: false
+      description: A category; a top-level one lists its subcategories (one level
+        deep), a subcategory has null there.
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category_type:
+          type: string
+          enum:
+          - expense
+          - income
+        color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        icon:
+          type: string
+        is_default:
+          type: boolean
+          nullable: true
+        parent_id:
+          type: integer
+          nullable: true
+        subcategories:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Subcategory"
+          nullable: true
+      required:
+      - id
+      - name
+      - category_type
+      - color
+      - icon
+      - is_default
+      - parent_id
+      - subcategories
+    CategoryInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          maxLength: 50
+        category_type:
+          type: string
+          enum:
+          - expense
+          - income
+        color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        icon:
+          type: string
+        parent_id:
+          type: integer
+          nullable: true
+    CategoryRef:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        icon:
+          type: string
+      required:
+      - id
+      - name
+      - color
+      - icon
+    AccountRef:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        account_type:
+          type: string
+          enum:
+          - cash
+          - card
+          - savings
+          - investment
+        color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+      required:
+      - id
+      - name
+      - account_type
+      - color
+    Transaction:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        transaction_type:
+          type: string
+          enum:
+          - expense
+          - income
+        currency:
+          type: string
+          enum:
+          - KZT
+        description:
+          type: string
+          nullable: true
+        transaction_date:
+          type: string
+          format: date
+        created_at:
+          type: string
+          format: date-time
+        amount:
+          type: number
+          description: Tenge; the API keeps two decimals
+        converted_amount:
+          type: number
+          description: Tenge; the API keeps two decimals
+        cashback_amount:
+          type: number
+          description: Tenge; the API keeps two decimals
+          nullable: true
+        category:
+          "$ref": "#/components/schemas/CategoryRef"
+          nullable: true
+        account:
+          "$ref": "#/components/schemas/AccountRef"
+          nullable: true
+      required:
+      - id
+      - transaction_type
+      - currency
+      - description
+      - transaction_date
+      - created_at
+      - amount
+      - converted_amount
+      - cashback_amount
+      - category
+      - account
+    TransactionInput:
+      type: object
+      additionalProperties: false
+      properties:
+        account_id:
+          type: integer
+          nullable: true
+        category_id:
+          type: integer
+        transaction_type:
+          type: string
+          enum:
+          - expense
+          - income
+        amount:
+          type: number
+        currency:
+          type: string
+          enum:
+          - KZT
+        description:
+          type: string
+          nullable: true
+        transaction_date:
+          type: string
+          format: date
+        cashback_amount:
+          type: number
+          nullable: true
+    Transfer:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        currency:
+          type: string
+          enum:
+          - KZT
+        description:
+          type: string
+          nullable: true
+        transfer_date:
+          type: string
+          format: date
+        created_at:
+          type: string
+          format: date-time
+        amount:
+          type: number
+          description: Tenge; the API keeps two decimals
+        from_account:
+          "$ref": "#/components/schemas/AccountRef"
+          nullable: true
+        to_account:
+          "$ref": "#/components/schemas/AccountRef"
+          nullable: true
+      required:
+      - id
+      - currency
+      - description
+      - transfer_date
+      - created_at
+      - amount
+      - from_account
+      - to_account
+    TransferInput:
+      type: object
+      additionalProperties: false
+      properties:
+        from_account_id:
+          type: integer
+        to_account_id:
+          type: integer
+        amount:
+          type: number
+        currency:
+          type: string
+          enum:
+          - KZT
+        description:
+          type: string
+          nullable: true
+        transfer_date:
+          type: string
+          format: date
+    Budget:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        amount:
+          type: number
+          description: Tenge; the API keeps two decimals
+        currency:
+          type: string
+          enum:
+          - KZT
+        period:
+          type: string
+          enum:
+          - monthly
+          - weekly
+          - yearly
+        start_date:
+          type: string
+          format: date
+        category:
+          "$ref": "#/components/schemas/CategoryRef"
+        spent_amount:
+          type: number
+          description: Tenge; the API keeps two decimals
+        remaining_amount:
+          type: number
+          description: Tenge; the API keeps two decimals
+        progress_percentage:
+          type: number
+          description: 0–100, capped at 100
+        exceeded:
+          type: boolean
+      required:
+      - id
+      - amount
+      - currency
+      - period
+      - start_date
+      - category
+      - spent_amount
+      - remaining_amount
+      - progress_percentage
+      - exceeded
+    Dashboard:
+      type: object
+      additionalProperties: false
+      properties:
+        balance:
+          type: object
+          additionalProperties: false
+          properties:
+            total_income:
+              type: number
+              description: Tenge; the API keeps two decimals
+            total_expense:
+              type: number
+              description: Tenge; the API keeps two decimals
+            balance:
+              type: number
+              description: The sum of the accounts' balances
+            currency:
+              type: string
+          required:
+          - total_income
+          - total_expense
+          - balance
+          - currency
+        this_month:
+          type: object
+          additionalProperties: false
+          properties:
+            income:
+              type: number
+              description: Tenge; the API keeps two decimals
+            expense:
+              type: number
+              description: Tenge; the API keeps two decimals
+            transaction_count:
+              type: integer
+          required:
+          - income
+          - expense
+          - transaction_count
+        recent_transactions:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Transaction"
+      required:
+      - balance
+      - this_month
+      - recent_transactions
+    CategoryAmount:
+      type: object
+      additionalProperties: false
+      properties:
+        category_id:
+          type: integer
+        category_name:
+          type: string
+        category_color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        category_icon:
+          type: string
+        parent_id:
+          type: integer
+          nullable: true
+        parent_name:
+          type: string
+          nullable: true
+        parent_color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+          nullable: true
+        parent_icon:
+          type: string
+          nullable: true
+        amount:
+          type: number
+          description: Tenge; the API keeps two decimals
+        percentage:
+          type: number
+          description: Share of the total, one decimal
+      required:
+      - category_id
+      - category_name
+      - category_color
+      - category_icon
+      - parent_id
+      - parent_name
+      - parent_color
+      - parent_icon
+      - amount
+      - percentage
+    CategoryBreakdown:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/CategoryAmount"
+        total:
+          type: number
+          description: Tenge; the API keeps two decimals
+        period:
+          type: object
+          additionalProperties: false
+          properties:
+            start_date:
+              type: string
+              format: date
+            end_date:
+              type: string
+              format: date
+          required:
+          - start_date
+          - end_date
+      required:
+      - data
+      - total
+      - period
+    PeriodAmount:
+      type: object
+      additionalProperties: false
+      properties:
+        period:
+          type: string
+          description: 2026-12 (monthly), 2026-W50, 2026-12-15 or 2026
+        label:
+          type: string
+          description: English; a client formats `period` in its own language
+        income:
+          type: number
+          description: Tenge; the API keeps two decimals
+        expense:
+          type: number
+          description: Tenge; the API keeps two decimals
+      required:
+      - period
+      - label
+      - income
+      - expense
+    Summary:
+      type: object
+      additionalProperties: false
+      properties:
+        income:
+          type: number
+          description: Tenge; the API keeps two decimals
+        expense:
+          type: number
+          description: Tenge; the API keeps two decimals
+        cashback:
+          type: number
+          description: Tenge; the API keeps two decimals
+        net_expense:
+          type: number
+          description: Tenge; the API keeps two decimals
+        balance:
+          type: number
+          description: income − expense + cashback
+        transaction_count:
+          type: integer
+        period:
+          type: object
+          additionalProperties: false
+          properties:
+            start_date:
+              type: string
+              format: date
+            end_date:
+              type: string
+              format: date
+          required:
+          - start_date
+          - end_date
+      required:
+      - income
+      - expense
+      - cashback
+      - net_expense
+      - balance
+      - transaction_count
+      - period
+    TelegramStatus:
+      type: object
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+        bot:
+          type: string
+          nullable: true
+      required:
+      - enabled
+      - bot
+    TelegramStart:
+      type: object
+      additionalProperties: false
+      properties:
+        url:
+          type: string
+        expires_in:
+          type: integer
+      required:
+      - url
+      - expires_in
+    TelegramPoll:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum:
+          - pending
+          - confirmed
+          - rejected
+          - expired
+        token:
+          type: string
+          description: The JWT, once, on confirmed
+        user:
+          "$ref": "#/components/schemas/User"
+      required:
+      - status
+paths:
+  "/accounts":
+    get:
+      summary: The person's accounts
+      tags:
+      - Accounts
+      operationId: listAccounts
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: by name
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Account"
+    post:
+      summary: Add an account
+      tags:
+      - Accounts
+      operationId: createAccount
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: added
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Account"
+        '422':
+          description: invalid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                account:
+                  "$ref": "#/components/schemas/AccountInput"
+              required:
+              - account
+  "/accounts/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+      required: true
+    patch:
+      summary: Change an account
+      tags:
+      - Accounts
+      operationId: updateAccount
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: changed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Account"
+        '404':
+          description: not one of the person's
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                account:
+                  "$ref": "#/components/schemas/AccountInput"
+              required:
+              - account
+    delete:
+      summary: Delete an account
+      tags:
+      - Accounts
+      operationId: deleteAccount
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: deleted; its operations stay, without an account
+  "/analytics/dashboard":
+    get:
+      summary: 'The home screen: balance, this month, the latest operations'
+      tags:
+      - Analytics
+      operationId: getDashboard
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the numbers
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Dashboard"
+  "/analytics/by_category":
+    get:
+      summary: Totals per category over a period
+      tags:
+      - Analytics
+      operationId: getByCategory
+      security:
+      - bearer: []
+      parameters:
+      - name: type
+        in: query
+        schema:
+          type: string
+          enum:
+          - expense
+          - income
+        required: false
+        description: expense when absent
+      - name: start_date
+        in: query
+        schema:
+          type: string
+          format: date
+        required: false
+        description: The start of this month when absent
+      - name: end_date
+        in: query
+        schema:
+          type: string
+          format: date
+        required: false
+        description: The end of this month when absent
+      - name: account_id
+        in: query
+        schema:
+          type: integer
+        required: false
+      responses:
+        '200':
+          description: largest first
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CategoryBreakdown"
+  "/analytics/by_period":
+    get:
+      summary: Income and expense per period, oldest first
+      tags:
+      - Analytics
+      operationId: getByPeriod
+      security:
+      - bearer: []
+      parameters:
+      - name: period
+        in: query
+        schema:
+          type: string
+          enum:
+          - daily
+          - weekly
+          - monthly
+          - yearly
+        required: false
+        description: monthly when absent
+      - name: months
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+        required: false
+        description: How many months, for monthly; 6 when absent
+      - name: account_id
+        in: query
+        schema:
+          type: integer
+        required: false
+      responses:
+        '200':
+          description: one entry per period
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/PeriodAmount"
+  "/analytics/summary":
+    get:
+      summary: Income, expense, cashback and what is left over a period
+      tags:
+      - Analytics
+      operationId: getSummary
+      security:
+      - bearer: []
+      parameters:
+      - name: start_date
+        in: query
+        schema:
+          type: string
+          format: date
+        required: false
+        description: The start of this month when absent
+      - name: end_date
+        in: query
+        schema:
+          type: string
+          format: date
+        required: false
+        description: The end of this month when absent
+      responses:
+        '200':
+          description: the totals
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Summary"
+  "/auth/telegram/status":
+    get:
+      summary: Whether the Telegram button can work
+      tags:
+      - Auth
+      operationId: telegramStatus
+      security: []
+      responses:
+        '200':
+          description: the bot, when there is one
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TelegramStatus"
+  "/auth/telegram":
+    post:
+      summary: Start a sign-in
+      tags:
+      - Auth
+      operationId: startTelegramLogin
+      description: The client makes `token` (it goes into the t.me link) and `secret`
+        (it stays with the client), then opens the returned link and polls.
+      security: []
+      parameters: []
+      responses:
+        '201':
+          description: the link to the bot
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TelegramStart"
+        '422':
+          description: a token or secret of the wrong shape
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                token:
+                  type: string
+                  pattern: "^[A-Za-z0-9_-]{32}$"
+                secret:
+                  type: string
+                  minLength: 32
+              required:
+              - token
+              - secret
+  "/auth/telegram/{token}":
+    get:
+      summary: Poll a sign-in
+      tags:
+      - Auth
+      operationId: pollTelegramLogin
+      description: pending → 200; confirmed → 200 with the JWT and the user, once;
+        rejected, expired, unknown or a wrong secret → 410.
+      security: []
+      parameters:
+      - name: token
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: X-Login-Secret
+        in: header
+        schema:
+          type: string
+        required: true
+      responses:
+        '200':
+          description: still waiting, or confirmed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TelegramPoll"
+        '410':
+          description: 'over: rejected, expired, or not this client''s'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TelegramPoll"
+  "/auth/sign_out":
+    delete:
+      summary: Sign out
+      tags:
+      - Auth
+      operationId: signOut
+      description: Revokes the JWT.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: signed out
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  message:
+                    type: string
+                required:
+                - message
+  "/budgets":
+    get:
+      summary: Budgets per category, with what is spent
+      tags:
+      - Budgets
+      operationId: listBudgets
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: every budget
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Budget"
+  "/categories":
+    get:
+      summary: The person's categories, with their subcategories
+      tags:
+      - Categories
+      operationId: listCategories
+      security:
+      - bearer: []
+      parameters:
+      - name: type
+        in: query
+        schema:
+          type: string
+          enum:
+          - expense
+          - income
+        required: false
+      responses:
+        '200':
+          description: top-level categories, each with its subcategories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Category"
+    post:
+      summary: Add a category or a subcategory
+      tags:
+      - Categories
+      operationId: createCategory
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: added
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Category"
+        '422':
+          description: invalid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                category:
+                  "$ref": "#/components/schemas/CategoryInput"
+              required:
+              - category
+  "/categories/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+      required: true
+    patch:
+      summary: Change a category
+      tags:
+      - Categories
+      operationId: updateCategory
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: changed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Category"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                category:
+                  "$ref": "#/components/schemas/CategoryInput"
+              required:
+              - category
+    delete:
+      summary: Delete a category
+      tags:
+      - Categories
+      operationId: deleteCategory
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: deleted, with its subcategories
+        '422':
+          description: it has operations
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/transactions":
+    get:
+      summary: Operations, newest first
+      tags:
+      - Transactions
+      operationId: listTransactions
+      security:
+      - bearer: []
+      parameters:
+      - name: type
+        in: query
+        schema:
+          type: string
+          enum:
+          - expense
+          - income
+        required: false
+      - name: account_id
+        in: query
+        schema:
+          type: integer
+        required: false
+      - name: category_id
+        in: query
+        schema:
+          type: integer
+        required: false
+      - name: start_date
+        in: query
+        schema:
+          type: string
+          format: date
+        required: false
+        description: 'With end_date: only operations in between, both days included'
+      - name: end_date
+        in: query
+        schema:
+          type: string
+          format: date
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+        required: false
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+        required: false
+        description: 20 when absent
+      responses:
+        '200':
+          description: a page
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Transaction"
+    post:
+      summary: Record an expense or an income
+      tags:
+      - Transactions
+      operationId: createTransaction
+      description: Moves the account's balance by the amount.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: recorded
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Transaction"
+        '422':
+          description: invalid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                transaction:
+                  "$ref": "#/components/schemas/TransactionInput"
+              required:
+              - transaction
+  "/transactions/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+      required: true
+    patch:
+      summary: Change an operation
+      tags:
+      - Transactions
+      operationId: updateTransaction
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: changed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Transaction"
+        '404':
+          description: not one of the person's
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                transaction:
+                  "$ref": "#/components/schemas/TransactionInput"
+              required:
+              - transaction
+    delete:
+      summary: Delete an operation
+      tags:
+      - Transactions
+      operationId: deleteTransaction
+      description: Gives the amount back to the account.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: deleted
+  "/transfers":
+    get:
+      summary: Transfers between the person's accounts, newest first
+      tags:
+      - Transfers
+      operationId: listTransfers
+      security:
+      - bearer: []
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+        required: false
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+        required: false
+      responses:
+        '200':
+          description: a page
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Transfer"
+    post:
+      summary: Move money between two of the person's accounts
+      tags:
+      - Transfers
+      operationId: createTransfer
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: moved
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Transfer"
+        '422':
+          description: the same account, or more than there is
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                transfer:
+                  "$ref": "#/components/schemas/TransferInput"
+              required:
+              - transfer
+  "/user":
+    get:
+      summary: Who is signed in
+      tags:
+      - User
+      operationId: getUser
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the person
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/User"
+        '401':
+          description: not signed in
+    patch:
+      summary: Change the name
+      tags:
+      - User
+      operationId: updateUser
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: changed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/User"
+        '422':
+          description: no name
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                user:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    name:
+                      type: string
+                      maxLength: 100
+              required:
+              - user
+    delete:
+      summary: Delete the account and everything in it, for good
+      tags:
+      - User
+      operationId: deleteUser
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: gone

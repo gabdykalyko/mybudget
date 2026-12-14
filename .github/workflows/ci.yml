@@ -55,6 +55,11 @@ jobs:
       - name: RSpec
         run: bundle exec rspec
 
+      # swagger/openapi.yaml is generated from spec/openapi and committed: the
+      # app's types are made from it.
+      - name: OpenAPI is up to date
+        run: bin/openapi && git diff --exit-code swagger/openapi.yaml
+
   web:
     runs-on: ubuntu-24.04
     defaults:

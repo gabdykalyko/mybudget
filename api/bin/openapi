@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Writes swagger/openapi.yaml from the specs in spec/openapi (rswag): the API's
+# contract. The app's types are generated from it (`npm run openapi` in
+# mobile/). CI runs this and fails when the committed file differs.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+RAILS_ENV=test PATTERN="spec/openapi/**/*_spec.rb" exec bundle exec rails rswag:specs:swaggerize

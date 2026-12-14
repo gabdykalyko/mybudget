@@ -52,6 +52,26 @@ leaves to the project or a deviation from it, with the reason.
   release is a separate step and not part of this migration. Until `web/` is
   removed it stays the working client and gets no new screens.
 
+### The API's contract is OpenAPI
+- **Decided 2026-12-15** with ADR 0001 (STANDARDS §8), before the app's first
+  screen.
+- **Picked**: request specs in `api/spec/openapi` (rswag) describe every
+  endpoint the app calls, with strict schemas (`additionalProperties: false`,
+  so a field added to a response fails its spec until it is documented).
+  `api/bin/openapi` writes `api/swagger/openapi.yaml`, which is committed; CI
+  fails when it is stale. The app generates its types and calls from it
+  (`openapi-typescript`, `openapi-fetch`, `openapi-react-query`), so no
+  response type is written by hand. The behaviour stays specified in
+  `spec/requests`; these specs are the shape.
+- **Fixed on the way**: a budget's `amount`, `spent_amount`,
+  `remaining_amount` and `progress_percentage` were decimals and went out as
+  strings (`"50000.0"`), unlike every other amount; now numbers.
+- **Known**: `by_period`'s `label` is English (`strftime("%B %Y")`); the app
+  formats `period` in the person's language instead.
+- **Rejected**: hand-written types in the client (how `web/src/types` drifted:
+  `Budget.spent` that the API never sent), and GraphQL (dentistry keeps its
+  own; REST is what this API is).
+
 ## Deploy
 
 ### One image from GitHub Actions, run by Coolify; Render is gone
