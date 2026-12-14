@@ -1,0 +1,130 @@
+import { View, StyleSheet } from "react-native"
+import { useTranslation } from "react-i18next"
+
+import { $api, type Kind, type Transaction } from "../lib/client"
+import { today } from "../lib/format"
+import { accountOptions, categoryOptions } from "../lib/pickers"
+import { space } from "../lib/theme"
+import { DateField } from "./DateField"
+import { Field, cleanAmount } from "./Field"
+import { Segmented } from "./Segmented"
+import { Select } from "./Select"
+
+/** An operation as it is being typed: text in the fields, ids from pickers. */
+export interface TransactionDraft {
+  type: Kind
+  amount: string
+  categoryId: number | null
+  accountId: number | null
+  date: string
+  description: string
+  cashback: string
+}
+
+export function emptyDraft(type: Kind = "expense"): TransactionDraft {
+  return { type, amount: "", categoryId: null, accountId: null, date: today(), description: "", cashback: "" }
+}
+
+export function draftOf(item: Transaction): TransactionDraft {
+  return {
+    type: item.transaction_type,
+    amount: String(item.amount),
+    categoryId: item.category?.id ?? null,
+    accountId: item.account?.id ?? null,
+    date: item.transaction_date,
+    description: item.description ?? "",
+    cashback: item.cashback_amount ? String(item.cashback_amount) : "",
+  }
+}
+
+/** What the form can send: a positive amount and a category, as web/ asked. */
+export function isComplete(draft: TransactionDraft): boolean {
+  return Number(draft.amount) > 0 && draft.categoryId !== null
+}
+
+/** The API's body for a draft. Cashback belongs to expenses only; an
+ *  emptied cashback field clears it. */
+export function bodyOf(draft: TransactionDraft, { withType }: { withType: boolean }) {
+  return {
+    ...(withType ? { transaction_type: draft.type, currency: "KZT" as const } : {}),
+    amount: Number(draft.amount),
+    category_id: draft.categoryId ?? undefined,
+    account_id: draft.accountId,
+    transaction_date: draft.date,
+    description: draft.description.trim() || null,
+    cashback_amount: draft.type === "expense" && Number(draft.cashback) > 0 ? Number(draft.cashback) : null,
+  }
+}
+
+/** The fields web/ had for a new operation (type, amount, category, account,
+ *  date, description, cashback on an expense); editing hides the type. */
+export function TransactionFields({
+  draft, onChange, editing = false,
+}: { draft: TransactionDraft; onChange: (draft: TransactionDraft) => void; editing?: boolean }) {
+  const { t } = useTranslation()
+  const categories = $api.useQuery("get", "/categories", { params: { query: { type: draft.type } } })
+  const accounts = $api.useQuery("get", "/accounts")
+  const set = (patch: Partial<TransactionDraft>) => onChange({ ...draft, ...patch })
+
+  return (
+    <View style={styles.form}>
+      {editing ? null : (
+        <Segmented
+          stretch
+          value={draft.type}
+          options={[
+            { value: "expense", label: t("transactions.expense") },
+            { value: "income", label: t("transactions.income") },
+          ]}
+          // Categories are per type: the one picked does not carry over.
+          onChange={(type) => set({ type, categoryId: null })}
+        />
+      )}
+      <Field
+        big
+        label={`${t("transactions.amount")}, ₸`}
+        value={draft.amount}
+        onChangeText={(text) => set({ amount: cleanAmount(text) })}
+        keyboardType="decimal-pad"
+        placeholder="0"
+        autoFocus={!editing}
+      />
+      <Select
+        label={t("transactions.category")}
+        value={draft.categoryId}
+        options={categoryOptions(categories.data)}
+        onChange={(categoryId) => set({ categoryId })}
+        placeholder={t("transactions.selectCategory")}
+      />
+      {editing ? null : (
+        <Select
+          label={t("transactions.account")}
+          value={draft.accountId}
+          options={accountOptions(accounts.data)}
+          onChange={(accountId) => set({ accountId })}
+          placeholder={t("transactions.noAccount")}
+        />
+      )}
+      <DateField label={t("transactions.date")} value={draft.date} onChange={(date) => set({ date })} />
+      <Field
+        label={t("transactions.description")}
+        value={draft.description}
+        onChangeText={(description) => set({ description })}
+        maxLength={255}
+      />
+      {draft.type === "expense" ? (
+        <Field
+          label={`${t("transactions.cashback")}, ₸`}
+          value={draft.cashback}
+          onChangeText={(text) => set({ cashback: cleanAmount(text) })}
+          keyboardType="decimal-pad"
+          placeholder="0"
+        />
+      ) : null}
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  form: { gap: space[4] },
+})

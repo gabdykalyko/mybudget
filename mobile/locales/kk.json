@@ -56,7 +56,12 @@
     "deleteConfirm": "Бұл транзакцияны жою керек пе?",
     "editTransaction": "Транзакцияны өзгерту",
     "saveChanges": "Өзгерістерді сақтау",
-    "cashback": "Кэшбэк"
+    "cashback": "Кэшбэк",
+    "allAccounts": "Барлық шоттар",
+    "selectCategory": "Санатты таңдаңыз",
+    "noAccount": "Шотсыз",
+    "saved": "Операция сақталды",
+    "deleted": "Операция жойылды"
   },
   "accounts": {
     "title": "Шоттар",
@@ -178,7 +183,10 @@
     "thisYear": "Осы жыл",
     "custom": "Кезеңді таңдау",
     "from": "Бастап",
-    "to": "Дейін"
+    "to": "Дейін",
+    "allTime": "Барлық уақыт",
+    "period": "Кезең",
+    "apply": "Қолдану"
   },
   "errors": {
     "required": "Бұл өріс міндетті",

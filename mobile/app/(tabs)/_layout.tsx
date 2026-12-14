@@ -50,6 +50,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: t("nav.dashboard"), tabBarIcon: icon("home") }} />
+      <Tabs.Screen name="transactions" options={{ title: t("nav.transactions"), tabBarIcon: icon("list") }} />
       <Tabs.Screen name="settings" options={{ title: t("nav.settings"), tabBarIcon: icon("settings") }} />
     </Tabs>
   )

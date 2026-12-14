@@ -3,6 +3,7 @@ import { Stack, useRouter, useSegments } from "expo-router"
 import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router/react-navigation"
 import { StatusBar } from "expo-status-bar"
 import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
 
 import { ToastProvider } from "../components/Toast"
 import { Unreachable } from "../components/Unreachable"
@@ -30,6 +31,7 @@ function AuthGate() {
 }
 
 function RootLayout() {
+  const { t } = useTranslation()
   const colors = usePalette()
   const dark = useIsDark()
   const base = dark ? DarkTheme : DefaultTheme
@@ -59,6 +61,17 @@ function RootLayout() {
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="(auth)" />
               <Stack.Screen name="(tabs)" />
+              <Stack.Screen
+                name="transaction/new"
+                options={{
+                  headerShown: true,
+                  presentation: "modal",
+                  title: t("transactions.new"),
+                  headerStyle: { backgroundColor: colors.bg },
+                  headerShadowVisible: false,
+                  headerTintColor: colors.text,
+                }}
+              />
             </Stack>
           </ToastProvider>
         </AuthProvider>
