@@ -86,6 +86,51 @@ jobs:
       - name: Build
         run: npx vite build
 
+  # The Expo app (mobile/): iOS, Android and, later, the web under /app
+  # (docs/decisions.md, "ADR 0001 applies").
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - run: npm ci
+
+      - name: TypeScript
+        run: npx tsc --noEmit
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Tests
+        run: npx jest --ci
+
+      # ru, kk and en carry the same keys, and every key the code asks for exists.
+      - name: Translations
+        run: node ../scripts/check-i18n.mjs locales app components lib
+
+      # lib/api/schema.d.ts is generated from api/swagger/openapi.yaml.
+      - name: API types are up to date
+        run: npm run openapi && git diff --exit-code lib/api/schema.d.ts
+
+      # lib/tokens.ts is generated from design/tokens.json and committed.
+      - name: Design tokens
+        run: node ../scripts/build-tokens.mjs --check
+
+      - name: Web build
+        run: npx expo export --platform web --output-dir dist
+        env:
+          EXPO_PUBLIC_API_URL: /api/v1
+
   # The image Coolify builds from main: if it does not build here, the deploy
   # would fail there.
   docker:

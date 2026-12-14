@@ -1,0 +1,74 @@
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
+
+import { useWide } from "../lib/layout"
+import { radius, space, usePalette } from "../lib/theme"
+import { IconButton } from "./Button"
+import { Text } from "./Text"
+
+/** A form or a choice over the screen: a sheet from the bottom on a phone,
+ *  a dialog in the middle on a wide screen. A tap outside closes it. */
+export function Sheet({
+  visible, onClose, title, children, footer,
+}: {
+  visible: boolean
+  onClose: () => void
+  title: string
+  children: ReactNode
+  footer?: ReactNode
+}) {
+  const { t } = useTranslation()
+  const colors = usePalette()
+  const wide = useWide()
+  const insets = useSafeAreaInsets()
+  return (
+    <Modal visible={visible} transparent animationType={wide ? "fade" : "slide"} onRequestClose={onClose}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={[styles.backdrop, wide ? styles.center : styles.bottom]}
+      >
+        <Pressable
+          style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.close")}
+        />
+        <View
+          accessibilityViewIsModal
+          style={[
+            styles.panel,
+            { backgroundColor: colors.surface, paddingBottom: wide ? space[4] : space[4] + insets.bottom },
+            wide ? styles.dialog : styles.sheet,
+          ]}
+        >
+          <View style={styles.head}>
+            <Text variant="h2" style={styles.title} accessibilityRole="header">{title}</Text>
+            <IconButton icon="x" label={t("common.close")} onPress={onClose} />
+          </View>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+            {children}
+          </ScrollView>
+          {footer ? <View style={styles.footer}>{footer}</View> : null}
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  )
+}
+
+const styles = StyleSheet.create({
+  backdrop: { flex: 1 },
+  bottom: { justifyContent: "flex-end" },
+  center: { justifyContent: "center", alignItems: "center", padding: space[6] },
+  panel: { maxHeight: "92%" },
+  sheet: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
+  dialog: { width: "100%", maxWidth: 480, borderRadius: radius.xl },
+  head: {
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+    paddingLeft: space[4], paddingRight: space[2], paddingTop: space[2],
+  },
+  title: { flex: 1 },
+  body: { padding: space[4], paddingTop: space[2], gap: space[4] },
+  footer: { paddingHorizontal: space[4], gap: space[2] },
+})
