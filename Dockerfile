@@ -1,7 +1,8 @@
 # syntax = docker/dockerfile:1
-# One image for budget.hokage.dev: Rails serves the API, the old React app from public/
-# and the Expo app's web build from public/app, all from one origin (no CORS in
-# practice, /api/v1 is relative, and the app signs in with the session cookie).
+# One image for budget.hokage.dev: Rails serves the API, the public pages
+# (landing, privacy), the old React app from public/ and the Expo app's web
+# build from public/app, all from one origin (no CORS in practice, /api/v1 is
+# relative, and the app signs in with the session cookie).
 
 FROM node:24-alpine AS web
 WORKDIR /web
@@ -51,6 +52,11 @@ RUN bundle install && \
     bundle exec bootsnap precompile --gemfile
 COPY api/ ./
 RUN bundle exec bootsnap precompile app/ lib/
+# The public pages' stylesheet (Tailwind on the design tokens, built by the
+# tailwindcss-rails binary) and their images, digested into public/assets.
+# No database and no real secrets at this step; production refuses to boot
+# without CORS_ORIGINS, so it gets a placeholder here only.
+RUN SECRET_KEY_BASE_DUMMY=1 CORS_ORIGINS=http://localhost ./bin/rails assets:precompile
 
 FROM base
 COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"

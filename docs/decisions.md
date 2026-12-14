@@ -141,6 +141,27 @@ leaves to the project or a deviation from it, with the reason.
 - `web/` stays at `/` until the app has everything it does; then it goes, and
   its addresses redirect under `/app`.
 
+### Public pages on Rails: the landing and the privacy policy
+- **Decided 2026-12-15** (ADR 0001, STANDARDS §8; `PublicController`,
+  `app/views/pages`, `config/locales/pages.*.yml`).
+- **Picked**: `/` is a Rails landing and `/privacy` the policy, ERB with
+  Tailwind v4 (`tailwindcss-rails`, a standalone binary, no Node) on the design
+  tokens: `scripts/build-tokens.mjs` writes `api/app/assets/tailwind/tokens.css`
+  next to `mobile/lib/tokens.ts`, and Tailwind's own palette is switched off.
+  Propshaft serves the built stylesheet with a digest; `assets:precompile`
+  runs in the image. They work without JavaScript and without an account.
+- **Languages**: Russian at the bare path, Kazakh under `/kk` (STANDARDS), and
+  English under `/en` because the app speaks it and the policy had an English
+  text in `web/`. The policy's Russian text is the binding one, the others say
+  so. `spec/i18n_pages_spec.rb` fails when the three files drift.
+- **Search and previews**: `noindex` (header and meta) until `SEO_INDEXING=on`;
+  OG tags with a 1200×630 image per language (`public/og`), hreflang between
+  the three.
+- **The app**: «Открыть приложение» goes to `/app` (`?lng=kk`/`en` from the
+  other languages); the app links the policy in its own language.
+- `/` was `web/`'s dashboard: until `web/` is removed, reloading `/` shows the
+  landing, and `web/`'s other addresses work as before.
+
 ## Deploy
 
 ### One image from GitHub Actions, run by Coolify; Render is gone

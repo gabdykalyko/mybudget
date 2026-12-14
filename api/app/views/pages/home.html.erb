@@ -1,0 +1,66 @@
+<%# The landing. The numbers in the preview are an illustration, nobody's data. %>
+<% amount = ->(value) { "#{number_with_delimiter(value, delimiter: " ")} ₸" } %>
+<section class="grid items-center gap-10 py-8 md:grid-cols-2 md:py-16">
+  <div>
+    <h1 class="m-0 text-4xl leading-tight font-bold tracking-tight sm:text-5xl"><%= t("pages.home.headline") %></h1>
+    <p class="mt-4 mb-0 text-lg text-muted"><%= t("pages.home.sub") %></p>
+    <a href="<%= app_url %>" class="mt-8 inline-flex min-h-12 items-center rounded-md bg-accent px-6 text-base font-semibold text-accent-ink no-underline"><%= t("pages.home.cta") %></a>
+    <p class="mt-3 mb-0 text-sm text-muted"><%= t("pages.home.cta_note") %></p>
+  </div>
+
+  <figure class="m-0" aria-label="<%= t("pages.home.preview_label") %>">
+    <div class="rounded-xl border border-line bg-surface p-5 shadow-sm">
+      <p class="m-0 text-sm text-muted"><%= t("pages.home.preview_month") %></p>
+      <div class="mt-3 grid grid-cols-2 gap-3">
+        <div class="rounded-lg bg-income-soft p-3">
+          <p class="m-0 text-xs text-muted"><%= t("pages.home.preview_income") %></p>
+          <p class="mt-1 mb-0 text-xl font-bold text-income">+<%= amount.(450_000) %></p>
+        </div>
+        <div class="rounded-lg bg-expense-soft p-3">
+          <p class="m-0 text-xs text-muted"><%= t("pages.home.preview_expense") %></p>
+          <p class="mt-1 mb-0 text-xl font-bold text-expense">−<%= amount.(312_400) %></p>
+        </div>
+      </div>
+      <ul class="mt-5 mb-0 list-none space-y-3 p-0">
+        <% t("pages.home.preview_categories").each do |category| %>
+          <li>
+            <div class="flex justify-between text-sm">
+              <span><%= category[:name] %></span>
+              <span class="text-muted"><%= category[:share] %>%</span>
+            </div>
+            <div class="mt-1 h-2 rounded-pill bg-surface2">
+              <div class="h-2 rounded-pill bg-accent" style="width: <%= category[:share].to_i * 2 %>%"></div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+    <figcaption class="mt-2 text-center text-xs text-muted"><%= t("pages.home.preview_label") %></figcaption>
+  </figure>
+</section>
+
+<section class="py-8">
+  <h2 class="m-0 text-2xl font-bold"><%= t("pages.home.features_title") %></h2>
+  <ul class="mt-6 mb-0 grid list-none gap-4 p-0 sm:grid-cols-2">
+    <% t("pages.home.features").each do |feature| %>
+      <li class="rounded-lg border border-line bg-surface p-5">
+        <h3 class="m-0 text-base font-semibold"><%= feature[:title] %></h3>
+        <p class="mt-2 mb-0 text-muted"><%= feature[:body] %></p>
+      </li>
+    <% end %>
+  </ul>
+</section>
+
+<section class="py-8">
+  <div class="rounded-xl bg-accent-soft p-6 sm:p-8">
+    <h2 class="m-0 text-2xl font-bold"><%= t("pages.home.privacy_title") %></h2>
+    <p class="mt-3 mb-0 max-w-2xl"><%= t("pages.home.privacy_body") %></p>
+    <a href="<%= privacy_path %>" class="mt-4 inline-flex min-h-11 items-center font-semibold text-accent"><%= t("pages.home.privacy_link") %></a>
+  </div>
+</section>
+
+<section class="py-8 text-center">
+  <h2 class="m-0 text-2xl font-bold"><%= t("pages.home.bottom_title") %></h2>
+  <p class="mt-3 mb-0 text-muted"><%= t("pages.home.bottom_body") %></p>
+  <a href="<%= app_url %>" class="mt-6 inline-flex min-h-12 items-center rounded-md bg-accent px-6 text-base font-semibold text-accent-ink no-underline"><%= t("pages.home.cta") %></a>
+</section>

@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "../../components/Button"
 import { Text } from "../../components/Text"
 import { useAuth, type TelegramOutcome } from "../../lib/auth"
-import { siteUrl } from "../../lib/config"
+import { privacyUrl } from "../../lib/config"
 import { changeLanguage } from "../../lib/i18n"
 import { LANGUAGES, type AppLanguage } from "../../lib/language"
 import { radius, space, usePalette } from "../../lib/theme"
@@ -102,7 +102,7 @@ export default function Login() {
         )}
       </View>
 
-      <Pressable accessibilityRole="link" onPress={() => Linking.openURL(`${siteUrl()}/privacy`)} style={styles.link}>
+      <Pressable accessibilityRole="link" onPress={() => Linking.openURL(privacyUrl(i18n.language))} style={styles.link}>
         <Text variant="small" tone="muted" style={styles.underline}>{t("telegram.privacy")}</Text>
       </Pressable>
     </ScrollView>

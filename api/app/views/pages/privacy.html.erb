@@ -1,0 +1,23 @@
+<% content_for :title, "#{t("pages.privacy.title")} · Budget" %>
+<% contact = link_to("@gabdykalyk", "https://t.me/gabdykalyk", class: "text-accent") %>
+<article class="mx-auto max-w-2xl py-6 leading-relaxed">
+  <h1 class="m-0 text-3xl font-bold"><%= t("pages.privacy.title") %></h1>
+  <p class="mt-2 mb-0 text-sm text-muted"><%= t("pages.privacy.updated") %></p>
+  <% if t("pages.privacy.note").present? %>
+    <p class="mt-2 mb-0 text-sm text-muted italic"><%= t("pages.privacy.note") %></p>
+  <% end %>
+  <% t("pages.privacy.sections").each do |section| %>
+    <section>
+      <h2 class="mt-8 mb-0 text-lg font-semibold"><%= section[:title] %></h2>
+      <% if section[:items] %>
+        <ul class="mt-3 mb-0 list-disc space-y-1 pl-5">
+          <% section[:items].each do |item| %>
+            <li><%= item %></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="mt-3 mb-0"><%= safe_join(section[:body].split("%{contact}"), contact) %></p>
+      <% end %>
+    </section>
+  <% end %>
+</article>
