@@ -97,6 +97,33 @@ leaves to the project or a deviation from it, with the reason.
   sign-in is handed over; a second kind of answer from it is smaller).
 - `web/` keeps its JWT until it is removed; it gets no cookie code.
 
+### The Expo app: one design source, the system font, the device's language
+- **Decided 2026-12-15** (ADR 0001; `mobile/`, `design/tokens.json`).
+- **Picked**: Expo SDK 58 with Expo Router, built for iOS, Android and the web
+  (`web.output: "single"`, `baseUrl: "/app"`). Its colours, radii, spacing and
+  type sizes come from `design/tokens.json` through
+  `scripts/build-tokens.mjs` (`mobile/lib/tokens.ts`, committed; CI fails when
+  it drifts). The theme follows the device, light or dark.
+- **Data** goes through the generated client (`openapi-fetch` +
+  `openapi-react-query`, TanStack Query): no response type is written by hand.
+  After a change the screens refetch what it touched (`invalidateMoney`).
+- **Text**: `mobile/locales/{ru,kk,en}.json`, ported from `web/`; CI checks
+  that they carry the same keys and that every key the code uses exists.
+  Amounts and dates are formatted in code (`lib/format.ts`), not with
+  `Intl`, which Hermes and browsers disagree on for kk.
+- **Font**: the system one. Nothing to ship or self-host, and Cyrillic and
+  Kazakh letters are covered everywhere.
+- **Icons**: the API keeps the names `web/` used (lucide's); the app maps them
+  onto MaterialCommunityIcons (`components/DataIcon.tsx`), so no data
+  changes.
+- **Layout**: a tab bar at the bottom of a phone, a rail on the left from 768
+  px (what `web/`'s sidebar was); forms open as a sheet on a phone and as a
+  dialog on a wide screen.
+- **Language** is kept on the device (`expo-secure-store`, `localStorage` on
+  the web), not in the profile: the API has no column for it. Known
+  difference from the standard; a `users.locale` column is a later,
+  separate change.
+
 ## Deploy
 
 ### One image from GitHub Actions, run by Coolify; Render is gone

@@ -20,6 +20,35 @@ updates:
       npm:
         update-types: [minor, patch]
 
+  # The Expo SDK pins expo-*, react, react-native and their native modules
+  # together: they move with `npx expo install --fix` at an SDK upgrade, not
+  # one by one.
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      mobile:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "expo"
+      - dependency-name: "expo-*"
+      - dependency-name: "@expo/*"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native"
+      - dependency-name: "react-native-*"
+      - dependency-name: "@react-native-community/*"
+      - dependency-name: "@sentry/react-native"
+      - dependency-name: "@types/react"
+      - dependency-name: "jest-expo"
+      - dependency-name: "eslint-config-expo"
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+
   # Base images: node and ruby in the root Dockerfile. Ruby's minor and Node's
   # major move on purpose, together with api/.ruby-version and CI.
   - package-ecosystem: docker
