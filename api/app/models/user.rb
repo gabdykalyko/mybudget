@@ -21,7 +21,7 @@ class User < ApplicationRecord
 
   # Telegram-only accounts have no real email: Devise needs a unique one, so they get a
   # placeholder on the reserved .invalid TLD, which can never receive mail.
-  PLACEHOLDER_EMAIL_DOMAIN = 'telegram.invalid'
+  PLACEHOLDER_EMAIL_DOMAIN = "telegram.invalid"
 
   # Validations
   validates :name, presence: true, length: { maximum: 100 }
@@ -32,10 +32,10 @@ class User < ApplicationRecord
   after_initialize :set_defaults, if: :new_record?
 
   def self.from_telegram!(from)
-    find_by(telegram_id: from['id']) || create!(
-      telegram_id: from['id'],
-      telegram_username: from['username'],
-      name: [from['first_name'], from['last_name']].compact.join(' ').presence || from['username'] || 'Telegram',
+    find_by(telegram_id: from["id"]) || create!(
+      telegram_id: from["id"],
+      telegram_username: from["username"],
+      name: [ from["first_name"], from["last_name"] ].compact.join(" ").presence || from["username"] || "Telegram",
       email: "tg#{from['id']}@#{PLACEHOLDER_EMAIL_DOMAIN}",
       password: Devise.friendly_token(32)
     ).tap do |user|
@@ -49,7 +49,7 @@ class User < ApplicationRecord
   # about to disappear, and categories refuse to go while transactions point at them.
   def erase!
     transaction do
-      [transactions, transfers, recurring_transactions, budgets, goals, accounts].each(&:delete_all)
+      [ transactions, transfers, recurring_transactions, budgets, goals, accounts ].each(&:delete_all)
       categories.update_all(parent_id: nil)
       categories.delete_all
       telegram_logins.delete_all
@@ -64,6 +64,6 @@ class User < ApplicationRecord
   private
 
   def set_defaults
-    self.default_currency ||= 'KZT'
+    self.default_currency ||= "KZT"
   end
 end

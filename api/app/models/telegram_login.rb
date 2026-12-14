@@ -17,10 +17,10 @@ class TelegramLogin < ApplicationRecord
   validates :purpose, inclusion: { in: PURPOSES }
   validates :status, inclusion: { in: STATUSES }
 
-  scope :live, -> { where('expires_at > ?', Time.current) }
+  scope :live, -> { where("expires_at > ?", Time.current) }
 
   def self.start!(token:, secret:, client_info: nil)
-    raise ArgumentError, 'secret too short' if secret.to_s.length < 32
+    raise ArgumentError, "secret too short" if secret.to_s.length < 32
 
     create!(token: token, poll_secret_digest: digest(secret),
             client_info: client_info.to_s.first(200), expires_at: TTL.from_now)
@@ -39,6 +39,6 @@ class TelegramLogin < ApplicationRecord
   end
 
   def pending?
-    status == 'pending' && !expired?
+    status == "pending" && !expired?
   end
 end

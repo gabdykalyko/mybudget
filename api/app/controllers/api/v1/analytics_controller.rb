@@ -14,7 +14,7 @@ module Api
       def by_category
         start_date = parse_date(params[:start_date]) || Date.current.beginning_of_month
         end_date = parse_date(params[:end_date]) || Date.current.end_of_month
-        transaction_type = params[:type] || 'expense'
+        transaction_type = params[:type] || "expense"
 
         transactions = current_user.transactions
                                    .where(transaction_type: transaction_type)
@@ -62,21 +62,21 @@ module Api
       end
 
       def by_period
-        period = params[:period] || 'monthly'
+        period = params[:period] || "monthly"
         months_count = (params[:months] || 6).to_i
         transaction_type = params[:type]
         account_id = params[:account_id]
 
         result = case period
-                 when 'daily'
+        when "daily"
                    daily_stats(30, transaction_type, account_id)
-                 when 'weekly'
+        when "weekly"
                    weekly_stats(12, transaction_type, account_id)
-                 when 'monthly'
+        when "monthly"
                    monthly_stats(months_count, transaction_type, account_id)
-                 when 'yearly'
+        when "yearly"
                    yearly_stats(3, transaction_type, account_id)
-                 end
+        end
 
         render json: result
       end
@@ -163,8 +163,8 @@ module Api
           transactions = transactions.where(account_id: account_id) if account_id.present?
 
           result << {
-            period: date.strftime('%Y-%m'),
-            label: date.strftime('%B %Y'),
+            period: date.strftime("%Y-%m"),
+            label: date.strftime("%B %Y"),
             income: transactions.incomes.sum(:converted_amount).to_f,
             expense: transactions.expenses.sum(:converted_amount).to_f
           }
@@ -185,7 +185,7 @@ module Api
           transactions = transactions.where(account_id: account_id) if account_id.present?
 
           result << {
-            period: start_date.strftime('%Y-W%V'),
+            period: start_date.strftime("%Y-W%V"),
             label: "#{start_date.strftime('%d %b')} - #{end_date.strftime('%d %b')}",
             income: transactions.incomes.sum(:converted_amount).to_f,
             expense: transactions.expenses.sum(:converted_amount).to_f
@@ -206,8 +206,8 @@ module Api
           transactions = transactions.where(account_id: account_id) if account_id.present?
 
           result << {
-            period: date.strftime('%Y-%m-%d'),
-            label: date.strftime('%d %b'),
+            period: date.strftime("%Y-%m-%d"),
+            label: date.strftime("%d %b"),
             income: transactions.incomes.sum(:converted_amount).to_f,
             expense: transactions.expenses.sum(:converted_amount).to_f
           }
@@ -229,8 +229,8 @@ module Api
           transactions = transactions.where(account_id: account_id) if account_id.present?
 
           result << {
-            period: date.strftime('%Y'),
-            label: date.strftime('%Y'),
+            period: date.strftime("%Y"),
+            label: date.strftime("%Y"),
             income: transactions.incomes.sum(:converted_amount).to_f,
             expense: transactions.expenses.sum(:converted_amount).to_f
           }
@@ -249,7 +249,7 @@ module Api
                                .by_date_range(date.beginning_of_month, date.end_of_month)
                                .sum(:converted_amount)
 
-          result << { month: date.strftime('%Y-%m'), amount: amount.to_f }
+          result << { month: date.strftime("%Y-%m"), amount: amount.to_f }
         end
 
         result.reverse
@@ -265,4 +265,3 @@ module Api
     end
   end
 end
-

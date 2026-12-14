@@ -16,7 +16,7 @@ class CreateTransactions < ActiveRecord::Migration[7.2]
       t.timestamps
     end
 
-    add_index :transactions, [:user_id, :transaction_date]
-    add_index :transactions, [:user_id, :category_id]
+    add_index :transactions, [ :user_id, :transaction_date ]
+    add_index :transactions, [ :user_id, :category_id ]
   end
 end

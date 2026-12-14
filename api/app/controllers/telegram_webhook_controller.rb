@@ -4,7 +4,7 @@
 class TelegramWebhookController < ActionController::API
   def create
     expected = Telegram::Client.webhook_secret
-    given = request.headers['X-Telegram-Bot-Api-Secret-Token'].to_s
+    given = request.headers["X-Telegram-Bot-Api-Secret-Token"].to_s
     return head :unauthorized unless Telegram::Client.configured? && ActiveSupport::SecurityUtils.secure_compare(given, expected)
 
     Telegram::Bot.new(params.to_unsafe_h.deep_stringify_keys).handle

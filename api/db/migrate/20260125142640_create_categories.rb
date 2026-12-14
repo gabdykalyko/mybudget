@@ -13,6 +13,6 @@ class CreateCategories < ActiveRecord::Migration[7.2]
       t.timestamps
     end
 
-    add_index :categories, [:user_id, :category_type]
+    add_index :categories, [ :user_id, :category_type ]
   end
 end

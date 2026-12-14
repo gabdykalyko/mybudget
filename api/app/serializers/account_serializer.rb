@@ -9,4 +9,3 @@ class AccountSerializer
     account.balance.to_f
   end
 end
-

@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRightLeft } from 'lucide-react';
@@ -99,10 +100,10 @@ export function TransferDialog({
         transfer_date: new Date().toISOString().split('T')[0],
       });
       onSuccess();
-    } catch (error: any) {
+    } catch (error) {
       console.error('Failed to create transfer:', error);
       const errorMessage =
-        error.response?.data?.errors?.join(', ') || t('transfer.error');
+        (axios.isAxiosError(error) && error.response?.data?.errors?.join(', ')) || t('transfer.error');
       toast.error(errorMessage);
     } finally {
       setLoading(false);

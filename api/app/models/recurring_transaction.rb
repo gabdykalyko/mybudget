@@ -20,7 +20,7 @@ class RecurringTransaction < ApplicationRecord
 
   # Scopes
   scope :active, -> { where(is_active: true) }
-  scope :due, -> { active.where('next_date <= ?', Date.current) }
+  scope :due, -> { active.where("next_date <= ?", Date.current) }
 
   def create_transaction!
     transaction = user.transactions.create!(
@@ -41,13 +41,13 @@ class RecurringTransaction < ApplicationRecord
 
   def calculate_next_date
     case frequency
-    when 'daily'
+    when "daily"
       next_date + 1.day
-    when 'weekly'
+    when "weekly"
       next_date + 1.week
-    when 'monthly'
+    when "monthly"
       next_date + 1.month
-    when 'yearly'
+    when "yearly"
       next_date + 1.year
     end
   end

@@ -3,7 +3,7 @@
 module Api
   module V1
     class GoalsController < BaseController
-      before_action :set_goal, only: [:show, :update, :destroy, :add_amount]
+      before_action :set_goal, only: [ :show, :update, :destroy, :add_amount ]
 
       def index
         goals = current_user.goals.order(created_at: :desc)
@@ -41,7 +41,7 @@ module Api
         amount = params[:amount].to_d
 
         if amount <= 0
-          render json: { error: 'Amount must be positive' }, status: :unprocessable_entity
+          render json: { error: "Amount must be positive" }, status: :unprocessable_entity
           return
         end
 
@@ -70,4 +70,3 @@ module Api
     end
   end
 end
-

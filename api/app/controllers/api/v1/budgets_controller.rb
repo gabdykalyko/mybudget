@@ -3,7 +3,7 @@
 module Api
   module V1
     class BudgetsController < BaseController
-      before_action :set_budget, only: [:show, :update, :destroy]
+      before_action :set_budget, only: [ :show, :update, :destroy ]
 
       def index
         budgets = current_user.budgets.includes(:category)
@@ -58,4 +58,3 @@ module Api
     end
   end
 end
-

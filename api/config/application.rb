@@ -43,7 +43,7 @@ module Api
 
     # Required for Devise/Warden in API-only mode
     config.middleware.use ActionDispatch::Cookies
-    config.middleware.use ActionDispatch::Session::CookieStore, key: '_budget_session'
+    config.middleware.use ActionDispatch::Session::CookieStore, key: "_budget_session"
 
     # Use Solid Queue for background job processing
     config.active_job.queue_adapter = :solid_queue

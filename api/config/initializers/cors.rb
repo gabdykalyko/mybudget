@@ -12,19 +12,19 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
     # Example: CORS_ORIGINS=https://your-app.com,https://www.your-app.com
     #
     # In development, defaults to localhost:5173 (Vite dev server)
-    default_origins = Rails.env.production? ? nil : 'http://localhost:5173'
-    cors_origins = ENV['CORS_ORIGINS'] || default_origins
+    default_origins = Rails.env.production? ? nil : "http://localhost:5173"
+    cors_origins = ENV["CORS_ORIGINS"] || default_origins
 
     if cors_origins.nil?
-      raise 'CORS_ORIGINS environment variable must be set in production'
+      raise "CORS_ORIGINS environment variable must be set in production"
     end
 
-    origins cors_origins.split(',')
+    origins cors_origins.split(",")
 
-    resource '*',
+    resource "*",
       headers: :any,
-      methods: [:get, :post, :put, :patch, :delete, :options, :head],
-      expose: ['Authorization'],
+      methods: [ :get, :post, :put, :patch, :delete, :options, :head ],
+      expose: [ "Authorization" ],
       max_age: 600
   end
 end

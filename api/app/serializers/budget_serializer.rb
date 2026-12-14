@@ -14,4 +14,3 @@ class BudgetSerializer
     }
   end
 end
-

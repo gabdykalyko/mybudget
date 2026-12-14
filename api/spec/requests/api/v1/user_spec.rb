@@ -38,7 +38,7 @@ RSpec.describe 'Api::V1::User', type: :request do
       expect(response).to have_http_status(:no_content)
 
       expect(User.exists?(user.id)).to be(false)
-      [Transaction, Transfer, RecurringTransaction, Budget, Goal, Account, Category].each do |model|
+      [ Transaction, Transfer, RecurringTransaction, Budget, Goal, Account, Category ].each do |model|
         expect(model.where(user_id: user.id)).to be_empty, "#{model} left behind"
       end
       expect(TelegramLogin.where(user_id: user.id)).to be_empty
