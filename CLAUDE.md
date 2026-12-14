@@ -52,15 +52,23 @@ cd api && bundle exec rspec spec/path # one spec
 
 ## Deploy
 
-Merging to `main` deploys: Coolify (Docker Compose build pack,
-`docker-compose.yaml`) builds the image on the `hokage` server and replaces the
-container. The entrypoint runs `db:prepare` (migrations) and sets the Telegram
-webhook. Before a risky deploy (migrations, upgrades) take a backup:
-`ssh hokage /usr/local/bin/hokage-backup`. After a deploy: `ssh hokage docker ps`
-shows the image tag (= merge commit SHA) and health; `/up` is the health check.
+Merging to `main` deploys. After a green CI run on `main`, the Image workflow
+(`.github/workflows/image.yml`) builds the image, pushes
+`ghcr.io/gabdykalyko/mybudget:<sha>` and `:main`, and calls the Coolify deploy
+API. Coolify (Docker Compose build pack, `docker-compose.yaml` with `image:` and
+no `build:`) only pulls `:main` and replaces the containers; nothing is built on
+the `hokage` server. The entrypoint runs `db:prepare` (migrations) and sets the
+Telegram webhook. Before a risky deploy (migrations, upgrades) take a backup:
+`ssh hokage /usr/local/bin/hokage-backup`. After a deploy: `ssh hokage docker
+inspect` shows the commit in the `org.opencontainers.image.revision` label;
+`/up` is the health check. Rollback: Actions → Image → Run workflow with the
+`sha` of an earlier commit (points `:main` back at that image and deploys).
 
-Env vars set in Coolify: `TELEGRAM_BOT_TOKEN`, `ALLOW_SIGNUP`, `SENTRY_DSN`,
-`VITE_SENTRY_DSN` (a build argument: changing it needs a rebuild). Secrets come
+Memory: `mem_limit` 512m for `app`, 256m for `db` (in `docker-compose.yaml`).
+
+Env vars set in Coolify: `TELEGRAM_BOT_TOKEN`, `ALLOW_SIGNUP`, `SENTRY_DSN`.
+`VITE_SENTRY_DSN` is baked into the browser bundle at build time, so it is a
+GitHub Actions variable (Settings → Variables), not a Coolify one. Secrets come
 from Coolify's `SERVICE_*` magic variables.
 
 ## Rules
