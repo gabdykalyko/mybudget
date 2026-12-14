@@ -20,7 +20,7 @@ module Api
         if goal.save
           render json: goal_with_progress(goal), status: :created
         else
-          render json: { errors: goal.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: goal.errors.full_messages }, status: :unprocessable_content
         end
       end
 
@@ -28,7 +28,7 @@ module Api
         if @goal.update(goal_params)
           render json: goal_with_progress(@goal)
         else
-          render json: { errors: @goal.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: @goal.errors.full_messages }, status: :unprocessable_content
         end
       end
 
@@ -41,7 +41,7 @@ module Api
         amount = params[:amount].to_d
 
         if amount <= 0
-          render json: { error: "Amount must be positive" }, status: :unprocessable_entity
+          render json: { error: "Amount must be positive" }, status: :unprocessable_content
           return
         end
 

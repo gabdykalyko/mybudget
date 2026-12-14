@@ -33,7 +33,7 @@ module Api
         if transfer.save
           render json: TransferSerializer.new(transfer).serializable_hash[:data][:attributes], status: :created
         else
-          render json: { errors: transfer.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: transfer.errors.full_messages }, status: :unprocessable_content
         end
       end
 
@@ -41,7 +41,7 @@ module Api
         if @transfer.update(transfer_params)
           render json: TransferSerializer.new(@transfer).serializable_hash[:data][:attributes]
         else
-          render json: { errors: @transfer.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: @transfer.errors.full_messages }, status: :unprocessable_content
         end
       end
 

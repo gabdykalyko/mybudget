@@ -16,6 +16,7 @@ class ProcessRecurringTransactionsJob < ApplicationJob
       error_count += 1
       Rails.logger.error "[RecurringTransactions] Failed to process recurring transaction #{recurring.id}: #{e.message}"
       Rails.logger.error e.backtrace.first(5).join("\n")
+      Rails.error.report(e, handled: true, context: { recurring_transaction_id: recurring.id })
     end
 
     Rails.logger.info "[RecurringTransactions] Completed: #{processed_count} processed, #{error_count} errors"

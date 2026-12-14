@@ -21,6 +21,10 @@ export default defineConfig([
     },
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      // New in eslint-plugin-react-hooks 7.1. Three pages load their data with
+      // fetch-in-useEffect; moving them off it is its own change, not part of
+      // a dependency upgrade.
+      'react-hooks/set-state-in-effect': 'warn',
     },
   },
   // shadcn/ui files export their variants (buttonVariants etc.) next to the component.

@@ -35,7 +35,7 @@ module Api
         if transaction.save
           render json: TransactionSerializer.new(transaction).serializable_hash[:data][:attributes], status: :created
         else
-          render json: { errors: transaction.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: transaction.errors.full_messages }, status: :unprocessable_content
         end
       end
 
@@ -43,7 +43,7 @@ module Api
         if @transaction.update(transaction_params)
           render json: TransactionSerializer.new(@transaction).serializable_hash[:data][:attributes]
         else
-          render json: { errors: @transaction.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: @transaction.errors.full_messages }, status: :unprocessable_content
         end
       end
 

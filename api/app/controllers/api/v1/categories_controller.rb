@@ -25,7 +25,7 @@ module Api
         if category.save
           render json: CategorySerializer.new(category).serializable_hash[:data][:attributes], status: :created
         else
-          render json: { errors: category.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: category.errors.full_messages }, status: :unprocessable_content
         end
       end
 
@@ -33,13 +33,13 @@ module Api
         if @category.update(category_params)
           render json: CategorySerializer.new(@category).serializable_hash[:data][:attributes]
         else
-          render json: { errors: @category.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: @category.errors.full_messages }, status: :unprocessable_content
         end
       end
 
       def destroy
         if @category.transactions.exists?
-          render json: { error: "Cannot delete category with existing transactions" }, status: :unprocessable_entity
+          render json: { error: "Cannot delete category with existing transactions" }, status: :unprocessable_content
         else
           @category.destroy
           head :no_content

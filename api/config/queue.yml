@@ -1,0 +1,21 @@
+# Solid Queue processes. In production they run inside Puma (SOLID_QUEUE_IN_PUMA,
+# set in the Dockerfile): one container, no separate worker. Recurring tasks
+# live in config/recurring.yml.
+default: &default
+  dispatchers:
+    - polling_interval: 1
+      batch_size: 500
+  workers:
+    - queues: "*"
+      threads: 3
+      processes: 1
+      polling_interval: 0.1
+
+development:
+  <<: *default
+
+test:
+  <<: *default
+
+production:
+  <<: *default

@@ -5,7 +5,8 @@
 ## 🚀 Технологии
 
 ### Backend
-- **Ruby on Rails 7.2** — API
+- **Ruby 3.3 + Rails 8.1** — API
+- **Solid Queue** — фоновые и повторяющиеся задачи (`api/config/recurring.yml`)
 - **PostgreSQL** — база данных
 - **Devise + JWT** — аутентификация
 - **JSONAPI::Serializer** — сериализация
@@ -44,9 +45,9 @@ budget-app/
 ## 🛠 Установка
 
 ### Требования
-- Ruby 3.2+
-- Node.js 20+
-- PostgreSQL 15+
+- Ruby 3.3 (`api/.ruby-version`)
+- Node.js 24
+- PostgreSQL 16
 
 ### Backend
 

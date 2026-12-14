@@ -20,7 +20,7 @@ module Api
         if budget.save
           render json: budget_with_progress(budget), status: :created
         else
-          render json: { errors: budget.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: budget.errors.full_messages }, status: :unprocessable_content
         end
       end
 
@@ -28,7 +28,7 @@ module Api
         if @budget.update(budget_params)
           render json: budget_with_progress(@budget)
         else
-          render json: { errors: @budget.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: @budget.errors.full_messages }, status: :unprocessable_content
         end
       end
 

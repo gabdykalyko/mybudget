@@ -52,7 +52,7 @@ module Api
           render json: { url: "https://t.me/#{Telegram::Client.bot_username}?start=login_#{login.token}",
                          expires_in: TelegramLogin::TTL.to_i }, status: :created
         rescue ActiveRecord::RecordInvalid, ArgumentError
-          render json: { errors: [ "Некорректный запрос" ] }, status: :unprocessable_entity
+          render json: { errors: [ "Некорректный запрос" ] }, status: :unprocessable_content
         end
 
         def device_summary

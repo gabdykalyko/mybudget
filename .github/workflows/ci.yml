@@ -63,10 +63,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The Docker image builds the web app on node:22; same major here.
+      # The Docker image builds the web app on node:24; same major here.
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: web/package-lock.json
 

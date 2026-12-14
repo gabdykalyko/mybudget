@@ -11,7 +11,7 @@ module Api
         if current_user.update(user_params)
           render json: UserSerializer.new(current_user).serializable_hash[:data][:attributes]
         else
-          render json: { errors: current_user.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: current_user.errors.full_messages }, status: :unprocessable_content
         end
       end
 
