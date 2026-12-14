@@ -2,26 +2,26 @@
 
 Rails.application.routes.draw do
   # Health check
-  get 'up' => 'rails/health#show', as: :rails_health_check
+  get "up" => "rails/health#show", as: :rails_health_check
 
-  post 'telegram/webhook', to: 'telegram_webhook#create'
+  post "telegram/webhook", to: "telegram_webhook#create"
 
   namespace :api do
     namespace :v1 do
       # Authentication: Telegram only (see auth/telegram below). Devise stays for the JWT
       # session and sign out; password sign in, sign up and reset are gone.
-      devise_for :users, path: 'auth', skip: [:sessions, :registrations, :passwords]
+      devise_for :users, path: "auth", skip: [ :sessions, :registrations, :passwords ]
       devise_scope :api_v1_user do
-        delete 'auth/sign_out', to: 'auth/sessions#destroy'
+        delete "auth/sign_out", to: "auth/sessions#destroy"
       end
 
       # Telegram login
-      get 'auth/telegram/status', to: 'auth/telegram#status_info'
-      post 'auth/telegram', to: 'auth/telegram#create'
-      get 'auth/telegram/:token', to: 'auth/telegram#show'
+      get "auth/telegram/status", to: "auth/telegram#status_info"
+      post "auth/telegram", to: "auth/telegram#create"
+      get "auth/telegram/:token", to: "auth/telegram#show"
 
       # Current user
-      resource :user, only: [:show, :update, :destroy]
+      resource :user, only: [ :show, :update, :destroy ]
 
       # Resources
       resources :categories
@@ -41,16 +41,16 @@ Rails.application.routes.draw do
       end
 
       # Analytics
-      get 'analytics/dashboard', to: 'analytics#dashboard'
-      get 'analytics/by_category', to: 'analytics#by_category'
-      get 'analytics/by_period', to: 'analytics#by_period'
-      get 'analytics/trends', to: 'analytics#trends'
-      get 'analytics/summary', to: 'analytics#summary'
+      get "analytics/dashboard", to: "analytics#dashboard"
+      get "analytics/by_category", to: "analytics#by_category"
+      get "analytics/by_period", to: "analytics#by_period"
+      get "analytics/trends", to: "analytics#trends"
+      get "analytics/summary", to: "analytics#summary"
     end
   end
 
   # The React app is built into public/. Any other non-API HTML request gets its index.html,
   # so client-side routes (e.g. /transactions) survive a page reload.
-  get '*path', to: 'spa#index', constraints: ->(req) { !req.path.start_with?('/api/') && req.format.html? }
-  root 'spa#index'
+  get "*path", to: "spa#index", constraints: ->(req) { !req.path.start_with?("/api/") && req.format.html? }
+  root "spa#index"
 end

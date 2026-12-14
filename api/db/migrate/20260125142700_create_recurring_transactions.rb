@@ -17,6 +17,6 @@ class CreateRecurringTransactions < ActiveRecord::Migration[7.2]
       t.timestamps
     end
 
-    add_index :recurring_transactions, [:user_id, :is_active]
+    add_index :recurring_transactions, [ :user_id, :is_active ]
   end
 end

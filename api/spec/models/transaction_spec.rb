@@ -76,7 +76,7 @@ RSpec.describe Transaction, type: :model do
         income_cat = create(:category, user: user, category_type: :income)
         create(:transaction, user: user, category: income_cat, transaction_type: :income)
 
-        expect(Transaction.expenses).to eq([expense])
+        expect(Transaction.expenses).to eq([ expense ])
       end
     end
 
@@ -87,7 +87,7 @@ RSpec.describe Transaction, type: :model do
         create(:transaction, user: user, category: category, transaction_date: 1.week.from_now)
 
         result = Transaction.by_date_range(Date.current - 1.day, Date.current + 1.day)
-        expect(result).to eq([current])
+        expect(result).to eq([ current ])
       end
     end
   end

@@ -160,7 +160,7 @@ RSpec.describe Transfer, type: :model do
         Transfer.create!(user: user, from_account: from_account, to_account: to_account, amount: 1000, currency: 'KZT', transfer_date: 1.week.from_now)
 
         result = Transfer.by_date_range(Date.current - 1.day, Date.current + 1.day)
-        expect(result).to eq([current])
+        expect(result).to eq([ current ])
       end
     end
 
@@ -169,7 +169,7 @@ RSpec.describe Transfer, type: :model do
         old = Transfer.create!(user: user, from_account: from_account, to_account: to_account, amount: 1000, currency: 'KZT', transfer_date: 1.week.ago)
         recent = Transfer.create!(user: user, from_account: from_account, to_account: to_account, amount: 1000, currency: 'KZT', transfer_date: Date.current)
 
-        expect(Transfer.recent.to_a).to eq([recent, old])
+        expect(Transfer.recent.to_a).to eq([ recent, old ])
       end
     end
   end

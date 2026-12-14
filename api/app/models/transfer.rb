@@ -2,8 +2,8 @@
 
 class Transfer < ApplicationRecord
   belongs_to :user
-  belongs_to :from_account, class_name: 'Account'
-  belongs_to :to_account, class_name: 'Account'
+  belongs_to :from_account, class_name: "Account"
+  belongs_to :to_account, class_name: "Account"
 
   # Validations
   validates :amount, presence: true, numericality: { greater_than: 0 }
@@ -29,17 +29,17 @@ class Transfer < ApplicationRecord
     return unless from_account_id.present? && to_account_id.present?
 
     if from_account_id == to_account_id
-      errors.add(:to_account, 'must be different from source account')
+      errors.add(:to_account, "must be different from source account")
     end
   end
 
   def accounts_belong_to_user
     if from_account_id.present? && from_account&.user_id != user_id
-      errors.add(:from_account, 'must belong to the user')
+      errors.add(:from_account, "must belong to the user")
     end
 
     if to_account_id.present? && to_account&.user_id != user_id
-      errors.add(:to_account, 'must belong to the user')
+      errors.add(:to_account, "must belong to the user")
     end
   end
 
@@ -47,7 +47,7 @@ class Transfer < ApplicationRecord
     return unless from_account_id.present? && amount.present?
 
     if from_account && from_account.balance < amount
-      errors.add(:amount, 'exceeds available balance in source account')
+      errors.add(:amount, "exceeds available balance in source account")
     end
   end
 

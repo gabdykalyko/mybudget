@@ -3,7 +3,7 @@
 module Api
   module V1
     class TransactionsController < BaseController
-      before_action :set_transaction, only: [:show, :update, :destroy]
+      before_action :set_transaction, only: [ :show, :update, :destroy ]
 
       def index
         transactions = current_user.transactions.includes(:category, :account).recent
@@ -64,4 +64,3 @@ module Api
     end
   end
 end
-

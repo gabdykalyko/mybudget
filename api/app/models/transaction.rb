@@ -40,7 +40,7 @@ class Transaction < ApplicationRecord
     return unless category_id.present? && user_id.present?
 
     unless category && category.user_id == user_id
-      errors.add(:category, 'must belong to the same user')
+      errors.add(:category, "must belong to the same user")
     end
   end
 
@@ -75,7 +75,7 @@ class Transaction < ApplicationRecord
     acc = Account.find_by(id: acc_id)
     return unless acc
 
-    if type == 'income'
+    if type == "income"
       acc.update_balance!(amt, :add)
     else
       acc.update_balance!(amt, :subtract)
@@ -88,7 +88,7 @@ class Transaction < ApplicationRecord
     acc = Account.find_by(id: acc_id)
     return unless acc
 
-    if type == 'income'
+    if type == "income"
       acc.update_balance!(amt, :subtract)
     else
       acc.update_balance!(amt, :add)

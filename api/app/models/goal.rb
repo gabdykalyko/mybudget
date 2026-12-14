@@ -8,11 +8,11 @@ class Goal < ApplicationRecord
   validates :target_amount, presence: true, numericality: { greater_than: 0 }
   validates :current_amount, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :currency, presence: true, inclusion: { in: %w[KZT] }
-  validates :color, presence: true, format: { with: /\A#[0-9A-Fa-f]{6}\z/, message: 'must be a valid hex color' }
+  validates :color, presence: true, format: { with: /\A#[0-9A-Fa-f]{6}\z/, message: "must be a valid hex color" }
 
   # Scopes
-  scope :active, -> { where('current_amount < target_amount') }
-  scope :completed, -> { where('current_amount >= target_amount') }
+  scope :active, -> { where("current_amount < target_amount") }
+  scope :completed, -> { where("current_amount >= target_amount") }
   scope :with_deadline, -> { where.not(deadline: nil) }
 
   def add_amount!(amount)
@@ -22,11 +22,11 @@ class Goal < ApplicationRecord
   def progress_percentage
     return 0 if target_amount.zero?
 
-    [(current_amount / target_amount * 100).round(1), 100].min
+    [ (current_amount / target_amount * 100).round(1), 100 ].min
   end
 
   def remaining_amount
-    [target_amount - current_amount, 0].max
+    [ target_amount - current_amount, 0 ].max
   end
 
   def completed?

@@ -24,4 +24,3 @@ class RecurringTransactionSerializer
     }
   end
 end
-

@@ -3,7 +3,7 @@
 module Api
   module V1
     class AccountsController < BaseController
-      before_action :set_account, only: [:show, :update, :destroy]
+      before_action :set_account, only: [ :show, :update, :destroy ]
 
       def index
         accounts = current_user.accounts.order(:name)
@@ -49,4 +49,3 @@ module Api
     end
   end
 end
-

@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Wallet, CreditCard, PiggyBank, TrendingUp, MoreVertical, Pencil, Trash2, ArrowRightLeft } from 'lucide-react';
@@ -128,10 +129,10 @@ export function AccountsPage() {
       }
       setIsDialogOpen(false);
       fetchAccounts();
-    } catch (error: any) {
+    } catch (error) {
       console.error('Failed to save account:', error);
       const errorMessage =
-        error.response?.data?.errors?.join(', ') || t('errors.generic');
+        (axios.isAxiosError(error) && error.response?.data?.errors?.join(', ')) || t('errors.generic');
       toast.error(errorMessage);
     }
   };

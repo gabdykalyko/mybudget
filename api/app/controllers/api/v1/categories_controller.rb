@@ -3,7 +3,7 @@
 module Api
   module V1
     class CategoriesController < BaseController
-      before_action :set_category, only: [:show, :update, :destroy]
+      before_action :set_category, only: [ :show, :update, :destroy ]
 
       def index
         categories = current_user.categories.top_level.includes(:subcategories).order(:category_type, :name)
@@ -39,7 +39,7 @@ module Api
 
       def destroy
         if @category.transactions.exists?
-          render json: { error: 'Cannot delete category with existing transactions' }, status: :unprocessable_entity
+          render json: { error: "Cannot delete category with existing transactions" }, status: :unprocessable_entity
         else
           @category.destroy
           head :no_content
@@ -58,4 +58,3 @@ module Api
     end
   end
 end
-

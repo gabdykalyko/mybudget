@@ -6,4 +6,3 @@ class GoalSerializer
   attributes :id, :name, :target_amount, :current_amount, :currency,
              :deadline, :color, :icon, :created_at
 end
-

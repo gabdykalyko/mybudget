@@ -12,7 +12,7 @@ RSpec.describe 'Telegram login', type: :request do
   before do
     allow(Telegram::Client).to receive(:configured?).and_return(true)
     allow(Telegram::Client).to receive(:bot_username).and_return('hokage_budget_bot')
-    allow(Telegram::Client).to receive(:call) { |method, params = {}| sent << [method, params]; { 'ok' => true } }
+    allow(Telegram::Client).to receive(:call) { |method, params = {}| sent << [ method, params ]; { 'ok' => true } }
   end
 
   def start_login(headers: {})
@@ -48,7 +48,7 @@ RSpec.describe 'Telegram login', type: :request do
 
     bot_update('message' => { 'chat' => { 'id' => 777_001, 'type' => 'private' }, 'from' => tg_user, 'text' => "/start login_#{token}" })
     expect(sent.last[0]).to eq('sendMessage')
-    expect(sent.last[1][:reply_markup][:inline_keyboard].flatten.map { |b| b[:callback_data] }).to eq(["ok:#{token}", "no:#{token}"])
+    expect(sent.last[1][:reply_markup][:inline_keyboard].flatten.map { |b| b[:callback_data] }).to eq([ "ok:#{token}", "no:#{token}" ])
 
     expect { press('ok') }.to change(User, :count).by(1)
     user = User.find_by(telegram_id: 777_001)

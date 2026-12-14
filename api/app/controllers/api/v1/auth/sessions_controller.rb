@@ -10,22 +10,21 @@ module Api
 
         def destroy
           # Revoke token by adding to denylist
-          token = request.headers['Authorization']&.split(' ')&.last
+          token = request.headers["Authorization"]&.split(" ")&.last
           if token
             begin
               decoded = JWT.decode(token, nil, false)
-              jti = decoded[0]['jti']
-              exp = Time.at(decoded[0]['exp'])
+              jti = decoded[0]["jti"]
+              exp = Time.at(decoded[0]["exp"])
               JwtDenylist.find_or_create_by!(jti: jti, exp: exp)
             rescue JWT::DecodeError
               # Token invalid, ignore
             end
           end
-          
-          render json: { message: 'Logged out successfully' }, status: :ok
+
+          render json: { message: "Logged out successfully" }, status: :ok
         end
       end
     end
   end
 end
-

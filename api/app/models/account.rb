@@ -4,8 +4,8 @@ class Account < ApplicationRecord
   belongs_to :user
   has_many :transactions, dependent: :nullify
   has_many :recurring_transactions, dependent: :nullify
-  has_many :outgoing_transfers, class_name: 'Transfer', foreign_key: 'from_account_id', dependent: :destroy
-  has_many :incoming_transfers, class_name: 'Transfer', foreign_key: 'to_account_id', dependent: :destroy
+  has_many :outgoing_transfers, class_name: "Transfer", foreign_key: "from_account_id", dependent: :destroy
+  has_many :incoming_transfers, class_name: "Transfer", foreign_key: "to_account_id", dependent: :destroy
 
   # Enums
   enum :account_type, { cash: 0, card: 1, savings: 2, investment: 3 }
@@ -14,7 +14,7 @@ class Account < ApplicationRecord
   validates :name, presence: true, length: { maximum: 50 }
   validates :balance, presence: true, numericality: true
   validates :currency, presence: true, inclusion: { in: %w[KZT] }
-  validates :color, presence: true, format: { with: /\A#[0-9A-Fa-f]{6}\z/, message: 'must be a valid hex color' }
+  validates :color, presence: true, format: { with: /\A#[0-9A-Fa-f]{6}\z/, message: "must be a valid hex color" }
   validates :icon, presence: true
 
   # Scopes
@@ -22,14 +22,14 @@ class Account < ApplicationRecord
 
   # Default accounts data
   DEFAULT_ACCOUNTS = [
-    { name: 'Наличные', account_type: :cash, icon: 'wallet', color: '#22c55e' },
-    { name: 'Kaspi Gold', account_type: :card, icon: 'credit-card', color: '#ef4444' },
-    { name: 'Накопления', account_type: :savings, icon: 'piggy-bank', color: '#6366f1' }
+    { name: "Наличные", account_type: :cash, icon: "wallet", color: "#22c55e" },
+    { name: "Kaspi Gold", account_type: :card, icon: "credit-card", color: "#ef4444" },
+    { name: "Накопления", account_type: :savings, icon: "piggy-bank", color: "#6366f1" }
   ].freeze
 
   def self.create_defaults_for_user(user)
     DEFAULT_ACCOUNTS.each do |acc|
-      user.accounts.create!(acc.merge(balance: 0, currency: 'KZT'))
+      user.accounts.create!(acc.merge(balance: 0, currency: "KZT"))
     end
   end
 

@@ -19,7 +19,7 @@ class TransactionSerializer
 
   attribute :category do |transaction|
     next nil unless transaction.category
-    
+
     {
       id: transaction.category.id,
       name: transaction.category.name,
@@ -39,4 +39,3 @@ class TransactionSerializer
     }
   end
 end
-

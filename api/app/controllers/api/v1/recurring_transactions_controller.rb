@@ -3,7 +3,7 @@
 module Api
   module V1
     class RecurringTransactionsController < BaseController
-      before_action :set_recurring_transaction, only: [:show, :update, :destroy, :toggle]
+      before_action :set_recurring_transaction, only: [ :show, :update, :destroy, :toggle ]
 
       def index
         recurring = current_user.recurring_transactions.includes(:category, :account).order(:next_date)
@@ -57,4 +57,3 @@ module Api
     end
   end
 end
-
