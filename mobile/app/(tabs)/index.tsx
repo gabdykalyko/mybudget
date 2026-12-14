@@ -1,7 +1,9 @@
 import Feather from "@expo/vector-icons/Feather"
+import { router } from "expo-router"
 import { StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
 
+import { Button } from "../../components/Button"
 import { Card } from "../../components/Card"
 import { Screen } from "../../components/Screen"
 import { Empty, Failed, Loading } from "../../components/States"
@@ -29,7 +31,27 @@ export default function Dashboard() {
             <Stat label={t("dashboard.expense")} hint={t("dashboard.thisMonth")} value={data.this_month.expense} icon="trending-down" tone="expense" />
           </View>
 
-          <Card title={t("dashboard.recentTransactions")} padded={false}>
+          <View style={styles.actions}>
+            <Button
+              style={styles.grow}
+              variant="outline"
+              icon="plus"
+              title={t("dashboard.addIncome")}
+              onPress={() => router.push({ pathname: "/transaction/new", params: { type: "income" } })}
+            />
+            <Button
+              style={styles.grow}
+              icon="plus"
+              title={t("dashboard.addExpense")}
+              onPress={() => router.push({ pathname: "/transaction/new", params: { type: "expense" } })}
+            />
+          </View>
+
+          <Card
+            title={t("dashboard.recentTransactions")}
+            padded={false}
+            action={<Button small variant="ghost" iconRight="chevron-right" title={t("dashboard.seeAll")} onPress={() => router.navigate("/transactions")} />}
+          >
             {data.recent_transactions.length === 0 ? (
               <Empty icon="list" title={t("dashboard.noTransactions")} hint={t("dashboard.addFirst")} />
             ) : (
@@ -75,4 +97,6 @@ const styles = StyleSheet.create({
   stat: { flex: 1, gap: space[1] },
   statHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   list: { paddingBottom: space[2] },
+  actions: { flexDirection: "row", gap: space[3] },
+  grow: { flex: 1 },
 })

@@ -56,7 +56,12 @@
     "deleteConfirm": "Удалить эту транзакцию?",
     "editTransaction": "Редактировать транзакцию",
     "saveChanges": "Сохранить изменения",
-    "cashback": "Кэшбэк"
+    "cashback": "Кэшбэк",
+    "allAccounts": "Все счета",
+    "selectCategory": "Выберите категорию",
+    "noAccount": "Без счёта",
+    "saved": "Операция сохранена",
+    "deleted": "Операция удалена"
   },
   "accounts": {
     "title": "Счета",
@@ -178,7 +183,10 @@
     "thisYear": "Этот год",
     "custom": "Выбрать период",
     "from": "С",
-    "to": "По"
+    "to": "По",
+    "allTime": "За всё время",
+    "period": "Период",
+    "apply": "Применить"
   },
   "errors": {
     "required": "Это поле обязательно",
