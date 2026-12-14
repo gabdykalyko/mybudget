@@ -152,8 +152,8 @@ jobs:
       # Boots the image once against a throwaway Postgres: a production config
       # that refuses to start fails the PR instead of the deploy. Then the
       # app's web build: its routes are its index.html, never cached, and its
-      # hashed bundles are cached for a year.
-      - name: Boot and answer /up and /app
+      # hashed bundles are cached for a year. Then the public pages.
+      - name: Boot and answer /up, /app and the public pages
         run: |
           docker network create budget
           docker run -d --name db --network budget -e POSTGRES_USER=budget -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=budget postgres:16-alpine
@@ -176,6 +176,15 @@ jobs:
           curl -fsS -D - -o /dev/null "${https[@]}" "http://localhost:3000$bundle" | grep -qi 'cache-control: public, max-age=31536000, immutable' \
             || { echo "::error::$bundle is not cached for a year"; exit 1; }
           curl -fsS "${https[@]}" http://localhost:3000/api/v1/auth/telegram/status | grep -q '"enabled"'
+          # The public pages are Rails' own, with the Tailwind build in place,
+          # and / is the landing even though web/'s index.html is in public/.
+          curl -fsS "${https[@]}" http://localhost:3000/ | grep -q 'og/budget-ru.png' \
+            || { echo "::error::/ is not the landing"; exit 1; }
+          curl -fsS "${https[@]}" http://localhost:3000/kk -o /tmp/kk.html
+          grep -q '<html lang="kk">' /tmp/kk.html || { echo "::error::/kk is not the Kazakh landing"; exit 1; }
+          css=$(grep -oE '/assets/tailwind-[^"]+\.css' /tmp/kk.html | head -1)
+          curl -fsS "${https[@]}" -o /dev/null "http://localhost:3000$css"
+          curl -fsS "${https[@]}" http://localhost:3000/privacy | grep -q 'Hetzner'
 
       - name: The container's log
         if: failure()

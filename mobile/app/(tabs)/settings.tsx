@@ -14,7 +14,7 @@ import { Text } from "../../components/Text"
 import { useToast } from "../../components/Toast"
 import { useAuth } from "../../lib/auth"
 import { $api, errorMessage } from "../../lib/client"
-import { siteUrl } from "../../lib/config"
+import { privacyUrl } from "../../lib/config"
 import { confirm } from "../../lib/confirm"
 import { changeLanguage } from "../../lib/i18n"
 import { LANGUAGES, type AppLanguage } from "../../lib/language"
@@ -127,7 +127,7 @@ export default function Settings() {
 
       <View style={styles.footer}>
         <Text variant="small" tone="muted">{t("settings.appVersion", { version: app.expo.version })}</Text>
-        <Pressable accessibilityRole="link" onPress={() => Linking.openURL(`${siteUrl()}/privacy`)} style={styles.link}>
+        <Pressable accessibilityRole="link" onPress={() => Linking.openURL(privacyUrl(i18n.language))} style={styles.link}>
           <Text variant="small" tone="muted" style={styles.underline}>{t("telegram.privacy")}</Text>
         </Pressable>
       </View>

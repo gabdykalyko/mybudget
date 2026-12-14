@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // design/tokens.json is the one source of Budget's colours, radii, spacing and
 // type (ADR 0001, STANDARDS §8). This writes it out for each client:
-//   mobile/lib/tokens.ts   a typed object for StyleSheet, light and dark
+//   api/app/assets/tailwind/tokens.css  CSS custom properties, light and dark by
+//                                       the system setting, for the public pages
+//   mobile/lib/tokens.ts                a typed object for StyleSheet, light and dark
 // The Docker build copies each project on its own, so the outputs are
 // committed; CI runs `--check` to fail when one is out of date.
 //
@@ -14,6 +16,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const tokens = JSON.parse(fs.readFileSync(path.join(root, "design/tokens.json"), "utf8"))
 const check = process.argv.includes("--check")
 
+const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
 const banner = "Generated from design/tokens.json by scripts/build-tokens.mjs — do not edit."
 
 // Every colour exists in both themes, or one of them silently falls back.
@@ -34,6 +37,26 @@ if (bad.length) {
   process.exit(1)
 }
 
+const colorVars = (theme, indent) =>
+  Object.entries(theme).map(([k, v]) => `${indent}--budget-${kebab(k)}: ${v};`).join("\n")
+
+const css = `/* ${banner} */
+:root {
+${colorVars(light, "  ")}
+${Object.entries(tokens.radius).map(([k, v]) => `  --budget-radius-${k}: ${v}px;`).join("\n")}
+${Object.entries(tokens.space).map(([k, v]) => `  --budget-space-${k}: ${v}px;`).join("\n")}
+${Object.entries(tokens.type).map(([k, v]) => `  --budget-text-${kebab(k)}: ${v}px;`).join("\n")}
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+${colorVars(dark, "    ")}
+    color-scheme: dark;
+  }
+}
+`
+
 const ts = `// ${banner}
 export const palette = ${JSON.stringify({ light, dark }, null, 2)} as const
 
@@ -49,7 +72,10 @@ export const space = ${JSON.stringify(tokens.space, null, 2)} as const
 export const typeScale = ${JSON.stringify(tokens.type, null, 2)} as const
 `
 
-const outputs = [[path.join(root, "mobile/lib/tokens.ts"), ts]]
+const outputs = [
+  [path.join(root, "api/app/assets/tailwind/tokens.css"), css],
+  [path.join(root, "mobile/lib/tokens.ts"), ts],
+]
 
 let stale = 0
 for (const [file, body] of outputs) {

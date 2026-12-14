@@ -11,3 +11,11 @@ export function siteUrl(): string {
   if (API_BASE.startsWith("/")) return globalThis.location?.origin ?? ""
   return API_BASE.replace(/\/api\/v1\/?$/, "")
 }
+
+/** The privacy policy on the public site, in the app's language: Russian at
+ *  /privacy, Kazakh and English under /kk and /en (api/config/routes.rb). */
+export function privacyUrl(language: string | undefined): string {
+  const lng = language?.slice(0, 2)
+  const prefix = lng === "kk" || lng === "en" ? `/${lng}` : ""
+  return `${siteUrl()}${prefix}/privacy`
+}

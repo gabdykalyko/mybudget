@@ -23,6 +23,13 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
+# The public pages (landing, privacy policy) are ERB styled with Tailwind v4 on
+# the design tokens (ADR 0001, STANDARDS §8). Propshaft serves the built
+# stylesheet; tailwindcss-rails is a standalone binary, no Node at build or run
+# time.
+gem "propshaft"
+gem "tailwindcss-rails", "~> 4.0"
+
 # Use Rack CORS for handling Cross-Origin Resource Sharing (CORS), making cross-origin Ajax possible
 gem "rack-cors"
 

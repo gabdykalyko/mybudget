@@ -11,3 +11,6 @@ mobile/node_modules
 mobile/dist
 mobile/.expo
 mobile/.env*
+api/app/assets/builds/*
+!api/app/assets/builds/.keep
+api/public/assets

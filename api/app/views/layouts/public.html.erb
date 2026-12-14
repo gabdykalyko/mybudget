@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="<%= I18n.locale %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <% title = content_for?(:title) ? yield(:title) : t("pages.meta.title") %>
+  <% description = content_for?(:description) ? yield(:description) : t("pages.meta.description") %>
+  <title><%= title %></title>
+  <meta name="description" content="<%= description %>">
+  <% unless indexable? %><meta name="robots" content="noindex, nofollow"><% end %>
+  <link rel="canonical" href="<%= page_url %>">
+  <% alternate_locale_urls.each do |locale, url| %>
+    <link rel="alternate" hreflang="<%= locale %>" href="<%= url %>">
+  <% end %>
+  <link rel="alternate" hreflang="x-default" href="<%= alternate_locale_urls[:ru] %>">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Budget">
+  <meta property="og:locale" content="<%= t("pages.meta.og_locale") %>">
+  <meta property="og:title" content="<%= title %>">
+  <meta property="og:description" content="<%= description %>">
+  <meta property="og:url" content="<%= page_url %>">
+  <meta property="og:image" content="<%= request.base_url %>/og/budget-<%= I18n.locale %>.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="<%= image_path("budget-icon.png") %>" type="image/png">
+  <link rel="apple-touch-icon" href="<%= image_path("budget-icon.png") %>">
+  <%= stylesheet_link_tag "tailwind" %>
+</head>
+<body class="min-h-screen bg-bg text-text">
+  <header class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
+    <a href="<%= home_path %>" class="flex min-h-11 items-center gap-2 text-lg font-bold no-underline" aria-label="Budget">
+      <%= image_tag "budget-icon.png", alt: "", width: 32, height: 32, class: "size-8 rounded-md" %>
+      <span class="hidden sm:inline">Budget</span>
+    </a>
+    <nav class="flex items-center gap-1" aria-label="<%= t("pages.nav.label") %>">
+      <% alternate_locale_urls.each do |locale, url| %>
+        <% next if locale == I18n.locale %>
+        <a href="<%= url %>" hreflang="<%= locale %>" lang="<%= locale %>" title="<%= t("pages.nav.language", locale: locale) %>"
+           class="inline-flex min-h-11 items-center rounded-pill px-2 text-sm text-muted no-underline hover:text-text"><%= t("pages.nav.language_code", locale: locale) %></a>
+      <% end %>
+      <a href="<%= app_url %>" class="ml-1 inline-flex min-h-11 items-center rounded-md bg-accent px-4 whitespace-nowrap text-sm font-semibold text-accent-ink no-underline"><%= t("pages.nav.open_app") %></a>
+    </nav>
+  </header>
+  <main class="mx-auto max-w-5xl px-4 pb-12">
+    <%= yield %>
+  </main>
+  <footer class="border-t border-line">
+    <div class="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p class="m-0">Budget · <%= t("pages.footer.tagline") %></p>
+      <p class="m-0 flex flex-wrap gap-x-4 gap-y-1">
+        <a href="<%= privacy_path %>" class="hover:text-text"><%= t("pages.footer.privacy") %></a>
+        <a href="https://t.me/gabdykalyk" class="hover:text-text"><%= t("pages.footer.contact") %></a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

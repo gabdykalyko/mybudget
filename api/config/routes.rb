@@ -52,8 +52,15 @@ Rails.application.routes.draw do
     end
   end
 
-  # The React app is built into public/. Any other non-API HTML request gets its index.html,
+  # The public pages (PublicController): Russian at the bare path, Kazakh
+  # under /kk, English under /en. The API is under /api, so nothing here
+  # shadows it.
+  scope "(:locale)", locale: /kk|en/ do
+    root "pages#home", as: :home
+    get "privacy", to: "pages#privacy", as: :privacy
+  end
+
+  # The old React app is built into public/. Any other non-API HTML request gets its index.html,
   # so client-side routes (e.g. /transactions) survive a page reload.
   get "*path", to: "spa#index", constraints: ->(req) { !req.path.start_with?("/api/") && req.format.html? }
-  root "spa#index"
 end

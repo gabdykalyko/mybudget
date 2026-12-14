@@ -1,0 +1,51 @@
+/* The public pages Rails renders (the landing, the privacy policy): Tailwind
+   v4 on the design tokens (design/tokens.json → tokens.css, generated). Built
+   by tailwindcss-rails into app/assets/builds/tailwind.css; `assets:precompile`
+   runs the build. STANDARDS §8: colours only from the tokens, never a Tailwind
+   palette colour. The system font, as in the app (docs/decisions.md). */
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Light and dark follow the phone or the computer, as in the app. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+/* No Tailwind palette colours on these pages: only the tokens below. */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+}
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-bg: var(--budget-bg);
+  --color-surface: var(--budget-surface);
+  --color-surface2: var(--budget-surface2);
+  --color-line: var(--budget-line);
+  --color-text: var(--budget-text);
+  --color-muted: var(--budget-muted);
+  --color-primary: var(--budget-primary);
+  --color-primary-ink: var(--budget-primary-ink);
+  --color-accent: var(--budget-accent);
+  --color-accent-ink: var(--budget-accent-ink);
+  --color-accent-soft: var(--budget-accent-soft);
+  --color-income: var(--budget-income);
+  --color-income-soft: var(--budget-income-soft);
+  --color-expense: var(--budget-expense);
+  --color-expense-soft: var(--budget-expense-soft);
+  --color-savings: var(--budget-savings);
+  --color-savings-soft: var(--budget-savings-soft);
+  --color-telegram: var(--budget-telegram);
+  --color-telegram-ink: var(--budget-telegram-ink);
+  --radius-sm: var(--budget-radius-sm);
+  --radius-md: var(--budget-radius-md);
+  --radius-lg: var(--budget-radius-lg);
+  --radius-xl: var(--budget-radius-xl);
+  --radius-pill: var(--budget-radius-pill);
+}
+
+@layer base {
+  html { background: var(--budget-bg); color: var(--budget-text); }
+  body { @apply font-sans antialiased; margin: 0; }
+  a { color: inherit; }
+}

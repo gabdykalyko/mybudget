@@ -1,0 +1,72 @@
+# The public pages in English, under /en (pages.ru.yml says what they are).
+en:
+  pages:
+    meta:
+      title: "Budget — income and expenses in tenge"
+      description: "Accounts, transactions, categories and analytics in one app. On your phone and in the browser, sign in with Telegram, no ads and no trackers."
+      og_locale: "en_US"
+    nav:
+      label: "Language and app"
+      language: "English"
+      language_code: "EN"
+      open_app: "Open the app"
+    home:
+      headline: "See where your money goes in a minute"
+      sub: "Income and expenses in tenge: accounts, transactions, categories and analytics. On your phone and in the browser."
+      cta: "Open Budget"
+      cta_note: "Sign in with Telegram, no password and no code. Free and without ads."
+      preview_label: "Example: a month at a glance"
+      preview_month: "This month"
+      preview_income: "Income"
+      preview_expense: "Expenses"
+      preview_categories:
+        - name: "Food and restaurants"
+          share: 34
+        - name: "Home and utilities"
+          share: 27
+        - name: "Transport"
+          share: 14
+      features_title: "What Budget does"
+      features:
+        - title: "A transaction in five seconds"
+          body: "Amount, category, account, done. Cashback and a note if you like."
+        - title: "All your accounts in one place"
+          body: "Cards, cash, deposits. Transfers between your own accounts never get mixed up with income and expenses."
+        - title: "Categories that fit you"
+          body: "Your own categories and subcategories for income and expenses, each with its icon and colour."
+        - title: "Analytics without spreadsheets"
+          body: "What the month's money went on, how much you managed to save, and how spending changed over six months."
+      privacy_title: "Your data is yours"
+      privacy_body: "No ads, trackers or analytics. We never see your bank: Budget holds only what you enter yourself. One button in Settings deletes your account with all its data."
+      privacy_link: "Privacy policy"
+      bottom_title: "Start with one transaction"
+      bottom_body: "A week of entries already shows where the money goes."
+    privacy:
+      title: "Privacy policy"
+      updated: "Hokage Budget, budget.hokage.dev · updated 14 December 2026"
+      note: "This is a translation. If it differs from the Russian version, the Russian version applies."
+      sections:
+        - title: "Who we are"
+          body: "Hokage Budget is a non-commercial personal project for tracking income and expenses. Your data is processed by the owner of the service. Questions about your data: Telegram %{contact}."
+        - title: "What we store"
+          items:
+            - "From Telegram when you sign in: your ID, name and username. We do not receive your phone number."
+            - "What you enter yourself: accounts, transactions, categories, budgets, goals and recurring payments."
+            - "When you sign in: your browser and device type, shown in the bot so you can confirm."
+            - "In server logs: IP addresses and requested addresses, to protect against attacks and find errors."
+        - title: "Why"
+          body: "Only to run the service: to let you into your account and to store and show your records. We do not sell or share data with third parties, show ads, or use analytics or trackers."
+        - title: "Where it is stored"
+          body: "On a Hetzner server in Finland (Helsinki). Daily backups are kept in Cloudflare R2 in Europe. By using the service you agree to this data being processed and stored outside Kazakhstan."
+        - title: "How long we keep it"
+          body: "For as long as your account exists. When you delete your account, the data is erased from the database at once and disappears from backups within 60 days."
+        - title: "Your rights"
+          body: "You can view and correct your data in the app, and delete your account with all its data in Settings with the “Delete account” button. If something does not work, message us on Telegram."
+        - title: "Telegram"
+          body: "Sign-in works through the bot @hokage_budget_bot. The bot only sees what you write to it and does not read your chats. Telegram itself knows that you used the bot."
+        - title: "Changes"
+          body: "If we change this policy, the new version will appear on this page with a new date."
+    footer:
+      tagline: "income and expenses in tenge"
+      privacy: "Privacy policy"
+      contact: "Message us on Telegram"

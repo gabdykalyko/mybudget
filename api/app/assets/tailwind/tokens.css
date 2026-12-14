@@ -1,0 +1,74 @@
+/* Generated from design/tokens.json by scripts/build-tokens.mjs — do not edit. */
+:root {
+  --budget-bg: #FAFAFA;
+  --budget-surface: #FFFFFF;
+  --budget-surface2: #F5F5F5;
+  --budget-line: #E5E5E5;
+  --budget-text: #0A0A0A;
+  --budget-muted: #737373;
+  --budget-primary: #171717;
+  --budget-primary-ink: #FAFAFA;
+  --budget-accent: #4F46E5;
+  --budget-accent-ink: #FFFFFF;
+  --budget-accent-soft: #EEF2FF;
+  --budget-income: #16A34A;
+  --budget-income-soft: #DCFCE7;
+  --budget-expense: #DC2626;
+  --budget-expense-soft: #FEE2E2;
+  --budget-savings: #2563EB;
+  --budget-savings-soft: #DBEAFE;
+  --budget-warning: #CA8A04;
+  --budget-warning-soft: #FEF9C3;
+  --budget-telegram: #2AABEE;
+  --budget-telegram-ink: #FFFFFF;
+  --budget-overlay: #0A0A0A80;
+  --budget-tabbar: #FFFFFF;
+  --budget-radius-sm: 6px;
+  --budget-radius-md: 10px;
+  --budget-radius-lg: 14px;
+  --budget-radius-xl: 20px;
+  --budget-radius-pill: 999px;
+  --budget-space-1: 4px;
+  --budget-space-2: 8px;
+  --budget-space-3: 12px;
+  --budget-space-4: 16px;
+  --budget-space-5: 20px;
+  --budget-space-6: 24px;
+  --budget-space-8: 32px;
+  --budget-text-display: 30px;
+  --budget-text-h1: 24px;
+  --budget-text-h2: 18px;
+  --budget-text-body: 15px;
+  --budget-text-small: 13px;
+  --budget-text-caption: 11px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --budget-bg: #0A0A0A;
+    --budget-surface: #171717;
+    --budget-surface2: #262626;
+    --budget-line: #2E2E2E;
+    --budget-text: #FAFAFA;
+    --budget-muted: #A3A3A3;
+    --budget-primary: #E5E5E5;
+    --budget-primary-ink: #171717;
+    --budget-accent: #818CF8;
+    --budget-accent-ink: #0A0A0A;
+    --budget-accent-soft: #1E1B4B;
+    --budget-income: #4ADE80;
+    --budget-income-soft: #052E16;
+    --budget-expense: #F87171;
+    --budget-expense-soft: #450A0A;
+    --budget-savings: #60A5FA;
+    --budget-savings-soft: #172554;
+    --budget-warning: #FACC15;
+    --budget-warning-soft: #422006;
+    --budget-telegram: #2AABEE;
+    --budget-telegram-ink: #FFFFFF;
+    --budget-overlay: #000000B3;
+    --budget-tabbar: #171717;
+    color-scheme: dark;
+  }
+}
