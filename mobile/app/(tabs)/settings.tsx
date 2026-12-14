@@ -1,4 +1,5 @@
 import Feather from "@expo/vector-icons/Feather"
+import { router } from "expo-router"
 import { useState } from "react"
 import { Linking, Pressable, StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
@@ -94,9 +95,20 @@ export default function Settings() {
       </Card>
 
       <Card title={t("settings.preferences")}>
-        <View style={styles.row}>
-          <Text tone="muted" style={styles.grow}>{t("settings.currency")}</Text>
-          <Text weight="500">₸ KZT</Text>
+        <View style={styles.gap}>
+          <View style={styles.row}>
+            <Text tone="muted" style={styles.grow}>{t("settings.currency")}</Text>
+            <Text weight="500">₸ KZT</Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/categories")}
+            style={({ pressed }) => [styles.row, styles.link, pressed && { opacity: 0.6 }]}
+          >
+            <Feather name="tag" size={18} color={colors.muted} />
+            <Text style={styles.grow}>{t("nav.categories")}</Text>
+            <Feather name="chevron-right" size={18} color={colors.muted} />
+          </Pressable>
         </View>
       </Card>
 

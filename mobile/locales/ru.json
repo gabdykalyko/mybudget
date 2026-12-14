@@ -123,8 +123,16 @@
     "deleteConfirm": "Удалить эту категорию?",
     "parentCategory": "Родительская категория",
     "noParent": "Без родителя (верхний уровень)",
-    "subcategories": "подкатегорий",
-    "addSubcategory": "Добавить подкатегорию"
+    "subcategoriesCount_one": "{{count}} подкатегория",
+    "subcategoriesCount_few": "{{count}} подкатегории",
+    "subcategoriesCount_many": "{{count}} подкатегорий",
+    "subcategoriesCount_other": "{{count}} подкатегории",
+    "addSubcategory": "Добавить подкатегорию",
+    "saved": "Категория сохранена",
+    "created": "Категория добавлена",
+    "deleted": "Категория удалена",
+    "hasTransactions": "Нельзя удалить: в этой категории есть операции.",
+    "defaultHint": "Это стандартная категория: её нельзя изменить, но можно добавить в неё подкатегорию или удалить."
   },
   "analytics": {
     "title": "Аналитика",

@@ -121,8 +121,14 @@
     "deleteConfirm": "Delete this category?",
     "parentCategory": "Parent category",
     "noParent": "No parent (top-level)",
-    "subcategories": "subcategories",
-    "addSubcategory": "Add subcategory"
+    "subcategoriesCount_one": "{{count}} subcategory",
+    "subcategoriesCount_other": "{{count}} subcategories",
+    "addSubcategory": "Add subcategory",
+    "saved": "Category saved",
+    "created": "Category added",
+    "deleted": "Category deleted",
+    "hasTransactions": "Can't delete: this category has transactions.",
+    "defaultHint": "This is a standard category: it can't be changed, but you can add subcategories to it or delete it."
   },
   "analytics": {
     "title": "Analytics",
