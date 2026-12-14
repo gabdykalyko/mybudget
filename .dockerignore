@@ -7,3 +7,7 @@ api/tmp/*
 api/.env*
 api/config/master.key
 api/spec
+mobile/node_modules
+mobile/dist
+mobile/.expo
+mobile/.env*

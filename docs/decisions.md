@@ -124,6 +124,23 @@ leaves to the project or a deviation from it, with the reason.
   difference from the standard; a `users.locale` column is a later,
   separate change.
 
+### The app's web build under /app, served by Rails
+- **Decided 2026-12-15** (ADR 0001; `Dockerfile`, `api/lib/middleware/web_client.rb`).
+- **Picked**: the image exports the Expo app for the web (`expo export`,
+  `web.output: "single"`, base `/app`) into `public/app`; Rails serves it from
+  the same origin as the API, so the web build uses the session cookie and a
+  relative `/api/v1`. No Node process at run time.
+- **Caching**: a route of the app (`/app`, `/app/transactions`) gets
+  `index.html` with `no-cache`, since each deploy points it at new bundles; the
+  bundles and assets carry a hash in their names and are cached for a year.
+- **Build-time values**: `EXPO_PUBLIC_SENTRY_DSN` is a GitHub Actions variable
+  passed as a build argument by `image.yml`, like `VITE_SENTRY_DSN`; empty
+  leaves Sentry off in the app.
+- **Checked in CI**: the `docker` job boots the image against a throwaway
+  Postgres and asks `/up`, the app's routes and a bundle for the headers above.
+- `web/` stays at `/` until the app has everything it does; then it goes, and
+  its addresses redirect under `/app`.
+
 ## Deploy
 
 ### One image from GitHub Actions, run by Coolify; Render is gone

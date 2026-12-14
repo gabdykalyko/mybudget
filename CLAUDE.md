@@ -17,8 +17,9 @@ web/   React 19 + TypeScript + Vite 8 + Tailwind v4 + shadcn/ui, Zustand,
        i18next (ru/kk/en). Sentry when built with VITE_SENTRY_DSN.
 ```
 
-One image (root `Dockerfile`): Vite builds the SPA into Rails' `public/`, so
-the web app and the API share one origin; `/api/v1` is relative.
+One image (root `Dockerfile`): Vite builds the SPA into Rails' `public/` and
+`expo export` builds the app into `public/app` (served by `WebClient`), so the
+web clients and the API share one origin; `/api/v1` is relative.
 
 **ADR 0001 applies** (`hokage-ops`, accepted 14.12.2026): public pages on
 Rails, the product after sign-in in one Expo app (`mobile/`) for iOS, Android
@@ -83,8 +84,9 @@ inspect` shows the commit in the `org.opencontainers.image.revision` label;
 Memory: `mem_limit` 512m for `app`, 256m for `db` (in `docker-compose.yaml`).
 
 Env vars set in Coolify: `TELEGRAM_BOT_TOKEN`, `ALLOW_SIGNUP`, `SENTRY_DSN`.
-`VITE_SENTRY_DSN` is baked into the browser bundle at build time, so it is a
-GitHub Actions variable (Settings → Variables), not a Coolify one. Secrets come
+`VITE_SENTRY_DSN` and `EXPO_PUBLIC_SENTRY_DSN` are baked into the browser
+bundles at build time, so they are GitHub Actions variables (Settings →
+Variables), not Coolify ones. Secrets come
 from Coolify's `SERVICE_*` magic variables.
 
 ## Rules
