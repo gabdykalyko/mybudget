@@ -52,6 +52,7 @@ export function Select<T extends string | number>({
               <Pressable
                 key={String(option.value)}
                 accessibilityRole="button"
+                accessibilityLabel={option.hint ? `${option.label}, ${option.hint}` : option.label}
                 accessibilityState={{ selected: on }}
                 onPress={() => { onChange(option.value); setOpen(false) }}
                 style={({ pressed }) => [

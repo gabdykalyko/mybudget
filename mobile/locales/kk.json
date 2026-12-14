@@ -19,7 +19,7 @@
   },
   "nav": {
     "dashboard": "Басты бет",
-    "transactions": "Транзакциялар",
+    "transactions": "Операциялар",
     "accounts": "Шоттар",
     "categories": "Санаттар",
     "analytics": "Аналитика",
@@ -32,16 +32,16 @@
     "thisMonth": "Осы ай",
     "income": "Кірістер",
     "expense": "Шығыстар",
-    "recentTransactions": "Соңғы транзакциялар",
-    "noTransactions": "Транзакциялар жоқ",
-    "addFirst": "Бірінші транзакцияны қосыңыз",
+    "recentTransactions": "Соңғы операциялар",
+    "noTransactions": "Әзірге операциялар жоқ",
+    "addFirst": "Алғашқы операцияны қосыңыз",
     "addIncome": "Кіріс қосу",
     "addExpense": "Шығыс қосу",
     "seeAll": "Барлығы"
   },
   "transactions": {
-    "title": "Транзакциялар",
-    "new": "Жаңа транзакция",
+    "title": "Операциялар",
+    "new": "Жаңа операция",
     "type": "Түрі",
     "amount": "Сома",
     "category": "Санат",
@@ -51,10 +51,10 @@
     "expense": "Шығыс",
     "income": "Кіріс",
     "allTypes": "Барлық түрлер",
-    "noTransactions": "Транзакциялар жоқ",
-    "addFirst": "Қаржыны бақылау үшін бірінші транзакцияны қосыңыз",
-    "deleteConfirm": "Бұл транзакцияны жою керек пе?",
-    "editTransaction": "Транзакцияны өзгерту",
+    "noTransactions": "Операциялар жоқ",
+    "addFirst": "Ақша қайда кететінін көру үшін алғашқы операцияны қосыңыз",
+    "deleteConfirm": "Бұл операцияны жою керек пе?",
+    "editTransaction": "Операцияны өзгерту",
     "saveChanges": "Өзгерістерді сақтау",
     "cashback": "Кэшбэк",
     "allAccounts": "Барлық шоттар",
@@ -66,7 +66,8 @@
   "accounts": {
     "title": "Шоттар",
     "totalBalance": "Жалпы баланс",
-    "accountsCount": "{{count}} шот",
+    "accountsCount_one": "{{count}} шот",
+    "accountsCount_other": "{{count}} шот",
     "newAccount": "Жаңа шот",
     "editAccount": "Шотты өзгерту",
     "name": "Атауы",
@@ -83,7 +84,10 @@
       "card": "Карта",
       "savings": "Жинақ",
       "investment": "Инвестиция"
-    }
+    },
+    "saved": "Шот сақталды",
+    "created": "Шот қосылды",
+    "deleted": "Шот жойылды"
   },
   "transfer": {
     "title": "Шоттар арасында аудару",

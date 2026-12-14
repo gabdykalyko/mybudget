@@ -60,6 +60,9 @@ export function DataIcon({
   const hue = color || colors.muted
   return (
     <View
+      // A picture of what the row already says in words: not read aloud.
+      aria-hidden
+      importantForAccessibility="no-hide-descendants"
       style={{
         width: size, height: size, borderRadius: size / 2, backgroundColor: tint(hue, 0.16),
         alignItems: "center", justifyContent: "center",
