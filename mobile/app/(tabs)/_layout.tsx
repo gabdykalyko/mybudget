@@ -7,6 +7,8 @@ import { useTranslation } from "react-i18next"
 import { Loading } from "../../components/States"
 import { useAuth } from "../../lib/auth"
 import { useWide } from "../../lib/layout"
+import { useQuickActions } from "../../lib/quickActions"
+import { useReminderTaps } from "../../lib/reminder"
 import { usePalette } from "../../lib/theme"
 
 type Icon = ComponentProps<typeof Feather>["name"]
@@ -21,6 +23,10 @@ export default function TabsLayout() {
   const colors = usePalette()
   const wide = useWide()
   const { user } = useAuth()
+  // Under the tabs, so only for a signed-in person: a tap on the daily
+  // reminder and the home-screen shortcuts open a new operation.
+  useReminderTaps(!!user)
+  useQuickActions(!!user)
   // Nothing here is asked of the API before the session is known: the gate
   // in app/_layout.tsx sends a signed-out visitor to the sign-in screen.
   if (!user) {

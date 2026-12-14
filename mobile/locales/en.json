@@ -182,7 +182,16 @@
     "signOut": "Sign out",
     "signOutConfirm": "Sign out of your account?",
     "nameSaved": "Name saved",
-    "appVersion": "Budget {{version}}"
+    "appVersion": "Budget {{version}}",
+    "reminder": "Reminder",
+    "reminderHint": "Every day at this time your phone will remind you to write down the day's spending.",
+    "reminderTime": "Time",
+    "reminderOff": "Off",
+    "reminderOn": "I'll remind you at {{time}}",
+    "reminderDenied": "Notifications are off. Allow them for Budget in your phone's settings.",
+    "reminderTitle": "Budget",
+    "reminderBody": "Write down today's spending — it takes a minute.",
+    "reminderChannel": "Reminders"
   },
   "dates": {
     "today": "Today",
@@ -263,5 +272,9 @@
       "November",
       "December"
     ]
+  },
+  "quickActions": {
+    "expense": "New expense",
+    "income": "New income"
   }
 }

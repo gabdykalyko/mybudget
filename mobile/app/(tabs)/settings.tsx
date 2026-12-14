@@ -10,6 +10,7 @@ import { Card } from "../../components/Card"
 import { Field } from "../../components/Field"
 import { Screen } from "../../components/Screen"
 import { Segmented } from "../../components/Segmented"
+import { Select } from "../../components/Select"
 import { Text } from "../../components/Text"
 import { useToast } from "../../components/Toast"
 import { useAuth } from "../../lib/auth"
@@ -18,11 +19,13 @@ import { privacyUrl } from "../../lib/config"
 import { confirm } from "../../lib/confirm"
 import { changeLanguage } from "../../lib/i18n"
 import { LANGUAGES, type AppLanguage } from "../../lib/language"
+import { remindersSupported, savedReminder, setReminder } from "../../lib/reminder"
+import { formatReminder, parseReminder, REMINDER_HOURS, type ReminderTime } from "../../lib/reminderTime"
 import { space, usePalette } from "../../lib/theme"
 
 // What web/'s settings page had: language, the profile (the Telegram account
 // is read-only, the name can change), the currency, signing out and deleting
-// the account with everything in it.
+// the account with everything in it. On a phone, also the daily reminder.
 export default function Settings() {
   const { t, i18n } = useTranslation()
   const colors = usePalette()
@@ -35,6 +38,34 @@ export default function Settings() {
   const rename = $api.useMutation("patch", "/user")
 
   const language = (i18n.resolvedLanguage ?? "ru") as AppLanguage
+  const [reminder, setReminderTime] = useState<ReminderTime | null>(savedReminder)
+
+  // The reminder's text is in the language it was set in, so a new language
+  // sets it again.
+  function reminderText(lng: string) {
+    const tl = i18n.getFixedT(lng)
+    return { title: tl("settings.reminderTitle"), body: tl("settings.reminderBody"), channel: tl("settings.reminderChannel") }
+  }
+
+  async function chooseReminder(value: string) {
+    const time = parseReminder(value)
+    try {
+      if (await setReminder(time, reminderText(language)) === "denied") {
+        setReminderTime(null)
+        toast(t("settings.reminderDenied"), "error")
+        return
+      }
+      setReminderTime(time)
+      toast(time ? t("settings.reminderOn", { time: formatReminder(time) }) : t("settings.reminderOff"))
+    } catch {
+      toast(t("errors.generic"), "error")
+    }
+  }
+
+  async function chooseLanguage(lng: AppLanguage) {
+    await changeLanguage(lng)
+    if (reminder) setReminder(reminder, reminderText(lng)).catch(() => {})
+  }
   const nameChanged = name.trim().length > 0 && name.trim() !== user?.name
 
   function saveName() {
@@ -72,9 +103,29 @@ export default function Settings() {
           stretch
           value={language}
           options={LANGUAGES.map((lng) => ({ value: lng, label: t(`settings.languages.${lng}`) }))}
-          onChange={(lng) => changeLanguage(lng)}
+          onChange={chooseLanguage}
         />
       </Card>
+
+      {remindersSupported && (
+        <Card title={t("settings.reminder")}>
+          <View style={styles.gap}>
+            <Text variant="small" tone="muted">{t("settings.reminderHint")}</Text>
+            <Select
+              label={t("settings.reminderTime")}
+              value={reminder ? formatReminder(reminder) : "off"}
+              options={[
+                { value: "off", label: t("settings.reminderOff") },
+                ...REMINDER_HOURS.map((hour) => {
+                  const time = formatReminder({ hour, minute: 0 })
+                  return { value: time, label: time }
+                }),
+              ]}
+              onChange={chooseReminder}
+            />
+          </View>
+        </Card>
+      )}
 
       <Card title={t("settings.profile")}>
         <View style={styles.gap}>

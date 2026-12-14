@@ -186,7 +186,16 @@
     "signOut": "Выйти",
     "signOutConfirm": "Выйти из аккаунта?",
     "nameSaved": "Имя сохранено",
-    "appVersion": "Budget {{version}}"
+    "appVersion": "Budget {{version}}",
+    "reminder": "Напоминание",
+    "reminderHint": "Каждый день в это время телефон напомнит записать расходы за день.",
+    "reminderTime": "Время",
+    "reminderOff": "Выключено",
+    "reminderOn": "Напомню в {{time}}",
+    "reminderDenied": "Уведомления запрещены. Разрешите их Budget в настройках телефона.",
+    "reminderTitle": "Budget",
+    "reminderBody": "Запишите сегодняшние расходы — это минута.",
+    "reminderChannel": "Напоминания"
   },
   "dates": {
     "today": "Сегодня",
@@ -267,5 +276,9 @@
       "ноября",
       "декабря"
     ]
+  },
+  "quickActions": {
+    "expense": "Новый расход",
+    "income": "Новый доход"
   }
 }
