@@ -21,6 +21,14 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:3000/up || exit 1"]
+      # Coolify's proxy only routes to a healthy container, and a deploy stops
+      # the old one first: checking every 2s while starting keeps the 503 short.
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 2s
     # Peak 346 MB on 14.12.2026, so 512m (hokage-ops STANDARDS.md §3, web with jobs inside).
     mem_limit: 512m
     mem_reservation: 256m
