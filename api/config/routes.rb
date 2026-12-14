@@ -6,6 +6,10 @@ Rails.application.routes.draw do
 
   post "telegram/webhook", to: "telegram_webhook#create"
 
+  # Links to /app/... open the installed app (AppLinksController).
+  get ".well-known/apple-app-site-association", to: "app_links#apple", format: false
+  get ".well-known/assetlinks.json", to: "app_links#android", format: false
+
   namespace :api do
     namespace :v1 do
       # Authentication: Telegram only (see auth/telegram below). Devise stays for the JWT

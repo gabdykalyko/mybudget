@@ -182,7 +182,16 @@
     "signOut": "Шығу",
     "signOutConfirm": "Аккаунттан шығу керек пе?",
     "nameSaved": "Аты сақталды",
-    "appVersion": "Budget {{version}}"
+    "appVersion": "Budget {{version}}",
+    "reminder": "Еске салу",
+    "reminderHint": "Күн сайын осы уақытта телефон күндік шығыстарды жазуды еске салады.",
+    "reminderTime": "Уақыты",
+    "reminderOff": "Өшірулі",
+    "reminderOn": "{{time}} кезінде еске саламын",
+    "reminderDenied": "Хабарландыруларға тыйым салынған. Телефон баптауларында Budget-ке рұқсат беріңіз.",
+    "reminderTitle": "Budget",
+    "reminderBody": "Бүгінгі шығыстарды жазыңыз — бір минут қана.",
+    "reminderChannel": "Еске салғыштар"
   },
   "dates": {
     "today": "Бүгін",
@@ -263,5 +272,9 @@
       "қараша",
       "желтоқсан"
     ]
+  },
+  "quickActions": {
+    "expense": "Жаңа шығыс",
+    "income": "Жаңа кіріс"
   }
 }

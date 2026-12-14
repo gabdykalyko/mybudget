@@ -186,6 +186,29 @@ leaves to the project or a deviation from it, with the reason.
   path is a 404.
 - Dependabot's open PRs for `web/` (#4–#8) are left for the owner to close.
 
+### What the phone adds: links, a daily reminder, home-screen shortcuts
+- **Decided 2026-12-15** (hokage-ops migration plan, mybudget step 6;
+  `AppLinksController`, `mobile/app/+native-intent.tsx`, `mobile/lib/reminder.ts`,
+  `mobile/lib/quickActions.ts`).
+- **Links**: `/.well-known/apple-app-site-association` and `assetlinks.json`
+  claim `/app` and `/app/*` for `kz.budget.app`, from `APPLE_TEAM_ID` and
+  `ANDROID_CERT_SHA256` (404 until set, so links open the web build). The app
+  drops the `/app` prefix (`lib/links.ts`). The landing and the policy are not
+  claimed: the app has no screen for them.
+- **Reminder**: a local notification repeated daily at a time picked in
+  Settings (off by default; 9:00 to 22:00). No server and no push token:
+  `expo-notifications` schedules it on the phone, and a tap opens a new
+  expense. The choice is kept on the device like the language. Not in the web
+  build.
+- **Shortcuts**: a long press on the icon offers «Новый расход» and «Новый
+  доход» (`expo-quick-actions`), set while signed in, in the app's language.
+- **Rejected for now**: a home-screen widget (native code per platform, a
+  bigger step than the shortcuts for the same quick entry); a server push
+  reminder (needs device tokens and a job, and the local one does the same).
+- **Not checked on a device here**: the native build needs Xcode or the
+  Android SDK; `expo prebuild` writes the intent filter and associated domains
+  as expected.
+
 ## Deploy
 
 ### One image from GitHub Actions, run by Coolify; Render is gone

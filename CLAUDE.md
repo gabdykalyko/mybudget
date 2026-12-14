@@ -35,6 +35,8 @@ addresses redirect into `/app`. Why and in what order: `docs/decisions.md`.
 | Telegram sign-in | `Api::V1::Auth::TelegramController`, `TelegramLogin`, bot webhook `TelegramWebhookController` → `Telegram::Bot` |
 | Public pages (landing, `/privacy`; ru, `/kk`, `/en`) | `PublicController`, `PagesController`, `app/views/pages`, `app/assets/tailwind` |
 | Old web client's addresses → `/app/...` (301) | `api/config/routes.rb` |
+| Universal links (`APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`) | `AppLinksController`, `mobile/app/+native-intent.tsx` |
+| Daily reminder, home-screen shortcuts (phone only) | `mobile/lib/reminder.ts`, `mobile/lib/quickActions.ts` |
 | Recurring jobs | `api/config/recurring.yml` (recurring transactions daily at 01:00 UTC) |
 | Queue processes | `api/config/queue.yml`; run in Puma via `SOLID_QUEUE_IN_PUMA` |
 | Error tracking | `api/config/initializers/sentry.rb`, `mobile/lib/sentry.ts` |
