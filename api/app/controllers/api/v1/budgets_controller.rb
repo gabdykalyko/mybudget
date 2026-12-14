@@ -49,9 +49,9 @@ module Api
 
       def budget_with_progress(budget)
         BudgetSerializer.new(budget).serializable_hash[:data][:attributes].merge(
-          spent_amount: budget.spent_amount,
-          remaining_amount: budget.remaining_amount,
-          progress_percentage: budget.progress_percentage,
+          spent_amount: budget.spent_amount.to_f,
+          remaining_amount: budget.remaining_amount.to_f,
+          progress_percentage: budget.progress_percentage.to_f,
           exceeded: budget.exceeded?
         )
       end

@@ -52,6 +52,10 @@ group :development, :test do
 
   # Testing
   gem "rspec-rails", "~> 8.0"
+  # The API's contract (swagger/openapi.yaml) is generated from the request
+  # specs in spec/openapi; the app's types are generated from it (ADR 0001,
+  # docs/decisions.md "The API's contract is OpenAPI").
+  gem "rswag-specs", "~> 2.17"
   gem "factory_bot_rails", "~> 6.4"
   gem "faker", "~> 3.2"
 end
