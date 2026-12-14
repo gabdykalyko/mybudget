@@ -1,132 +1,31 @@
-# MyBudget
+# Budget
 
-Персональное приложение для управления финансами. Отслеживайте доходы и расходы, анализируйте свои траты по категориям.
+Личные финансы в тенге: счета, доходы и расходы по категориям, переводы между
+счетами, аналитика. Интерфейс на русском, казахском и английском. Работает на
+https://budget.hokage.dev, вход только через Telegram-бота.
 
-## 🚀 Технологии
-
-### Backend
-- **Ruby 3.3 + Rails 8.1** — API
-- **Solid Queue** — фоновые и повторяющиеся задачи (`api/config/recurring.yml`)
-- **PostgreSQL** — база данных
-- **Devise + JWT** — аутентификация
-- **JSONAPI::Serializer** — сериализация
-
-### Frontend
-- **React 19** + **TypeScript**
-- **Vite** — сборка
-- **shadcn/ui** — UI компоненты
-- **Tailwind CSS v4** — стили
-- **Zustand** — state management
-- **Recharts** — графики
-- **React Router** — роутинг
-
-## 📁 Структура проекта
+## Устройство
 
 ```
-budget-app/
-├── api/                    # Rails API
-│   ├── app/
-│   │   ├── controllers/    # API контроллеры
-│   │   ├── models/         # Модели
-│   │   └── serializers/    # JSON сериализаторы
-│   └── config/
-│
-└── web/                    # React фронтенд
-    ├── src/
-    │   ├── api/            # API клиенты
-    │   ├── components/     # UI компоненты
-    │   ├── pages/          # Страницы
-    │   ├── store/          # Zustand stores
-    │   ├── types/          # TypeScript типы
-    │   └── lib/            # Утилиты
-    └── ...
+api/   Rails 8.1 (API), Postgres 16, Solid Queue внутри Puma
+web/   React + Vite (SPA) — уходит по ADR 0001, см. docs/decisions.md
 ```
 
-## 🛠 Установка
+Клиентская архитектура описана в ADR 0001 (`gabdykalyko/hokage-ops`):
+публичные страницы на Rails, продукт после входа — одно Expo-приложение для
+iOS, Android и веба под `/app`. Почему так и в каком порядке идёт переход —
+`docs/decisions.md`. Правила для агентов и команды — `CLAUDE.md`.
 
-### Требования
-- Ruby 3.3 (`api/.ruby-version`)
-- Node.js 24
-- PostgreSQL 16
-
-### Backend
+## Запуск
 
 ```bash
-cd api
-
-# Установка зависимостей
-bundle install
-
-# Настройка базы данных
-rails db:create db:migrate db:seed
-
-# Запуск сервера
-rails s -b 0.0.0.0
+cd api && bin/setup --skip-server && bin/rails server   # API на :3000
+cd web && npm install && npm run dev                    # SPA на :5173, /api проксируется на :3000
 ```
 
-### Frontend
+Без `TELEGRAM_BOT_TOKEN` кнопки входа нет. Проверки: `cd api && bin/ci`.
 
-```bash
-cd web
+## Деплой
 
-# Установка зависимостей
-npm install
-
-# Запуск dev сервера
-npm run dev
-```
-
-## 🌐 Запуск
-
-1. Запустите Rails API на порту 3000:
-   ```bash
-   cd api && rails s -b 0.0.0.0
-   ```
-
-2. Запустите React frontend:
-   ```bash
-   cd web && npm run dev
-   ```
-
-3. Откройте http://localhost:5173
-
-## 📱 Функционал
-
-- ✅ Регистрация и авторизация (JWT)
-- ✅ Dashboard с обзором финансов
-- ✅ Управление транзакциями (доходы/расходы)
-- ✅ Категории с цветами
-- ✅ Аналитика по категориям и периодам
-- ✅ Графики (круговая диаграмма, столбчатая)
-- ✅ Адаптивный дизайн
-
-## 🔗 API Endpoints
-
-### Аутентификация
-- `POST /api/v1/auth/sign_up` — регистрация
-- `POST /api/v1/auth/sign_in` — вход
-- `DELETE /api/v1/auth/sign_out` — выход
-
-### Пользователь
-- `GET /api/v1/user` — текущий пользователь
-- `PATCH /api/v1/user` — обновление профиля
-
-### Транзакции
-- `GET /api/v1/transactions` — список транзакций
-- `POST /api/v1/transactions` — создание
-- `PATCH /api/v1/transactions/:id` — обновление
-- `DELETE /api/v1/transactions/:id` — удаление
-
-### Категории
-- `GET /api/v1/categories` — список категорий
-- `POST /api/v1/categories` — создание
-- `DELETE /api/v1/categories/:id` — удаление
-
-### Аналитика
-- `GET /api/v1/analytics/dashboard` — дашборд
-- `GET /api/v1/analytics/by_category` — по категориям
-- `GET /api/v1/analytics/by_period` — по периодам
-
-## 📄 Лицензия
-
-MIT
+Merge в `main` = деплой: CI собирает образ, кладёт в GHCR и вызывает Coolify
+(`.github/workflows/image.yml`). Подробности — раздел Deploy в `CLAUDE.md`.

@@ -17,6 +17,12 @@ web/   React 19 + TypeScript + Vite 8 + Tailwind v4 + shadcn/ui, Zustand,
 One image (root `Dockerfile`): Vite builds the SPA into Rails' `public/`, so
 the web app and the API share one origin; `/api/v1` is relative.
 
+**ADR 0001 applies** (`hokage-ops`, accepted 14.12.2026): public pages on
+Rails, the product after sign-in in one Expo app (`mobile/`) for iOS, Android
+and the web under `/app`, cookie session on the web and a JWT in
+`expo-secure-store` on the phone. `web/` is being replaced and gets no new
+screens. Why and in what order: `docs/decisions.md`.
+
 ## Where things live
 
 | Concern | Where |
@@ -30,6 +36,7 @@ the web app and the API share one origin; `/api/v1` is relative.
 | Error tracking | `api/config/initializers/sentry.rb`, `web/src/lib/sentry.ts` |
 | Web API client | `web/src/api/` |
 | Translations | `web/src/locales/` |
+| Decisions and their reasons | `docs/decisions.md` |
 
 ## Run
 
