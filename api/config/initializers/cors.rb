@@ -12,7 +12,9 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
     # Example: CORS_ORIGINS=https://your-app.com,https://www.your-app.com
     #
     # In development, defaults to localhost:5173 (Vite dev server)
-    default_origins = Rails.env.production? ? nil : "http://localhost:5173"
+    # Development: the Vite SPA (web/, :5173) and the Expo app's web target
+    # (Metro, :8081). Production is one origin and names it in CORS_ORIGINS.
+    default_origins = Rails.env.production? ? nil : "http://localhost:5173,http://localhost:8081"
     cors_origins = ENV["CORS_ORIGINS"] || default_origins
 
     if cors_origins.nil?
@@ -25,6 +27,9 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
       headers: :any,
       methods: [ :get, :post, :put, :patch, :delete, :options, :head ],
       expose: [ "Authorization" ],
+      # The app's web build in development calls the API on another port with
+      # its session cookie.
+      credentials: true,
       max_age: 600
   end
 end

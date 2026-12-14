@@ -12,7 +12,7 @@ RSpec.describe "Accounts", type: :request do
       tags "Accounts"
       operationId "listAccounts"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
 
       response "200", "by name" do
         schema type: :array, items: { "$ref" => "#/components/schemas/Account" }
@@ -25,7 +25,7 @@ RSpec.describe "Accounts", type: :request do
       operationId "createAccount"
       consumes "application/json"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :body, in: :body, schema: {
         type: :object, additionalProperties: false,
         properties: { account: { "$ref" => "#/components/schemas/AccountInput" } }, required: %w[account]
@@ -54,7 +54,7 @@ RSpec.describe "Accounts", type: :request do
       operationId "updateAccount"
       consumes "application/json"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :body, in: :body, schema: {
         type: :object, additionalProperties: false,
         properties: { account: { "$ref" => "#/components/schemas/AccountInput" } }, required: %w[account]
@@ -77,7 +77,7 @@ RSpec.describe "Accounts", type: :request do
     delete "Delete an account" do
       tags "Accounts"
       operationId "deleteAccount"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
 
       response "204", "deleted; its operations stay, without an account" do
         run_test!

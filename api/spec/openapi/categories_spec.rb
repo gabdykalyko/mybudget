@@ -13,7 +13,7 @@ RSpec.describe "Categories", type: :request do
       tags "Categories"
       operationId "listCategories"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :type, in: :query, schema: { type: :string, enum: %w[expense income] }, required: false
 
       response "200", "top-level categories, each with its subcategories" do
@@ -32,7 +32,7 @@ RSpec.describe "Categories", type: :request do
       operationId "createCategory"
       consumes "application/json"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :body, in: :body, schema: {
         type: :object, additionalProperties: false,
         properties: { category: { "$ref" => "#/components/schemas/CategoryInput" } }, required: %w[category]
@@ -61,7 +61,7 @@ RSpec.describe "Categories", type: :request do
       operationId "updateCategory"
       consumes "application/json"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :body, in: :body, schema: {
         type: :object, additionalProperties: false,
         properties: { category: { "$ref" => "#/components/schemas/CategoryInput" } }, required: %w[category]
@@ -78,7 +78,7 @@ RSpec.describe "Categories", type: :request do
       tags "Categories"
       operationId "deleteCategory"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
 
       response "204", "deleted, with its subcategories" do
         run_test!

@@ -99,13 +99,79 @@ RSpec.describe "Auth", type: :request do
     end
   end
 
+  path "/auth/telegram/{token}/session" do
+    post "Poll a sign-in from the web" do
+      tags "Auth"
+      operationId "pollTelegramSession"
+      description "The same answers as the phone's poll, but confirmed signs the browser in with the " \
+                  "httpOnly session cookie and returns the new session's CSRF token instead of a JWT. " \
+                  "Needs the CSRF token of the session it replaces (GET /auth/csrf)."
+      produces "application/json"
+      security []
+      parameter name: :token, in: :path, schema: { type: :string }
+      parameter name: "X-Login-Secret", in: :header, schema: { type: :string }, required: true
+      parameter name: "X-CSRF-Token", in: :header, schema: { type: :string }, required: true
+
+      let(:token) { login_token }
+      let(:"X-Login-Secret") { login_secret }
+      let(:"X-CSRF-Token") do
+        get "/api/v1/auth/csrf"
+        JSON.parse(response.body)["csrf_token"]
+      end
+      before do
+        TelegramLogin.start!(token: login_token, secret: login_secret)
+        TelegramLogin.find_by(token: login_token).update!(status: "confirmed", user: create(:user))
+      end
+
+      response "200", "signed in" do
+        schema "$ref" => "#/components/schemas/TelegramPoll"
+        run_test! do
+          body = JSON.parse(response.body)
+          expect(body).to include("status" => "confirmed")
+          expect(body).not_to have_key("token")
+        end
+      end
+
+      response "410", "over: rejected, expired, or not this client's" do
+        schema "$ref" => "#/components/schemas/TelegramPoll"
+        let(:"X-Login-Secret") { "not-the-secret" }
+        run_test!
+      end
+
+      response "422", "no CSRF token" do
+        schema type: :object, additionalProperties: false,
+               properties: { error: { type: :string }, code: { type: :string, enum: %w[invalid_csrf] } },
+               required: %w[error code]
+        let(:"X-CSRF-Token") { "forged" }
+        run_test!
+      end
+    end
+  end
+
+  path "/auth/csrf" do
+    get "The web session's CSRF token" do
+      tags "Auth"
+      operationId "getCsrf"
+      description "Starts a session cookie if there is none. Send it as X-CSRF-Token with every change " \
+                  "made with the cookie."
+      produces "application/json"
+      security []
+
+      response "200", "the token" do
+        schema type: :object, additionalProperties: false,
+               properties: { csrf_token: { type: :string } }, required: %w[csrf_token]
+        run_test!
+      end
+    end
+  end
+
   path "/auth/sign_out" do
     delete "Sign out" do
       tags "Auth"
       operationId "signOut"
-      description "Revokes the JWT."
+      description "Revokes the JWT, or ends the cookie session (with X-CSRF-Token)."
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       let(:Authorization) { auth_headers(create(:user))["Authorization"] }
 
       response "200", "signed out" do

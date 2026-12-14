@@ -13,6 +13,10 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+    cookie:
+      type: apiKey
+      in: cookie
+      name: _budget_session
   schemas:
     Error:
       type: object
@@ -652,7 +656,10 @@ components:
           - expired
         token:
           type: string
-          description: The JWT, once, on confirmed
+          description: The JWT, once, on confirmed (the phone's poll)
+        csrf_token:
+          type: string
+          description: The new session's CSRF token (the web's poll)
         user:
           "$ref": "#/components/schemas/User"
       required:
@@ -666,6 +673,7 @@ paths:
       operationId: listAccounts
       security:
       - bearer: []
+      - cookie: []
       responses:
         '200':
           description: by name
@@ -682,6 +690,7 @@ paths:
       operationId: createAccount
       security:
       - bearer: []
+      - cookie: []
       parameters: []
       responses:
         '201':
@@ -721,6 +730,7 @@ paths:
       operationId: updateAccount
       security:
       - bearer: []
+      - cookie: []
       parameters: []
       responses:
         '200':
@@ -753,6 +763,7 @@ paths:
       operationId: deleteAccount
       security:
       - bearer: []
+      - cookie: []
       responses:
         '204':
           description: deleted; its operations stay, without an account
@@ -764,6 +775,7 @@ paths:
       operationId: getDashboard
       security:
       - bearer: []
+      - cookie: []
       responses:
         '200':
           description: the numbers
@@ -779,6 +791,7 @@ paths:
       operationId: getByCategory
       security:
       - bearer: []
+      - cookie: []
       parameters:
       - name: type
         in: query
@@ -823,6 +836,7 @@ paths:
       operationId: getByPeriod
       security:
       - bearer: []
+      - cookie: []
       parameters:
       - name: period
         in: query
@@ -864,6 +878,7 @@ paths:
       operationId: getSummary
       security:
       - bearer: []
+      - cookie: []
       parameters:
       - name: start_date
         in: query
@@ -972,15 +987,94 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/TelegramPoll"
+  "/auth/telegram/{token}/session":
+    post:
+      summary: Poll a sign-in from the web
+      tags:
+      - Auth
+      operationId: pollTelegramSession
+      description: The same answers as the phone's poll, but confirmed signs the browser
+        in with the httpOnly session cookie and returns the new session's CSRF token
+        instead of a JWT. Needs the CSRF token of the session it replaces (GET /auth/csrf).
+      security: []
+      parameters:
+      - name: token
+        in: path
+        schema:
+          type: string
+        required: true
+      - name: X-Login-Secret
+        in: header
+        schema:
+          type: string
+        required: true
+      - name: X-CSRF-Token
+        in: header
+        schema:
+          type: string
+        required: true
+      responses:
+        '200':
+          description: signed in
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TelegramPoll"
+        '410':
+          description: 'over: rejected, expired, or not this client''s'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TelegramPoll"
+        '422':
+          description: no CSRF token
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  error:
+                    type: string
+                  code:
+                    type: string
+                    enum:
+                    - invalid_csrf
+                required:
+                - error
+                - code
+  "/auth/csrf":
+    get:
+      summary: The web session's CSRF token
+      tags:
+      - Auth
+      operationId: getCsrf
+      description: Starts a session cookie if there is none. Send it as X-CSRF-Token
+        with every change made with the cookie.
+      security: []
+      responses:
+        '200':
+          description: the token
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  csrf_token:
+                    type: string
+                required:
+                - csrf_token
   "/auth/sign_out":
     delete:
       summary: Sign out
       tags:
       - Auth
       operationId: signOut
-      description: Revokes the JWT.
+      description: Revokes the JWT, or ends the cookie session (with X-CSRF-Token).
       security:
       - bearer: []
+      - cookie: []
       responses:
         '200':
           description: signed out
@@ -1002,6 +1096,7 @@ paths:
       operationId: listBudgets
       security:
       - bearer: []
+      - cookie: []
       responses:
         '200':
           description: every budget
@@ -1019,6 +1114,7 @@ paths:
       operationId: listCategories
       security:
       - bearer: []
+      - cookie: []
       parameters:
       - name: type
         in: query
@@ -1044,6 +1140,7 @@ paths:
       operationId: createCategory
       security:
       - bearer: []
+      - cookie: []
       parameters: []
       responses:
         '201':
@@ -1083,6 +1180,7 @@ paths:
       operationId: updateCategory
       security:
       - bearer: []
+      - cookie: []
       parameters: []
       responses:
         '200':
@@ -1109,6 +1207,7 @@ paths:
       operationId: deleteCategory
       security:
       - bearer: []
+      - cookie: []
       responses:
         '204':
           description: deleted, with its subcategories
@@ -1126,6 +1225,7 @@ paths:
       operationId: listTransactions
       security:
       - bearer: []
+      - cookie: []
       parameters:
       - name: type
         in: query
@@ -1188,6 +1288,7 @@ paths:
       description: Moves the account's balance by the amount.
       security:
       - bearer: []
+      - cookie: []
       parameters: []
       responses:
         '201':
@@ -1227,6 +1328,7 @@ paths:
       operationId: updateTransaction
       security:
       - bearer: []
+      - cookie: []
       parameters: []
       responses:
         '200':
@@ -1260,6 +1362,7 @@ paths:
       description: Gives the amount back to the account.
       security:
       - bearer: []
+      - cookie: []
       responses:
         '204':
           description: deleted
@@ -1271,6 +1374,7 @@ paths:
       operationId: listTransfers
       security:
       - bearer: []
+      - cookie: []
       parameters:
       - name: page
         in: query
@@ -1300,6 +1404,7 @@ paths:
       operationId: createTransfer
       security:
       - bearer: []
+      - cookie: []
       parameters: []
       responses:
         '201':
@@ -1333,6 +1438,7 @@ paths:
       operationId: getUser
       security:
       - bearer: []
+      - cookie: []
       responses:
         '200':
           description: the person
@@ -1349,6 +1455,7 @@ paths:
       operationId: updateUser
       security:
       - bearer: []
+      - cookie: []
       parameters: []
       responses:
         '200':
@@ -1386,6 +1493,7 @@ paths:
       operationId: deleteUser
       security:
       - bearer: []
+      - cookie: []
       responses:
         '204':
           description: gone

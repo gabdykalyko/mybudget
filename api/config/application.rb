@@ -43,7 +43,14 @@ module Api
 
     # Required for Devise/Warden in API-only mode
     config.middleware.use ActionDispatch::Cookies
-    config.middleware.use ActionDispatch::Session::CookieStore, key: "_budget_session"
+    # The web (the app's web build under /app) signs in with this session
+    # (docs/decisions.md, "The web signs in with a cookie, the phone with a
+    # token"): httpOnly, so no script on the page can read it; Lax, so a
+    # cross-site POST does not carry it; Secure where the site is https. The
+    # phone app sends a Bearer JWT and never gets a session.
+    config.middleware.use ActionDispatch::Session::CookieStore,
+      key: "_budget_session", httponly: true, same_site: :lax,
+      secure: Rails.env.production?, expire_after: 30.days
 
     # Use Solid Queue for background job processing
     config.active_job.queue_adapter = :solid_queue

@@ -11,7 +11,7 @@ RSpec.describe "Budgets", type: :request do
       tags "Budgets"
       operationId "listBudgets"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
 
       response "200", "every budget" do
         schema type: :array, items: { "$ref" => "#/components/schemas/Budget" }

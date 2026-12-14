@@ -46,7 +46,10 @@ RSpec.configure do |config|
         securitySchemes: {
           # The phone app: the JWT a confirmed Telegram sign-in hands over,
           # kept in expo-secure-store.
-          bearer: { type: :http, scheme: :bearer, bearerFormat: "JWT" }
+          bearer: { type: :http, scheme: :bearer, bearerFormat: "JWT" },
+          # The web (the app's web build under /app): the session cookie from
+          # POST /auth/telegram/{token}/session, with X-CSRF-Token on every change.
+          cookie: { type: :apiKey, in: :cookie, name: "_budget_session" }
         },
         schemas: {
           Error: {
@@ -253,7 +256,8 @@ RSpec.configure do |config|
             type: :object, additionalProperties: false,
             properties: {
               status: { type: :string, enum: %w[pending confirmed rejected expired] },
-              token: { type: :string, description: "The JWT, once, on confirmed" },
+              token: { type: :string, description: "The JWT, once, on confirmed (the phone's poll)" },
+              csrf_token: { type: :string, description: "The new session's CSRF token (the web's poll)" },
               user: ref.("User")
             },
             required: %w[status]

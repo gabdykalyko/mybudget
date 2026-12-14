@@ -21,7 +21,7 @@ RSpec.describe "Transactions", type: :request do
       tags "Transactions"
       operationId "listTransactions"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :type, in: :query, schema: { type: :string, enum: %w[expense income] }, required: false
       parameter name: :account_id, in: :query, schema: { type: :integer }, required: false
       parameter name: :category_id, in: :query, schema: { type: :integer }, required: false
@@ -46,7 +46,7 @@ RSpec.describe "Transactions", type: :request do
       description "Moves the account's balance by the amount."
       consumes "application/json"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :body, in: :body, schema: input
 
       response "201", "recorded" do
@@ -75,7 +75,7 @@ RSpec.describe "Transactions", type: :request do
       operationId "updateTransaction"
       consumes "application/json"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :body, in: :body, schema: input
 
       response "200", "changed" do
@@ -97,7 +97,7 @@ RSpec.describe "Transactions", type: :request do
       tags "Transactions"
       operationId "deleteTransaction"
       description "Gives the amount back to the account."
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
 
       response "204", "deleted" do
         run_test!

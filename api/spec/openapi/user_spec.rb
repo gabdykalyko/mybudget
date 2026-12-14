@@ -11,7 +11,7 @@ RSpec.describe "User", type: :request do
       tags "User"
       operationId "getUser"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
 
       response "200", "the person" do
         schema "$ref" => "#/components/schemas/User"
@@ -29,7 +29,7 @@ RSpec.describe "User", type: :request do
       operationId "updateUser"
       consumes "application/json"
       produces "application/json"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :body, in: :body, schema: {
         type: :object, additionalProperties: false,
         properties: {
@@ -57,7 +57,7 @@ RSpec.describe "User", type: :request do
     delete "Delete the account and everything in it, for good" do
       tags "User"
       operationId "deleteUser"
-      security [ { bearer: [] } ]
+      security [ { bearer: [] }, { cookie: [] } ]
 
       response "204", "gone" do
         run_test!

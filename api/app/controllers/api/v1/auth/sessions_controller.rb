@@ -4,6 +4,7 @@ module Api
   module V1
     module Auth
       # Sign out only: signing in happens through Telegram (Auth::TelegramController).
+      # A Bearer token is denylisted; a cookie session is ended.
       class SessionsController < Devise::SessionsController
         respond_to :json
         skip_before_action :verify_signed_out_user, only: :destroy
@@ -20,6 +21,13 @@ module Api
             rescue JWT::DecodeError
               # Token invalid, ignore
             end
+          end
+
+          # The web's cookie session ends here (the request carried its CSRF
+          # token: ApplicationController checks every signed-in cookie request).
+          unless bearer_request?
+            sign_out(:api_v1_user)
+            reset_session
           end
 
           render json: { message: "Logged out successfully" }, status: :ok
