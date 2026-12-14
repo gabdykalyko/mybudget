@@ -121,8 +121,14 @@
     "deleteConfirm": "Бұл санатты жою керек пе?",
     "parentCategory": "Ата-аналық санат",
     "noParent": "Ата-анасыз (жоғарғы деңгей)",
-    "subcategories": "қосалқы санаттар",
-    "addSubcategory": "Қосалқы санат қосу"
+    "subcategoriesCount_one": "{{count}} ішкі санат",
+    "subcategoriesCount_other": "{{count}} ішкі санат",
+    "addSubcategory": "Қосалқы санат қосу",
+    "saved": "Санат сақталды",
+    "created": "Санат қосылды",
+    "deleted": "Санат жойылды",
+    "hasTransactions": "Жою мүмкін емес: бұл санатта операциялар бар.",
+    "defaultHint": "Бұл стандартты санат: оны өзгертуге болмайды, бірақ ішкі санат қосуға немесе жоюға болады."
   },
   "analytics": {
     "title": "Аналитика",

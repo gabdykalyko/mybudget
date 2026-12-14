@@ -62,6 +62,17 @@ function RootLayout() {
               <Stack.Screen name="(auth)" />
               <Stack.Screen name="(tabs)" />
               <Stack.Screen
+                name="categories"
+                options={{
+                  headerShown: true,
+                  title: t("nav.categories"),
+                  headerStyle: { backgroundColor: colors.bg },
+                  headerShadowVisible: false,
+                  headerTintColor: colors.text,
+                  headerTitleStyle: { fontSize: 20, fontWeight: "700" },
+                }}
+              />
+              <Stack.Screen
                 name="transaction/new"
                 options={{
                   headerShown: true,
@@ -70,6 +81,7 @@ function RootLayout() {
                   headerStyle: { backgroundColor: colors.bg },
                   headerShadowVisible: false,
                   headerTintColor: colors.text,
+                  headerTitleStyle: { fontSize: 20, fontWeight: "700" },
                 }}
               />
             </Stack>
