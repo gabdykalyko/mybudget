@@ -15,7 +15,7 @@ ARG SOURCE_COMMIT=""
 ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN VITE_SENTRY_RELEASE=$SOURCE_COMMIT
 RUN npm run build
 
-FROM docker.io/library/ruby:3.3.14-slim AS base
+FROM docker.io/library/ruby:4.0.10-slim AS base
 WORKDIR /rails
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y curl libjemalloc2 postgresql-client && \
