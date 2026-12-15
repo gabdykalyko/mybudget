@@ -3,14 +3,12 @@
 # The public pages: what people find by search or open from a link in a
 # messenger, without an account and without JavaScript (ADR 0001,
 # docs/decisions.md "Public pages on Rails"). Russian at the bare path, Kazakh
-# under /kk and English under /en, the app's three languages. The product
-# itself is the app: its web build under /app, the installed app on a phone.
+# under /kk and English under /en, the app's three languages. The product is
+# the site after sign-in (ADR 0002), and the installed app on a phone.
 #
 # Not ApplicationController: that one is the JSON API (ActionController::API).
 class PublicController < ActionController::Base
   include Localized
-
-  APP_PATH = "/app"
 
   layout "public"
   after_action :keep_out_of_search, unless: :indexable?
@@ -19,10 +17,11 @@ class PublicController < ActionController::Base
 
   private
 
-  # The app's web build, on the same origin (WebClient). It starts in the
-  # page's language (mobile/lib/language.web.ts reads ?lng=).
+  # "Open the app": the site's dashboard in the page's language; a visitor
+  # signs in first and lands there. A phone with the app installed opens the
+  # app instead (AppLinksController claims /dashboard).
   def app_url
-    I18n.locale == :ru ? APP_PATH : "#{APP_PATH}?lng=#{I18n.locale}"
+    dashboard_path(locale: I18n.locale == :ru ? nil : I18n.locale)
   end
 
   def page_url

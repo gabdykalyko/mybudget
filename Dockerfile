@@ -1,23 +1,9 @@
 # syntax = docker/dockerfile:1
 # One image for budget.hokage.dev: Rails serves the API, the public pages
-# (landing, privacy) and the Expo app's web build from public/app, all from
-# one origin (no CORS in practice, /api/v1 is relative, and the app signs in
-# with the session cookie).
-
-# The Expo app in mobile/, exported as static files (`web.output: "single"`,
-# `experiments.baseUrl: "/app"` in mobile/app.json): no Node server at run time.
-# EXPO_PUBLIC_* values are baked in here, so the DSN is a build argument (the
-# GitHub variable EXPO_PUBLIC_SENTRY_DSN in image.yml); empty leaves Sentry off.
-FROM node:24-slim AS app
-WORKDIR /mobile
-ENV CI=1 EXPO_NO_TELEMETRY=1 EXPO_PUBLIC_API_URL=/api/v1
-COPY mobile/package.json mobile/package-lock.json ./
-RUN npm ci
-COPY mobile/ ./
-ARG EXPO_PUBLIC_SENTRY_DSN=""
-ARG SOURCE_COMMIT=""
-ENV EXPO_PUBLIC_SENTRY_DSN=$EXPO_PUBLIC_SENTRY_DSN EXPO_PUBLIC_SENTRY_RELEASE=$SOURCE_COMMIT
-RUN npx expo export --platform web --output-dir dist
+# (landing, privacy) and the site after sign-in (ADR 0002). No Node at build
+# or run time: the site's JavaScript comes through the import map, its CSS
+# from the tailwindcss-rails binary. The Expo app is built for iOS and
+# Android only, outside this image.
 
 FROM docker.io/library/ruby:3.3.14-slim AS base
 WORKDIR /rails
@@ -48,8 +34,6 @@ RUN SECRET_KEY_BASE_DUMMY=1 CORS_ORIGINS=http://localhost ./bin/rails assets:pre
 FROM base
 COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --from=build /rails /rails
-# The app's web build, served under /app (lib/middleware/web_client.rb).
-COPY --from=app /mobile/dist /rails/public/app
 RUN groupadd --system --gid 1000 rails && \
     useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash && \
     chown -R rails:rails db log tmp

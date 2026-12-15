@@ -4,10 +4,8 @@ api/tmp/*
 api/.env*
 api/config/master.key
 api/spec
-mobile/node_modules
-mobile/dist
-mobile/.expo
-mobile/.env*
+# The Expo app is built for iOS and Android outside the image (ADR 0002).
+mobile
 api/app/assets/builds/*
 !api/app/assets/builds/.keep
 api/public/assets

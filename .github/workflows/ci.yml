@@ -137,10 +137,9 @@ jobs:
           echo "budget:ci is $((size / 1024 / 1024)) MiB ($size bytes)" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Boots the image once against a throwaway Postgres: a production config
-      # that refuses to start fails the PR instead of the deploy. Then the
-      # app's web build: its routes are its index.html, never cached, and its
-      # hashed bundles are cached for a year. Then the public pages.
-      - name: Boot and answer /up, /app and the public pages
+      # that refuses to start fails the PR instead of the deploy. Then the old
+      # web build's /app addresses, the public pages and the site.
+      - name: Boot and answer /up, /app, the public pages and the site
         run: |
           docker network create budget
           docker run -d --name db --network budget -e POSTGRES_USER=budget -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=budget postgres:16-alpine
@@ -154,19 +153,24 @@ jobs:
           for i in $(seq 1 60); do curl -fs http://localhost:3000/up >/dev/null && break; sleep 2; done
           curl -fsS http://localhost:3000/up >/dev/null
           https=(-H "X-Forwarded-Proto: https")
-          for path in /app /app/ /app/transactions /app/categories; do
-            headers=$(curl -fsS -D - -o /tmp/page "${https[@]}" "http://localhost:3000$path")
-            echo "$headers" | grep -qi '^cache-control: no-cache' || { echo "::error::$path is cached"; echo "$headers"; exit 1; }
-            grep -q '/app/_expo/static/js/web/' /tmp/page || { echo "::error::$path is not the app"; exit 1; }
-          done
-          bundle=$(grep -o '/app/_expo/static/js/web/[^"]*\.js' /tmp/page | head -1)
-          curl -fsS -D - -o /dev/null "${https[@]}" "http://localhost:3000$bundle" | grep -qi 'cache-control: public, max-age=31536000, immutable' \
-            || { echo "::error::$bundle is not cached for a year"; exit 1; }
+          # The web build is gone (ADR 0002): each /app address is a 301 to the
+          # site's page for the same screen, its language and query kept.
+          check_moved() {
+            got=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "${https[@]}" "http://localhost:3000$1")
+            url=${got#* }
+            [ "${got%% *}" = 301 ] && [ "/${url#*://*/}" = "$2" ] || { echo "::error::$1 answers '$got', not 301 to $2"; exit 1; }
+          }
+          check_moved /app /dashboard
+          check_moved /app/ /dashboard
+          check_moved /app/transactions /transactions
+          check_moved '/app/transaction/new?type=income&lng=kk' '/kk/transactions/new?type=income'
+          check_moved /app/_expo/static/js/web/entry.js /dashboard
           curl -fsS "${https[@]}" http://localhost:3000/api/v1/auth/telegram/status | grep -q '"enabled"'
-          # The public pages are Rails' own, with the Tailwind build in place,
-          # and the old client's addresses open the app.
-          curl -fsS "${https[@]}" http://localhost:3000/ | grep -q 'og/budget-ru.png' \
-            || { echo "::error::/ is not the landing"; exit 1; }
+          # The public pages are Rails' own, with the Tailwind build in place;
+          # the landing's "open the app" is the site after sign-in.
+          curl -fsS "${https[@]}" http://localhost:3000/ -o /tmp/ru.html
+          grep -q 'og/budget-ru.png' /tmp/ru.html || { echo "::error::/ is not the landing"; exit 1; }
+          grep -q 'href="/dashboard"' /tmp/ru.html || { echo "::error::the landing does not open the site"; exit 1; }
           curl -fsS "${https[@]}" http://localhost:3000/kk -o /tmp/kk.html
           grep -q '<html lang="kk">' /tmp/kk.html || { echo "::error::/kk is not the Kazakh landing"; exit 1; }
           css=$(grep -oE '/assets/tailwind-[^"]+\.css' /tmp/kk.html | head -1)

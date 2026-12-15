@@ -15,7 +15,7 @@ services:
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
       RAILS_LOG_LEVEL: info
       # Error tracking: empty means off. Set in Coolify's UI. The release (SOURCE_COMMIT) is baked
-      # into the image by the build; the app's DSN is the GitHub variable EXPO_PUBLIC_SENTRY_DSN.
+      # into the image by the build.
       SENTRY_DSN: ${SENTRY_DSN:-}
     depends_on:
       db:
