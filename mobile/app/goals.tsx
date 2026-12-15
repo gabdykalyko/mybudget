@@ -172,18 +172,15 @@ function GoalSheet({ goal, onClose }: { goal: Goal | null; onClose: () => void }
         keyboardType="decimal-pad"
         placeholder="0"
       />
-      <View style={styles.field}>
-        <Text variant="small" tone="muted" weight="500">{t("goals.deadline")}</Text>
-        <Segmented
-          stretch
-          value={deadline ? "date" : "none"}
-          onChange={(v) => setDeadline(v === "none" ? null : deadline ?? today())}
-          options={[
-            { value: "none", label: t("goals.noDeadline") },
-            { value: "date", label: t("goals.deadline") },
-          ]}
-        />
-      </View>
+      <Segmented
+        stretch
+        value={deadline ? "date" : "none"}
+        onChange={(v) => setDeadline(v === "none" ? null : deadline ?? today())}
+        options={[
+          { value: "none", label: t("goals.noDeadline") },
+          { value: "date", label: t("goals.deadline") },
+        ]}
+      />
       {deadline ? <DateField label={t("goals.deadline")} value={deadline} onChange={setDeadline} /> : null}
       <ColorPicker label={t("categories.color")} value={color} onChange={setColor} />
       <IconPicker label={t("categories.icon")} value={icon} color={color} onChange={setIcon} icons={GOAL_ICONS} />
@@ -240,6 +237,5 @@ const styles = StyleSheet.create({
   grow: { flex: 1, minWidth: 0 },
   foot: { flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap", gap: space[2] },
   actions: { flexDirection: "row", paddingHorizontal: space[4], paddingBottom: space[4] },
-  field: { gap: space[1] },
   preview: { flexDirection: "row", alignItems: "center", gap: space[3], borderWidth: 1, borderRadius: 10, padding: space[3] },
 })

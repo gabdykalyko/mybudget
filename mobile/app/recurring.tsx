@@ -84,12 +84,19 @@ export default function Recurring() {
                   <Text weight="500" numberOfLines={1}>{title}</Text>
                   <Text variant="small" tone="muted" numberOfLines={1}>
                     {t(`recurring.frequencies.${item.frequency}`)}
-                    {paused ? ` · ${t("recurring.paused")}` : ` · ${t("recurring.nextDate")}: ${formatDay(item.next_date)}`}
+                    {paused ? ` · ${t("recurring.paused")}` : ""}
                   </Text>
                 </View>
-                <Text weight="600" tone={item.transaction_type === "income" ? "income" : "text"}>
-                  {formatMoney(item.transaction_type === "income" ? item.amount : -item.amount, { sign: true })}
-                </Text>
+                <View style={styles.end}>
+                  <Text weight="600" tone={item.transaction_type === "income" ? "income" : "text"}>
+                    {formatMoney(item.transaction_type === "income" ? item.amount : -item.amount, { sign: true })}
+                  </Text>
+                  {paused ? null : (
+                    <Text variant="caption" tone="muted" accessibilityLabel={`${t("recurring.nextDate")}: ${formatDay(item.next_date)}`}>
+                      {formatDay(item.next_date)}
+                    </Text>
+                  )}
+                </View>
               </Pressable>
             )
           })}
@@ -226,4 +233,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space[3], paddingVertical: space[3], paddingHorizontal: space[4], minHeight: 64 },
   paused: { opacity: 0.6 },
   grow: { flex: 1, minWidth: 0 },
+  end: { alignItems: "flex-end" },
 })
