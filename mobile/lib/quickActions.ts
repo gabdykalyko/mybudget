@@ -9,14 +9,13 @@ import { NEW_EXPENSE, NEW_INCOME } from "./reminderTime"
 // Long-press on the app's icon: a new expense or a new income straight from
 // the home screen, the quick entry the app exists for (hokage-ops migration
 // plan, mybudget step 6). Set while the person is signed in, in the app's
-// language, and taken away on sign-out. The web build has none (the package's
-// web stand-in does nothing).
+// language, and taken away on sign-out.
 export function useQuickActions(signedIn: boolean) {
   const { t, i18n } = useTranslation()
   useQuickActionRouting()
 
   useEffect(() => {
-    if (Platform.OS === "web" || !signedIn) return
+    if (!signedIn) return
     QuickActions.setItems([
       {
         id: "expense",

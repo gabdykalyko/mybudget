@@ -11,8 +11,7 @@ import { Sheet } from "./Sheet"
 import { Text } from "./Text"
 
 /** A day ("2026-12-15"): the phone's own picker, a dialog on Android and a
- *  calendar in a sheet on iOS. The web build uses the browser's input
- *  (DateField.web.tsx). */
+ *  calendar in a sheet on iOS. */
 export function DateField({
   label, value, onChange, max,
 }: { label: string; value: string; onChange: (day: string) => void; max?: string }) {

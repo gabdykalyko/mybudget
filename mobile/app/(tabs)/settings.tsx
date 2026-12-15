@@ -19,7 +19,7 @@ import { privacyUrl } from "../../lib/config"
 import { confirm } from "../../lib/confirm"
 import { changeLanguage } from "../../lib/i18n"
 import { LANGUAGES, type AppLanguage } from "../../lib/language"
-import { remindersSupported, savedReminder, setReminder } from "../../lib/reminder"
+import { savedReminder, setReminder } from "../../lib/reminder"
 import { formatReminder, parseReminder, REMINDER_HOURS, type ReminderTime } from "../../lib/reminderTime"
 import { space, usePalette } from "../../lib/theme"
 
@@ -31,9 +31,9 @@ const PLANS = [
   { path: "/recurring", icon: "repeat", label: "nav.recurring" },
 ] as const
 
-// What web/'s settings page had: language, the profile (the Telegram account
-// is read-only, the name can change), the currency, signing out and deleting
-// the account with everything in it. On a phone, also the daily reminder.
+// Language, the daily reminder, the profile (the Telegram account is
+// read-only, the name can change), the currency, the screens behind settings,
+// signing out and deleting the account with everything in it.
 export default function Settings() {
   const { t, i18n } = useTranslation()
   const colors = usePalette()
@@ -115,25 +115,23 @@ export default function Settings() {
         />
       </Card>
 
-      {remindersSupported && (
-        <Card title={t("settings.reminder")}>
-          <View style={styles.gap}>
-            <Text variant="small" tone="muted">{t("settings.reminderHint")}</Text>
-            <Select
-              label={t("settings.reminderTime")}
-              value={reminder ? formatReminder(reminder) : "off"}
-              options={[
-                { value: "off", label: t("settings.reminderOff") },
-                ...REMINDER_HOURS.map((hour) => {
-                  const time = formatReminder({ hour, minute: 0 })
-                  return { value: time, label: time }
-                }),
-              ]}
-              onChange={chooseReminder}
-            />
-          </View>
-        </Card>
-      )}
+      <Card title={t("settings.reminder")}>
+        <View style={styles.gap}>
+          <Text variant="small" tone="muted">{t("settings.reminderHint")}</Text>
+          <Select
+            label={t("settings.reminderTime")}
+            value={reminder ? formatReminder(reminder) : "off"}
+            options={[
+              { value: "off", label: t("settings.reminderOff") },
+              ...REMINDER_HOURS.map((hour) => {
+                const time = formatReminder({ hour, minute: 0 })
+                return { value: time, label: time }
+              }),
+            ]}
+            onChange={chooseReminder}
+          />
+        </View>
+      </Card>
 
       <Card title={t("settings.profile")}>
         <View style={styles.gap}>

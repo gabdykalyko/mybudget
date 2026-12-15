@@ -2,6 +2,10 @@
   "expo": {
     "name": "Budget",
     "slug": "budget",
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -206,12 +210,6 @@
         }
       ]
     },
-    "web": {
-      "output": "single",
-      "favicon": "./assets/images/favicon.png",
-      "name": "Budget",
-      "lang": "ru"
-    },
     "plugins": [
       "expo-router",
       [
@@ -246,8 +244,7 @@
     ],
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": true,
-      "baseUrl": "/app"
+      "reactCompiler": true
     }
   }
 }

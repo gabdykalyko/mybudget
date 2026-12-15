@@ -3,8 +3,7 @@ import * as SecureStore from "expo-secure-store"
 
 // The app's language on a phone: what the person picked in Settings, kept on
 // the device; before that, the phone's own language if Budget speaks it, and
-// Russian otherwise (STANDARDS §6). The web build reads the link and the
-// browser instead (language.web.ts).
+// Russian otherwise (STANDARDS §6).
 export type AppLanguage = "ru" | "kk" | "en"
 
 export const LANGUAGES: AppLanguage[] = ["ru", "kk", "en"]

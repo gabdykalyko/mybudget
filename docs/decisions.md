@@ -164,6 +164,21 @@ leaves to the project or a deviation from it, with the reason.
     other amount in the API; they went out as strings ("500000.0"). Nothing
     read them before these screens (the web build had no such screens).
 
+### The Expo app is built for iOS and Android only
+- **Decided 2026-12-15** (ADR 0002, mybudget step 7; `mobile/app.json`,
+  `mobile/lib/session.ts`, `mobile/lib/client.ts`).
+- **Picked**:
+  - `platforms: ["ios", "android"]`; no `web` block and no `/app` base in
+    `app.json`; `react-native-web` and `react-dom` are gone, and so is CI's
+    web export.
+  - The six `*.web.*` files go: the cookie and CSRF session, the browser's
+    language from `?lng=`, the browser's date input and confirm dialog, the
+    tab opened inside the click for Telegram, the reminder stand-in. The API
+    client sends the Bearer token and never a cookie (`credentials: "omit"`).
+  - **Kept**: the wide layout (`lib/layout.ts`), since the app supports the
+    iPad; the API's cookie session and CSRF, which the site's sign-in uses
+    (`telegram_login_controller.js`), unchanged.
+
 ### The web build's /app answers 301 with the site's pages
 - **Decided 2026-12-15** (ADR 0002, mybudget step 6; `api/lib/app_addresses.rb`,
   `api/config/routes.rb`, `AppLinksController`, `mobile/lib/links.ts`).
