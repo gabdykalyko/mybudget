@@ -12,3 +12,8 @@ ru:
       previous: "Назад"
       next: "Дальше"
       page: "Страница %{page}"
+    charts:
+      million: "%{value} млн"
+      thousand: "%{value} тыс."
+    settings:
+      erased: "Аккаунт и все данные удалены"

@@ -1,0 +1,22 @@
+<%# A budget against what was spent in its current period (the app's
+    "Бюджет vs Факт"): green, then amber from 80 %, red over the limit. %>
+<% spent = budget.spent_amount %>
+<% used = [ budget.progress_percentage.to_f, 100 ].min %>
+<% bar = budget.exceeded? ? "bg-expense" : (used >= 80 ? "bg-warning" : "bg-income") %>
+<div class="flex flex-col gap-1">
+  <div class="flex items-center justify-between gap-2">
+    <span class="flex min-w-0 items-center gap-2"><span class="size-3 shrink-0 rounded-full" style="<%= swatch_style(budget.category.color) %>"></span><span class="truncate font-medium"><%= budget.category.name %></span></span>
+    <span class="text-sm whitespace-nowrap"><span class="font-semibold <%= "text-expense" if budget.exceeded? %>"><%= money(spent) %></span><span class="text-muted"> / <%= money(budget.amount) %></span></span>
+  </div>
+  <div class="h-2 overflow-hidden rounded-full bg-surface2" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= used.round %>" aria-label="<%= budget.category.name %>">
+    <div class="h-full rounded-full <%= bar %>" style="width: <%= used %>%"></div>
+  </div>
+  <div class="flex items-center justify-between gap-2 text-xs">
+    <span class="text-muted"><%= budget.progress_percentage.round %>% <%= t("app.analytics.used") %></span>
+    <% if budget.exceeded? %>
+      <span class="text-expense"><%= t("app.analytics.exceededBy") %> <%= money(spent - budget.amount) %></span>
+    <% else %>
+      <span class="text-muted"><%= t("app.analytics.remaining") %>: <%= money(budget.remaining_amount) %></span>
+    <% end %>
+  </div>
+</div>

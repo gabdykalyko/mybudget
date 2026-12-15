@@ -1,0 +1,36 @@
+<% content_for :title, t("app.recurring.title") %>
+<% content_for :section, :recurring %>
+<% content_for :actions do %>
+  <a href="<%= new_recurring_transaction_path %>" class="<%= FormsHelper::BUTTON_PRIMARY %> text-sm"><%= icon("plus", size: 16) %><%= t("app.recurring.new") %></a>
+<% end %>
+<% content_for :phone_actions do %>
+  <a href="<%= new_recurring_transaction_path %>" class="inline-flex size-10 items-center justify-center rounded-md text-accent no-underline hover:bg-surface2" aria-label="<%= t("app.recurring.new") %>"><%= icon("plus", size: 24) %></a>
+<% end %>
+
+<section class="overflow-hidden rounded-lg border border-line bg-surface" aria-label="<%= t("app.recurring.title") %>">
+  <% if @recurring.empty? %>
+    <%= render "shared/empty", glyph: "repeat", title: t("app.recurring.noRecurring"), hint: t("app.recurring.addFirst"), action_path: new_recurring_transaction_path, action_label: t("app.common.add") %>
+  <% else %>
+    <ul class="m-0 list-none divide-y divide-line p-0">
+      <% @recurring.each do |item| %>
+        <li id="<%= dom_id(item) %>" class="flex items-center gap-2 pr-2 <%= "opacity-60" unless item.is_active %>">
+          <a href="<%= edit_recurring_transaction_path(item) %>" class="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pl-4 text-text no-underline hover:bg-surface2">
+            <%= data_icon(item.category&.icon, item.category&.color, size: 36) %>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate font-medium"><%= item.description.presence || item.category&.name %></span>
+              <span class="block truncate text-sm text-muted">
+                <%= t("app.recurring.frequencies.#{item.frequency}") %> ·
+                <% if item.is_active %><%= t("app.recurring.nextDate") %> <%= day(item.next_date, year: item.next_date.year != Date.current.year) %><% else %><%= t("app.recurring.paused") %><% end %><%= " · #{item.account.name}" if item.account %>
+              </span>
+            </span>
+            <span class="shrink-0 font-semibold whitespace-nowrap <%= "text-income" if item.income? %>"><%= signed_money(item.amount, item.transaction_type) %></span>
+          </a>
+          <%= button_to toggle_recurring_transaction_path(item), method: :patch, class: "inline-flex size-10 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-muted hover:bg-surface2 hover:text-text",
+                "aria-label": t(item.is_active ? "app.recurring.pause" : "app.recurring.resume"), title: t(item.is_active ? "app.recurring.pause" : "app.recurring.resume") do %>
+            <%= icon(item.is_active ? "pause" : "play", size: 18) %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

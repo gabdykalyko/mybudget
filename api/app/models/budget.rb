@@ -20,21 +20,20 @@ class Budget < ApplicationRecord
   # Scopes
   scope :active, -> { where("start_date <= ?", Date.current) }
 
-  def spent_amount
-    date_range = case period
-    when "monthly"
-                   start_date.beginning_of_month..start_date.end_of_month
-    when "weekly"
-                   start_date.beginning_of_week..start_date.end_of_week
-    when "yearly"
-                   start_date.beginning_of_year..start_date.end_of_year
+  # The period the budget counts now: the month (week, year) today is in, or
+  # its first one while it has not started. It used to be the start date's
+  # period for ever, so a monthly budget set in November showed November.
+  def current_range(today = Date.current)
+    day = [ start_date, today ].max
+    case period
+    when "weekly" then day.all_week
+    when "yearly" then day.all_year
+    else day.all_month
     end
+  end
 
-    user.transactions
-        .expenses
-        .by_category(category_id)
-        .by_date_range(date_range.first, date_range.last)
-        .sum(:converted_amount)
+  def spent_amount
+    user.transactions.expenses.by_category(category_id).where(transaction_date: current_range).sum(:converted_amount)
   end
 
   def remaining_amount

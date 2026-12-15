@@ -1,0 +1,32 @@
+<% content_for :title, t("app.budgets.title") %>
+<% content_for :section, :budgets %>
+<% content_for :actions do %>
+  <a href="<%= new_budget_path %>" class="<%= FormsHelper::BUTTON_PRIMARY %> text-sm"><%= icon("plus", size: 16) %><%= t("app.budgets.new") %></a>
+<% end %>
+<% content_for :phone_actions do %>
+  <a href="<%= new_budget_path %>" class="inline-flex size-10 items-center justify-center rounded-md text-accent no-underline hover:bg-surface2" aria-label="<%= t("app.budgets.new") %>"><%= icon("plus", size: 24) %></a>
+<% end %>
+
+<% if @budgets.empty? %>
+  <section class="rounded-lg border border-line bg-surface">
+    <%= render "shared/empty", glyph: "pie-chart", title: t("app.budgets.noBudgets"), hint: t("app.budgets.addFirst"), action_path: new_budget_path, action_label: t("app.common.add") %>
+  </section>
+<% else %>
+  <ul class="m-0 grid list-none gap-3 p-0 lg:grid-cols-2">
+    <% @budgets.each do |budget| %>
+      <li id="<%= dom_id(budget) %>">
+        <a href="<%= edit_budget_path(budget) %>" class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 text-text no-underline hover:bg-surface2">
+          <span class="flex items-center gap-3">
+            <%= data_icon(budget.category.icon, budget.category.color, size: 36) %>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate font-semibold"><%= budget.category.name %></span>
+              <span class="block text-sm text-muted"><%= t("app.budgets.periods.#{budget.period}") %> · <%= money(budget.amount) %></span>
+            </span>
+            <span class="text-muted"><%= icon("chevron-right", size: 18) %></span>
+          </span>
+          <%= render "budgets/progress", budget: budget %>
+        </a>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

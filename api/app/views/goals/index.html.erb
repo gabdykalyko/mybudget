@@ -1,0 +1,28 @@
+<% content_for :title, t("app.goals.title") %>
+<% content_for :section, :goals %>
+<% content_for :actions do %>
+  <a href="<%= new_goal_path %>" class="<%= FormsHelper::BUTTON_PRIMARY %> text-sm"><%= icon("plus", size: 16) %><%= t("app.goals.new") %></a>
+<% end %>
+<% content_for :phone_actions do %>
+  <a href="<%= new_goal_path %>" class="inline-flex size-10 items-center justify-center rounded-md text-accent no-underline hover:bg-surface2" aria-label="<%= t("app.goals.new") %>"><%= icon("plus", size: 24) %></a>
+<% end %>
+
+<% if @goals.empty? %>
+  <section class="rounded-lg border border-line bg-surface">
+    <%= render "shared/empty", glyph: "target", title: t("app.goals.noGoals"), hint: t("app.goals.addFirst"), action_path: new_goal_path, action_label: t("app.common.add") %>
+  </section>
+<% else %>
+  <ul class="m-0 grid list-none gap-3 p-0 lg:grid-cols-2">
+    <% @goals.each do |goal| %>
+      <li id="<%= dom_id(goal) %>" class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
+        <%= render "goals/card", goal: goal %>
+        <div class="flex gap-2">
+          <% unless goal.completed? %>
+            <a href="<%= edit_goal_path(goal, anchor: "top-up") %>" class="<%= FormsHelper::BUTTON_PRIMARY %> min-h-10 flex-1 text-sm"><%= icon("plus", size: 16) %><%= t("app.goals.topUp") %></a>
+          <% end %>
+          <a href="<%= edit_goal_path(goal) %>" class="<%= FormsHelper::BUTTON_OUTLINE %> min-h-10 flex-1 text-sm"><%= icon("pencil", size: 16) %><%= t("app.common.edit") %></a>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

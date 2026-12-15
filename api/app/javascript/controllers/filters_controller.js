@@ -5,6 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // "Выбрать период" shows the two dates and waits until both are there.
 export default class extends Controller {
   static targets = ["period", "range", "from", "to", "submit"]
+  static values = { defaultPeriod: { type: String, default: "all" } }
 
   connect() {
     this.submitTarget.hidden = true
@@ -19,11 +20,11 @@ export default class extends Controller {
     }
     const query = new URLSearchParams()
     for (const [name, value] of new FormData(this.element)) {
-      if (value === "" || (name === "period" && value === "all")) continue
+      if (value === "" || (name === "period" && value === this.defaultPeriodValue)) continue
       query.append(name, value)
     }
     const url = query.size ? `${this.element.action}?${query}` : this.element.action
-    window.Turbo.visit(url, { frame: "transactions", action: "advance" })
+    window.Turbo.visit(url, { frame: this.element.dataset.turboFrame, action: "advance" })
   }
 
   // Shows the dates for "Выбрать период"; true when it is picked.

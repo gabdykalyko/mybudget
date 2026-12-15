@@ -1,0 +1,30 @@
+<%# A goal: how much of it is saved, what is left, and by when. %>
+<% done = goal.completed? %>
+<% days = goal.days_remaining %>
+<div class="flex flex-col gap-3">
+  <div class="flex items-center gap-3">
+    <%= data_icon(goal.icon, goal.color) %>
+    <div class="min-w-0 flex-1">
+      <p class="m-0 truncate font-semibold"><%= goal.name %></p>
+      <p class="m-0 text-sm text-muted">
+        <% if done %>
+          <span class="font-medium text-income"><%= t("app.goals.completed") %></span>
+        <% elsif days.nil? %>
+          <%= t("app.goals.noDeadline") %>
+        <% elsif days.negative? %>
+          <span class="text-expense"><%= t("app.goals.overdue") %></span>
+        <% else %>
+          <%= day(goal.deadline, year: goal.deadline.year != Date.current.year) %> · <%= t("app.goals.daysLeft", count: days) %>
+        <% end %>
+      </p>
+    </div>
+    <span class="text-right text-sm font-semibold"><%= percent(goal.progress_percentage) %></span>
+  </div>
+  <div class="h-2 overflow-hidden rounded-full bg-surface2" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= goal.progress_percentage.round %>" aria-label="<%= goal.name %>">
+    <div class="h-full rounded-full" style="width: <%= goal.progress_percentage %>%; <%= swatch_style(goal.color) %>"></div>
+  </div>
+  <p class="m-0 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+    <span><span class="font-semibold"><%= money(goal.current_amount) %></span> <span class="text-muted"><%= t("app.goals.ofTarget", target: money(goal.target_amount)) %></span></span>
+    <% unless done %><span class="text-muted"><%= t("app.analytics.remaining") %>: <%= money(goal.remaining_amount) %></span><% end %>
+  </p>
+</div>

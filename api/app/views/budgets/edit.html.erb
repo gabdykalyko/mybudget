@@ -1,0 +1,14 @@
+<% content_for :title, t("app.budgets.edit") %>
+<% content_for :section, :budgets %>
+<% content_for :back, budgets_path %>
+
+<div class="max-w-xl rounded-lg border border-line bg-surface p-4 lg:p-6">
+  <%= render "budgets/form", budget: @budget %>
+</div>
+
+<div class="mt-4 max-w-xl">
+  <%= button_to budget_path(@budget), method: :delete, class: "#{FormsHelper::BUTTON_DANGER} w-full sm:w-auto",
+        form: { data: { turbo_confirm: t("app.budgets.deleteConfirm") } } do %>
+    <%= icon("trash-2", size: 16) %><%= t("app.common.delete") %>
+  <% end %>
+</div>

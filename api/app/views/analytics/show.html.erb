@@ -1,0 +1,132 @@
+<% content_for :title, t("app.analytics.title") %>
+<% content_for :section, :analytics %>
+
+<%= render "shared/filters", filter: @filter, accounts: @accounts, url: analytics_path, frame: "analytics", default_period: "thisMonth",
+      types: [ [ "expense", t("app.analytics.expenses") ], [ "income", t("app.analytics.income") ] ] %>
+
+<%= turbo_frame_tag "analytics", data: { turbo_action: "advance" }, class: "mt-4 flex flex-col gap-4" do %>
+  <% rate_tone = @rate >= 20 ? "text-income" : (@rate >= 0 ? "text-warning" : "text-expense") %>
+  <section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="<%= t("app.analytics.subtitle") %>">
+    <% [
+         [ t("app.analytics.income"), t("app.analytics.incomeTooltip"), money(@summary[:income]), "text-income", nil ],
+         [ t("app.analytics.expenses"), t("app.analytics.expensesTooltip"), money(@summary[:expense]), "text-expense",
+           "#{t("app.analytics.cashbackEarned")}: #{money(@summary[:cashback], sign: true)}" ],
+         [ t("app.analytics.savings"), t("app.analytics.savingsTooltip"), money(@summary[:balance], sign: true),
+           @summary[:balance].negative? ? "text-expense" : "text-savings", nil ],
+         [ t("app.analytics.savingsRate"), t("app.analytics.savingsRateTooltip"), percent(@rate), rate_tone, nil ]
+       ].each do |label, hint, value, tone, extra| %>
+      <details class="min-w-0 rounded-lg border border-line bg-surface p-4">
+        <summary class="flex cursor-pointer list-none flex-col gap-1 [&::-webkit-details-marker]:hidden">
+          <span class="flex items-start justify-between gap-2 text-sm font-medium text-muted"><span class="min-w-0 leading-tight"><%= label %></span><%= icon("info", size: 14, class: "shrink-0") %></span>
+          <span class="truncate text-xl font-bold lg:text-2xl <%= tone %>"><%= value %></span>
+          <% if extra %><span class="truncate text-xs text-income"><%= extra %></span><% end %>
+        </summary>
+        <p class="m-0 mt-2 text-xs text-muted"><%= hint %></p>
+      </details>
+    <% end %>
+  </section>
+
+  <% if @budgets.any? %>
+    <% exceeded = @budgets.count(&:exceeded?) %>
+    <section class="rounded-lg border border-line bg-surface p-4" aria-labelledby="budgets-title">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h2 id="budgets-title" class="m-0 text-lg font-semibold"><%= t("app.analytics.budgetVsActual") %></h2>
+        <div class="flex items-center gap-3">
+          <% if exceeded.positive? %><span class="rounded-full bg-expense-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-expense"><%= exceeded %> <%= t("app.analytics.exceeded") %></span><% end %>
+          <a href="<%= budgets_path %>" data-turbo-frame="_top" class="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-accent no-underline"><%= t("app.nav.budgets") %><%= icon("chevron-right", size: 16) %></a>
+        </div>
+      </div>
+      <div class="grid gap-4 lg:grid-cols-2 lg:gap-x-8">
+        <% @budgets.each do |budget| %>
+          <%= render "budgets/progress", budget: budget %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <div class="grid gap-4 lg:grid-cols-2 lg:items-start">
+    <section class="rounded-lg border border-line bg-surface p-4" aria-labelledby="by-category-title">
+      <h2 id="by-category-title" class="m-0 mb-3 text-lg font-semibold"><%= t("app.analytics.byCategory") %></h2>
+      <% if @groups.empty? %>
+        <%= render "shared/empty", glyph: "pie-chart", title: t("app.analytics.noDataPeriod") %>
+      <% else %>
+        <div class="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+          <%= donut_chart(@groups.map { |g| { value: g.amount, color: g.color } }, label: t("app.analytics.byCategory"), center: money(@total)) %>
+          <ul class="m-0 flex w-full list-none flex-col gap-2 p-0 text-sm">
+            <% @groups.first(6).each do |group| %>
+              <li class="flex items-center justify-between gap-2">
+                <span class="flex min-w-0 items-center gap-2"><span class="size-3 shrink-0 rounded-full" style="<%= swatch_style(group.color) %>"></span><span class="truncate"><%= group.name %></span></span>
+                <span class="text-muted"><%= percent(group.percentage) %></span>
+              </li>
+            <% end %>
+            <li class="flex items-center justify-between gap-2 border-t border-line pt-2 font-semibold"><span><%= t("app.common.total") %></span><span><%= money(@total) %></span></li>
+          </ul>
+        </div>
+      <% end %>
+    </section>
+
+    <section class="overflow-hidden rounded-lg border border-line bg-surface" aria-labelledby="breakdown-title">
+      <h2 id="breakdown-title" class="m-0 px-4 pt-4 pb-2 text-lg font-semibold"><%= t("app.analytics.categoryBreakdown") %></h2>
+      <% if @groups.empty? %>
+        <%= render "shared/empty", glyph: "list", title: t("app.analytics.noDataPeriod") %>
+      <% else %>
+        <ul class="m-0 list-none p-0 pb-2">
+          <% @groups.each do |group| %>
+            <li class="px-4 py-2">
+              <div class="flex items-center gap-3">
+                <%= data_icon(group.icon, group.color, size: 32) %>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2"><span class="truncate font-medium"><%= group.name %></span><span class="font-semibold whitespace-nowrap"><%= money(group.amount) %></span></div>
+                  <div class="mt-1 h-1 overflow-hidden rounded-full bg-surface2"><div class="h-full rounded-full" style="width: <%= [ group.percentage, 100 ].min %>%; <%= swatch_style(group.color) %>"></div></div>
+                </div>
+                <span class="w-12 shrink-0 text-right text-xs text-muted"><%= percent(group.percentage) %></span>
+              </div>
+              <% group.subcategories.each do |sub| %>
+                <div class="flex items-center justify-between gap-2 py-0.5 pr-15 pl-11 text-sm text-muted">
+                  <span class="flex min-w-0 items-center gap-2"><span class="size-2 shrink-0 rounded-full" style="<%= swatch_style(sub[:category_color]) %>"></span><span class="truncate"><%= sub[:category_name] %></span></span>
+                  <span class="whitespace-nowrap"><%= money(sub[:amount]) %></span>
+                </div>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  </div>
+
+  <section class="rounded-lg border border-line bg-surface p-4" aria-labelledby="trends-title">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <h2 id="trends-title" class="m-0 text-lg font-semibold"><%= t("app.analytics.monthlyTrends") %></h2>
+      <div class="flex items-center gap-4 text-sm text-muted">
+        <span class="flex items-center gap-1.5"><span class="size-3 rounded-sm bg-income"></span><%= t("app.analytics.income") %></span>
+        <span class="flex items-center gap-1.5"><span class="size-3 rounded-sm bg-expense"></span><%= t("app.analytics.expenses") %></span>
+      </div>
+    </div>
+    <%= bars_chart(@months, label: t("app.analytics.monthlyTrends"), class: "hidden h-auto w-full sm:block") %>
+    <%= bars_chart(@months, label: t("app.analytics.monthlyTrends"), width: 360, class: "h-auto w-full sm:hidden", "aria-hidden": true) %>
+    <table class="sr-only">
+      <caption><%= t("app.analytics.monthlyTrends") %></caption>
+      <thead><tr><th scope="col"></th><th scope="col"><%= t("app.analytics.income") %></th><th scope="col"><%= t("app.analytics.expenses") %></th></tr></thead>
+      <tbody>
+        <% @months.each do |month| %>
+          <tr><th scope="row"><%= month_name(month[:period], long: true) %></th><td><%= money(month[:income]) %></td><td><%= money(month[:expense]) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="rounded-lg border border-line bg-surface p-4" aria-labelledby="averages-title">
+    <h2 id="averages-title" class="m-0 mb-3 text-lg font-semibold"><%= t("app.analytics.monthlyAverages") %></h2>
+    <div class="grid gap-4 sm:grid-cols-3">
+      <% [ [ t("app.analytics.avgIncome"), @averages[:income], "text-income" ],
+           [ t("app.analytics.avgExpense"), @averages[:expense], "text-expense" ],
+           [ t("app.analytics.avgSavings"), @averages[:savings], @averages[:savings].negative? ? "text-expense" : "text-savings" ] ].each do |label, value, tone| %>
+        <div class="min-w-0">
+          <p class="m-0 text-sm text-muted"><%= label %></p>
+          <p class="m-0 truncate text-xl font-bold <%= tone %>"><%= money(value) %></p>
+          <p class="m-0 text-xs text-muted"><%= t("app.analytics.perMonth") %></p>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>

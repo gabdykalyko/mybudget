@@ -1,0 +1,48 @@
+<%# A recurring operation: the fields of an operation, how often, and the
+    next day it records itself. %>
+<% editing = recurring.persisted? %>
+<%= form_with model: recurring, url: (editing ? recurring_transaction_path(recurring) : recurring_transactions_path),
+              class: "flex flex-col gap-5", data: { controller: "transaction-form" } do |f| %>
+  <%= form_errors(recurring, shown: %i[amount category category_id account account_id frequency next_date description transaction_type]) %>
+
+  <% unless editing %>
+    <%= segmented(f, :transaction_type, [ [ "expense", t("app.transactions.expense") ], [ "income", t("app.transactions.income") ] ], action: "transaction-form#switch") %>
+  <% end %>
+
+  <%= field(recurring, :amount, label: "#{t("app.transactions.amount")}, ₸") do |invalid| %>
+    <%= f.text_field :amount, value: amount_value(recurring.amount_before_type_cast), inputmode: "decimal", autocomplete: "off", placeholder: "0",
+          required: true, autofocus: !editing, class: "#{FormsHelper::INPUT} min-h-14 text-2xl font-semibold", "aria-invalid": invalid %>
+  <% end %>
+
+  <% %w[expense income].each do |kind| %>
+    <% active = recurring.transaction_type == kind %>
+    <div data-transaction-form-target="kind" data-kind="<%= kind %>" <%= "hidden" unless active %>>
+      <%= field(recurring, :category_id, label: t("app.transactions.category"), id: "recurring_category_id_#{kind}") do |invalid| %>
+        <%= f.select :category_id, category_choices(@categories[kind]), { include_blank: t("app.transactions.selectCategory") },
+              id: "recurring_category_id_#{kind}", disabled: !active, required: true, class: FormsHelper::INPUT, "aria-invalid": invalid %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= field(recurring, :account_id, label: t("app.transactions.account")) do |invalid| %>
+    <%= f.select :account_id, account_choices(@accounts), { include_blank: t("app.transactions.noAccount") }, class: FormsHelper::INPUT, "aria-invalid": invalid %>
+  <% end %>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <%= field(recurring, :frequency, label: t("app.recurring.frequency")) do |invalid| %>
+      <%= f.select :frequency, RecurringTransactionsController::FREQUENCIES.map { |fr| [ t("app.recurring.frequencies.#{fr}"), fr ] }, {}, class: FormsHelper::INPUT, "aria-invalid": invalid %>
+    <% end %>
+    <%= field(recurring, :next_date, label: t("app.recurring.nextDate")) do |invalid| %>
+      <%= f.date_field :next_date, required: true, class: FormsHelper::INPUT, "aria-invalid": invalid %>
+    <% end %>
+  </div>
+
+  <%= field(recurring, :description, label: t("app.transactions.description")) do |invalid| %>
+    <%= f.text_field :description, maxlength: 255, autocomplete: "off", class: FormsHelper::INPUT, "aria-invalid": invalid %>
+  <% end %>
+
+  <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <a href="<%= recurring_transactions_path %>" class="<%= FormsHelper::BUTTON_OUTLINE %>"><%= t("app.common.cancel") %></a>
+    <button type="submit" class="<%= FormsHelper::BUTTON_PRIMARY %>"><%= t("app.common.save") %></button>
+  </div>
+<% end %>

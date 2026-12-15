@@ -10,3 +10,8 @@ en:
       previous: "Previous"
       next: "Next"
       page: "Page %{page}"
+    charts:
+      million: "%{value}M"
+      thousand: "%{value}k"
+    settings:
+      erased: "Your account and all its data are deleted"

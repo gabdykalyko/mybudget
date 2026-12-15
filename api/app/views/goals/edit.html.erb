@@ -1,0 +1,27 @@
+<% content_for :title, t("app.goals.edit") %>
+<% content_for :section, :goals %>
+<% content_for :back, goals_path %>
+
+<div class="flex max-w-xl flex-col gap-4">
+  <section id="top-up" class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 lg:p-6" aria-label="<%= t("app.goals.topUp") %>">
+    <%= render "goals/card", goal: @saved_goal %>
+    <% unless @saved_goal.completed? %>
+      <%= form_with url: top_up_goal_path(@goal), method: :post, class: "flex flex-col gap-2 sm:flex-row sm:items-end" do %>
+        <div class="flex flex-1 flex-col gap-1.5">
+          <label for="top_up_amount" class="text-sm font-medium text-muted"><%= t("app.goals.topUpAmount") %>, ₸</label>
+          <%= text_field_tag :amount, nil, id: "top_up_amount", inputmode: "decimal", autocomplete: "off", placeholder: "0", required: true, class: FormsHelper::INPUT %>
+        </div>
+        <button type="submit" class="<%= FormsHelper::BUTTON_PRIMARY %>"><%= icon("plus", size: 16) %><%= t("app.goals.topUp") %></button>
+      <% end %>
+    <% end %>
+  </section>
+
+  <div class="rounded-lg border border-line bg-surface p-4 lg:p-6">
+    <%= render "goals/form", goal: @goal %>
+  </div>
+
+  <%= button_to goal_path(@goal), method: :delete, class: "#{FormsHelper::BUTTON_DANGER} w-full sm:w-auto",
+        form: { data: { turbo_confirm: t("app.goals.deleteConfirm") } } do %>
+    <%= icon("trash-2", size: 16) %><%= t("app.common.delete") %>
+  <% end %>
+</div>

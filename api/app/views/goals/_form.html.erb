@@ -1,0 +1,38 @@
+<%# A goal: name, how much is needed, how much is already saved, by when,
+    its colour and icon. %>
+<%= form_with model: goal, class: "flex flex-col gap-5", data: { controller: "preview" } do |f| %>
+  <%= form_errors(goal, shown: %i[name target_amount current_amount deadline color icon]) %>
+
+  <%= field(goal, :name, label: t("app.goals.name")) do |invalid| %>
+    <%= f.text_field :name, maxlength: 100, required: true, autofocus: !goal.persisted?, autocomplete: "off", class: FormsHelper::INPUT,
+          "aria-invalid": invalid, data: { action: "input->preview#name" } %>
+  <% end %>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <%= field(goal, :target_amount, label: "#{t("app.goals.target")}, ₸") do |invalid| %>
+      <%= f.text_field :target_amount, value: amount_value(goal.target_amount_before_type_cast), inputmode: "decimal", autocomplete: "off", placeholder: "0",
+            required: true, class: FormsHelper::INPUT, "aria-invalid": invalid %>
+    <% end %>
+    <%= field(goal, :current_amount, label: "#{t("app.goals.current")}, ₸") do |invalid| %>
+      <%= f.text_field :current_amount, value: amount_value(goal.current_amount_before_type_cast), inputmode: "decimal", autocomplete: "off", placeholder: "0",
+            class: FormsHelper::INPUT, "aria-invalid": invalid %>
+    <% end %>
+  </div>
+
+  <%= field(goal, :deadline, label: t("app.goals.deadline")) do |invalid| %>
+    <%= f.date_field :deadline, class: "#{FormsHelper::INPUT} sm:max-w-60", "aria-invalid": invalid %>
+  <% end %>
+
+  <%= choice_field(goal, :color, legend: t("app.categories.color")) { color_picker(f, :color) } %>
+  <%= choice_field(goal, :icon, legend: t("app.categories.icon")) { icon_picker(f, :icon, FormsHelper::GOAL_ICONS) } %>
+
+  <div class="flex items-center gap-3 rounded-[10px] border border-line p-3">
+    <%= content_tag(:span, data: { preview_target: "badge" }, class: "inline-flex") { data_icon(goal.icon, goal.color) } %>
+    <span class="font-medium" data-preview-target="name" data-placeholder="<%= t("app.goals.name") %>"><%= goal.name.presence || t("app.goals.name") %></span>
+  </div>
+
+  <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <a href="<%= goals_path %>" class="<%= FormsHelper::BUTTON_OUTLINE %>"><%= t("app.common.cancel") %></a>
+    <button type="submit" class="<%= FormsHelper::BUTTON_PRIMARY %>"><%= t("app.common.save") %></button>
+  </div>
+<% end %>

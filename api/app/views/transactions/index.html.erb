@@ -7,7 +7,8 @@
   <a href="<%= new_transaction_path %>" class="inline-flex size-10 items-center justify-center rounded-md text-accent no-underline hover:bg-surface2" aria-label="<%= t("app.transactions.new") %>"><%= icon("plus", size: 24) %></a>
 <% end %>
 
-<%= render "transactions/filters", filter: @filter, accounts: @accounts %>
+<%= render "shared/filters", filter: @filter, accounts: @accounts, url: transactions_path, frame: "transactions", default_period: "all",
+      types: [ [ nil, t("app.common.all") ], [ "expense", t("app.transactions.expense") ], [ "income", t("app.transactions.income") ] ] %>
 
 <%= turbo_frame_tag "transactions", data: { turbo_action: "advance" }, class: "mt-4 block" do %>
   <% income = @totals.fetch("income", 0) %>

@@ -1,13 +1,14 @@
-<%# The app's filters: type, period (all time, a quick range, or two days)
-    and account. They change the list in place (the "transactions" frame)
-    and the address, so a filtered list can be kept and shared. Without
-    JavaScript the button sends them. %>
-<%= form_with url: transactions_path, method: :get, scope: nil, data: { controller: "filters", turbo_frame: "transactions", action: "change->filters#change" },
+<%# The app's filters (operations, analytics): type, period (all time, a
+    quick range, or two days) and account. They change the page's frame in
+    place and the address, so a filtered page can be kept and shared. Without
+    JavaScript the button sends them. Locals: filter, accounts, url, frame,
+    types ([value, label] pairs; nil is "all"), default_period. %>
+<%= form_with url: url, method: :get, scope: nil, data: { controller: "filters", turbo_frame: frame, action: "change->filters#change", filters_default_period_value: default_period },
               class: "flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end" do %>
-  <fieldset class="m-0 min-w-0 border-0 p-0 lg:w-80">
+  <fieldset class="m-0 min-w-0 border-0 p-0 <%= types.size > 2 ? "lg:w-80" : "lg:w-64" %>">
     <legend class="sr-only"><%= t("app.transactions.type") %></legend>
-    <div class="grid grid-cols-3 gap-1 rounded-md bg-surface2 p-1">
-      <% [ [ nil, t("app.common.all") ], [ "expense", t("app.transactions.expense") ], [ "income", t("app.transactions.income") ] ].each do |value, label| %>
+    <div class="grid grid-flow-col auto-cols-fr gap-1 rounded-md bg-surface2 p-1">
+      <% types.each do |value, label| %>
         <label class="flex min-h-10 cursor-pointer items-center justify-center rounded-[8px] px-2 text-sm font-medium text-muted has-[:checked]:bg-surface has-[:checked]:font-semibold has-[:checked]:text-text has-[:checked]:shadow-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
           <%= radio_button_tag :type, value.to_s, filter.type == value, id: "filter_type_#{value || "all"}", class: "sr-only" %><%= label %>
         </label>

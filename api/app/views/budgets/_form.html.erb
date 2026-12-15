@@ -1,0 +1,31 @@
+<%# A budget: an expense category, a limit, how often it starts over, and
+    from when. %>
+<%= form_with model: budget, class: "flex flex-col gap-5" do |f| %>
+  <%= form_errors(budget, shown: %i[category category_id amount period start_date]) %>
+
+  <% if @category_choices.empty? && !budget.persisted? %>
+    <p class="m-0 rounded-md bg-surface2 p-3 text-sm text-muted"><%= t("app.budgets.allTaken") %></p>
+  <% end %>
+
+  <%= field(budget, :category_id, label: t("app.budgets.category")) do |invalid| %>
+    <%= f.select :category_id, @category_choices, { include_blank: t("app.transactions.selectCategory") }, required: true, class: FormsHelper::INPUT, "aria-invalid": invalid %>
+  <% end %>
+
+  <%= field(budget, :amount, label: "#{t("app.budgets.amount")}, ₸") do |invalid| %>
+    <%= f.text_field :amount, value: amount_value(budget.amount_before_type_cast), inputmode: "decimal", autocomplete: "off", placeholder: "0",
+          required: true, class: "#{FormsHelper::INPUT} min-h-14 text-2xl font-semibold", "aria-invalid": invalid %>
+  <% end %>
+
+  <%= choice_field(budget, :period, legend: t("app.budgets.period")) do %>
+    <%= segmented(f, :period, BudgetsController::PERIODS.map { |p| [ p, t("app.budgets.periods.#{p}") ] }) %>
+  <% end %>
+
+  <%= field(budget, :start_date, label: t("app.budgets.startDate")) do |invalid| %>
+    <%= f.date_field :start_date, required: true, class: "#{FormsHelper::INPUT} sm:max-w-60", "aria-invalid": invalid %>
+  <% end %>
+
+  <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <a href="<%= budgets_path %>" class="<%= FormsHelper::BUTTON_OUTLINE %>"><%= t("app.common.cancel") %></a>
+    <button type="submit" class="<%= FormsHelper::BUTTON_PRIMARY %>"><%= t("app.common.save") %></button>
+  </div>
+<% end %>
