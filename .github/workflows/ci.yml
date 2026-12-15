@@ -125,8 +125,16 @@ jobs:
           push: false
           load: true
           tags: budget:ci
+          # TEMPORARY (ADR 0002 step 6): a cold build, to time it before and
+          # after the web build leaves the image. Removed in the same PR.
+          no-cache: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Image size
+        run: |
+          size=$(docker image inspect budget:ci --format '{{.Size}}')
+          echo "budget:ci is $((size / 1024 / 1024)) MiB ($size bytes)" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Boots the image once against a throwaway Postgres: a production config
       # that refuses to start fails the PR instead of the deploy. Then the
