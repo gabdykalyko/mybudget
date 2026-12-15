@@ -10,3 +10,8 @@ kk:
       previous: "Артқа"
       next: "Келесі"
       page: "%{page}-бет"
+    charts:
+      million: "%{value} млн"
+      thousand: "%{value} мың"
+    settings:
+      erased: "Аккаунт пен барлық деректер жойылды"

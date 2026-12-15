@@ -1,0 +1,7 @@
+<% content_for :title, t("app.recurring.new") %>
+<% content_for :section, :recurring %>
+<% content_for :back, recurring_transactions_path %>
+
+<div class="max-w-xl rounded-lg border border-line bg-surface p-4 lg:p-6">
+  <%= render "recurring_transactions/form", recurring: @recurring %>
+</div>

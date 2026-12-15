@@ -44,4 +44,9 @@ module FormatHelper
     name = t(long ? "app.months.long" : "app.months.short")[(month || 1) - 1]
     long ? "#{name} #{year}" : name
   end
+
+  # 12.5 → "12,5%" ("12.5%" in English).
+  def percent(value)
+    "#{number_with_precision(value, precision: 1, strip_insignificant_zeros: true, separator: (I18n.locale == :en ? "." : ","))}%"
+  end
 end

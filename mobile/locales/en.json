@@ -281,5 +281,75 @@
   "quickActions": {
     "expense": "New expense",
     "income": "New income"
+  },
+  "budgets": {
+    "title": "Budgets",
+    "new": "New budget",
+    "edit": "Edit budget",
+    "category": "Category",
+    "amount": "Limit",
+    "period": "Period",
+    "periods": {
+      "monthly": "Per month",
+      "weekly": "Per week",
+      "yearly": "Per year"
+    },
+    "startDate": "Starts on",
+    "spent": "Spent",
+    "noBudgets": "No budgets",
+    "addFirst": "Set a limit on an expense category to see how much is left",
+    "deleteConfirm": "Delete this budget?",
+    "saved": "Budget saved",
+    "created": "Budget added",
+    "deleted": "Budget deleted",
+    "allTaken": "Every expense category already has a budget"
+  },
+  "goals": {
+    "title": "Goals",
+    "new": "New goal",
+    "edit": "Edit goal",
+    "name": "Name",
+    "target": "Target",
+    "current": "Saved so far",
+    "deadline": "Deadline",
+    "noDeadline": "No deadline",
+    "noGoals": "No goals",
+    "addFirst": "Set a goal — a holiday, a safety net — and top it up",
+    "deleteConfirm": "Delete this goal?",
+    "saved": "Goal saved",
+    "created": "Goal added",
+    "deleted": "Goal deleted",
+    "topUp": "Top up",
+    "topUpAmount": "Top-up amount",
+    "toppedUp": "Goal topped up",
+    "completed": "Reached",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "overdue": "Past the deadline",
+    "ofTarget": "of {{target}}"
+  },
+  "recurring": {
+    "title": "Recurring operations",
+    "new": "New recurring operation",
+    "edit": "Edit recurring operation",
+    "frequency": "How often",
+    "frequencies": {
+      "daily": "Every day",
+      "weekly": "Every week",
+      "monthly": "Every month",
+      "yearly": "Every year"
+    },
+    "nextDate": "Next",
+    "paused": "Paused",
+    "pause": "Pause",
+    "resume": "Resume",
+    "noRecurring": "No recurring operations",
+    "addFirst": "Rent, phone, salary — recorded by themselves on their day",
+    "deleteConfirm": "Delete this recurring operation?",
+    "saved": "Recurring operation saved",
+    "created": "Recurring operation added",
+    "deleted": "Recurring operation deleted",
+    "pausedNotice": "Paused",
+    "resumedNotice": "Resumed"
   }
 }

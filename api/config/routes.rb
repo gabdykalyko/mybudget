@@ -75,19 +75,21 @@ Rails.application.routes.draw do
     resources :transfers, only: %i[new create]
     resources :accounts, only: %i[index new create edit update destroy]
     resources :categories, only: %i[index new create edit update destroy]
+    get "analytics", to: "analytics#show", as: :analytics
+    resources :budgets, only: %i[index new create edit update destroy]
+    resources :goals, only: %i[index new create edit update destroy] do
+      post :top_up, on: :member
+    end
+    resources :recurring, controller: "recurring_transactions", as: :recurring_transactions,
+                          only: %i[index new create edit update destroy] do
+      patch :toggle, on: :member
+    end
+    get "settings", to: "settings#show", as: :settings
+    patch "settings", to: "settings#update"
+    delete "settings/account", to: "settings#erase", as: :settings_account
   end
 
   # The old React client's addresses (web/src/App.tsx until December 2026)
-  # that the site has no page for yet open the same screen in the app's web
-  # build, so bookmarks and links people kept still work. The query string
-  # goes along. Each goes as its site page arrives (ADR 0002); /transactions,
-  # /transactions/new, /accounts and /categories are site pages now.
-  {
-    "analytics" => "analytics", "settings" => "settings"
-  }.each do |old, screen|
-    get old, to: redirect(status: 301) { |_params, request|
-      query = request.query_string.presence
-      "/app/#{screen}#{"?#{query}" if query}"
-    }
-  end
+  # are all site pages now: /login, /register (301 to /login), /dashboard,
+  # /transactions, /accounts, /categories, /analytics, /settings.
 end

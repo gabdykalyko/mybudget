@@ -13,6 +13,7 @@ module FormsHelper
   BUTTON_OUTLINE = "#{BUTTON} border border-line bg-surface text-text hover:bg-surface2".freeze
   BUTTON_DANGER = "#{BUTTON} border border-expense bg-transparent text-expense hover:bg-expense-soft".freeze
   BUTTON_GHOST = "#{BUTTON} border-0 bg-transparent text-muted hover:text-text".freeze
+  GOAL_ICONS = %w[target piggy-bank plane home car laptop smartphone graduation-cap gift heart-pulse bike shirt gamepad-2 banknote trending-up circle].freeze
   CATEGORY_ICONS = %w[utensils shopping-cart car home smartphone gamepad-2 shirt heart-pulse graduation-cap bike laptop plane gift banknote trending-up circle].freeze
 
   # The colours a person picks from (design/tokens.json, via build-tokens).
@@ -105,9 +106,9 @@ module FormsHelper
     end
   end
 
-  def icon_picker(form, attribute)
+  def icon_picker(form, attribute, icons = CATEGORY_ICONS)
     tag.div(class: "grid grid-cols-8 gap-1.5", role: "radiogroup") do
-      safe_join(CATEGORY_ICONS.map do |name|
+      safe_join(icons.map do |name|
         tag.label(class: "flex aspect-square cursor-pointer items-center justify-center rounded-md border border-line text-muted has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent",
                   title: name) do
           form.radio_button(attribute, name, class: "sr-only", "aria-label": name, data: { action: "preview#icon" }) + icon(name)

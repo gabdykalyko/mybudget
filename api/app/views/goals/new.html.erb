@@ -1,0 +1,7 @@
+<% content_for :title, t("app.goals.new") %>
+<% content_for :section, :goals %>
+<% content_for :back, goals_path %>
+
+<div class="max-w-xl rounded-lg border border-line bg-surface p-4 lg:p-6">
+  <%= render "goals/form", goal: @goal %>
+</div>

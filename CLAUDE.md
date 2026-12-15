@@ -43,6 +43,8 @@ applies"): until a page exists on the site, its screen in the web build under
 | The site after sign-in (cookie session, Turbo, Stimulus via import map) | `SiteController` and its children, `app/views/layouts/site.html.erb`, `app/javascript/controllers` |
 | Site sign-in and sign-out (`/login`, `DELETE /logout`) | `SessionsController`, `telegram_login_controller.js` |
 | Site pages for operations, transfers, accounts, categories | `TransactionsController` (+ `TransactionFilter`), `TransfersController`, `AccountsController`, `CategoriesController`, `FormsHelper` |
+| Site analytics (server SVG charts), budgets, goals, recurring, settings | `AnalyticsController`, `ChartsHelper`, `BudgetsController`, `GoalsController`, `RecurringTransactionsController`, `SettingsController` |
+| What analytics count (site and API) | `Report` (and `Overview` for the home page) |
 | Texts the site shares with the app (generated: `node scripts/build-locales.mjs`) | `mobile/locales/*.json` → `api/config/locales/app.*.yml`; site-only in `site.*.yml` |
 | Old web client's addresses → `/app/...` (301) | `api/config/routes.rb` |
 | Universal links (`APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`) | `AppLinksController`, `mobile/app/+native-intent.tsx` |

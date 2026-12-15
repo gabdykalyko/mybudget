@@ -1,0 +1,55 @@
+<% content_for :title, t("app.settings.title") %>
+<% content_for :section, :settings %>
+
+<div class="grid max-w-3xl gap-4">
+  <section class="rounded-lg border border-line bg-surface p-4 lg:p-6" aria-labelledby="language-title">
+    <h2 id="language-title" class="m-0 mb-3 text-lg font-semibold"><%= t("app.settings.language") %></h2>
+    <nav class="grid grid-cols-3 gap-1 rounded-md bg-surface2 p-1" aria-label="<%= t("app.settings.language") %>">
+      <% alternate_locale_urls.each do |locale, url| %>
+        <a href="<%= url %>" hreflang="<%= locale %>" lang="<%= locale %>" <%= "aria-current=true" if locale == I18n.locale %>
+           class="flex min-h-10 items-center justify-center rounded-[8px] text-sm font-medium text-muted no-underline aria-[current=true]:bg-surface aria-[current=true]:font-semibold aria-[current=true]:text-text aria-[current=true]:shadow-sm"><%= t("app.settings.languages.#{locale}") %></a>
+      <% end %>
+    </nav>
+  </section>
+
+  <section class="rounded-lg border border-line bg-surface p-4 lg:p-6" aria-labelledby="profile-title">
+    <h2 id="profile-title" class="m-0 mb-3 text-lg font-semibold"><%= t("app.settings.profile") %></h2>
+    <div class="mb-4 flex items-center gap-3">
+      <span class="text-telegram"><%= icon("send", size: 18) %></span>
+      <span class="flex-1 text-muted"><%= t("app.settings.telegram") %></span>
+      <span class="font-medium"><%= @user.telegram_username.present? ? "@#{@user.telegram_username}" : "—" %></span>
+    </div>
+    <%= form_with model: @user, url: settings_path, method: :patch, class: "flex flex-col gap-3 sm:flex-row sm:items-end" do |f| %>
+      <div class="flex-1">
+        <%= field(@user, :name, label: t("app.settings.name")) do |invalid| %>
+          <%= f.text_field :name, maxlength: 100, required: true, autocomplete: "name", class: FormsHelper::INPUT, "aria-invalid": invalid %>
+        <% end %>
+      </div>
+      <button type="submit" class="<%= FormsHelper::BUTTON_PRIMARY %>"><%= t("app.common.save") %></button>
+    <% end %>
+  </section>
+
+  <section class="rounded-lg border border-line bg-surface p-4 lg:p-6" aria-labelledby="preferences-title">
+    <h2 id="preferences-title" class="m-0 mb-3 text-lg font-semibold"><%= t("app.settings.preferences") %></h2>
+    <div class="flex items-center justify-between gap-3">
+      <span class="text-muted"><%= t("app.settings.currency") %></span>
+      <span class="font-medium">₸ KZT</span>
+    </div>
+  </section>
+
+  <section class="rounded-lg border border-line bg-surface p-4 lg:p-6">
+    <%= button_to logout_path, method: :delete, form: { data: { turbo_confirm: t("app.settings.signOutConfirm") } }, class: "#{FormsHelper::BUTTON_OUTLINE} w-full sm:w-auto" do %>
+      <%= icon("log-out", size: 18) %><%= t("app.settings.signOut") %>
+    <% end %>
+  </section>
+
+  <section class="rounded-lg border border-expense/40 bg-surface p-4 lg:p-6" aria-labelledby="delete-title">
+    <h2 id="delete-title" class="m-0 mb-2 text-lg font-semibold text-expense"><%= t("app.settings.deleteTitle") %></h2>
+    <p class="m-0 mb-4 text-sm text-muted"><%= t("app.settings.deleteDescription") %></p>
+    <%= button_to settings_account_path, method: :delete, form: { data: { turbo_confirm: t("app.settings.deleteConfirm") } }, class: "#{FormsHelper::BUTTON_DANGER} w-full sm:w-auto" do %>
+      <%= icon("trash-2", size: 16) %><%= t("app.settings.deleteButton") %>
+    <% end %>
+  </section>
+
+  <p class="m-0 text-center text-sm lg:text-left"><a href="<%= privacy_path %>" class="text-muted underline"><%= t("app.telegram.privacy") %></a></p>
+</div>

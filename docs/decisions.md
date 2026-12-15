@@ -74,8 +74,8 @@ leaves to the project or a deviation from it, with the reason.
     tokens and secrets are untouched (owner's approval, 2026-12-15).
   - **Shared rules**: the dashboard's numbers come from `Overview`, which the
     API's `/analytics/dashboard` now uses too.
-  - **Until the site has a page** (analytics, settings...), its menu item
-    opens the app's screen under `/app` (`app_screen_path`).
+  - **Until the site had a page**, its menu item opened the app's screen under
+    `/app`; since step 4 every section is a site page.
 - **Rejected**: a Vite bundle for Turbo and Stimulus (Node in the image for
   two libraries), a separate login endpoint for the site (the cookie poll is
   already the web's), a language kept in the session instead of the address
@@ -114,6 +114,35 @@ leaves to the project or a deviation from it, with the reason.
   the address meaningful), moving Warden after the session middleware so
   Devise's test `sign_in` lasts more than one request (auth; site specs sign in
   through the real cookie poll instead, `spec/support/site_sign_in.rb`).
+
+### Analytics, budgets, goals, recurring operations and settings on the site
+- **Decided 2026-12-15** (ADR 0002, mybudget step 4; `AnalyticsController`,
+  `BudgetsController`, `GoalsController`, `RecurringTransactionsController`,
+  `SettingsController`, `Report`, `ChartsHelper`).
+- **Picked**:
+  - **Charts are SVG drawn on the server** (`ChartsHelper`: a ring by category,
+    bars for six months), not the React/Vite island plan v2 has for this page.
+    **A deviation from plan v2, approved by the owner on 2026-12-15**: two
+    charts that only show numbers need no JavaScript, no Node in the image and
+    no chart library, and they come with the same page and its Turbo Frame.
+    Each chart has a text label and its numbers beside it (a legend, a hidden
+    table). On a phone the bars are drawn narrower, so the text stays readable.
+  - **One count for the site and the app**: `Report` (summary, by category,
+    by month, the category groups and averages the app worked out in
+    `mobile/lib/analytics.ts`) serves the site and the API's `/analytics/*`;
+    the API's answers are unchanged.
+  - **A budget counts its current period**: the month (week, year) today is in.
+    It used to count the start date's period for ever, so a monthly budget set
+    in October showed October in December (the app showed that too).
+  - **Budgets, goals, recurring operations get pages**, which `/app` never had;
+    their texts are in `mobile/locales` (`budgets.*`, `goals.*`,
+    `recurring.*`) for the app's screens in step 5. A goal is topped up from
+    its page; a recurring operation is paused and resumed from the list.
+  - **Settings**: the language is the address (links to the same page in
+    the other language); deleting the account runs `User#erase!`, as the API's
+    `DELETE /user`, then logs Warden out and resets the session.
+- **Rejected**: Chart.js or another library through the import map (a
+  dependency for two charts), a canvas (no text for a screen reader).
 
 ### ADR 0001 applies: public pages on Rails, the product in one Expo app
 - **Replaced by ADR 0002 in hokage-ops** (2026-12-15) in the part "the product
