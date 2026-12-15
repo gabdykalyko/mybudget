@@ -3,11 +3,9 @@ import * as SecureStore from "expo-secure-store"
 import { API_BASE } from "./config"
 import type { components } from "./api/schema"
 
-// How the phone app is signed in: a JWT in expo-secure-store, sent as Bearer.
-// The web build is signed in by the Rails session cookie instead and never
-// sees a token (session.web.ts). This file and that one are the only place
-// the two differ (docs/decisions.md, "The web signs in with a cookie, the
-// phone with a token").
+// How the app is signed in: a JWT in expo-secure-store, sent as Bearer
+// (docs/decisions.md, "The web signs in with a cookie, the phone with a
+// token"; the web is the site now, ADR 0002). The app never sends a cookie.
 
 type Poll = components["schemas"]["TelegramPoll"]
 
@@ -27,19 +25,11 @@ async function setToken(token: string | null) {
   else await SecureStore.deleteItemAsync(TOKEN_KEY)
 }
 
-/** fetch's credentials: the phone sends its token, never a cookie. */
-export const FETCH_CREDENTIALS: RequestCredentials = "omit"
-
 /** Adds the Bearer token to a request of the generated client. */
 export async function authorizeRequest(request: Request): Promise<Request> {
   await storedTokenRead
   if (memoToken) request.headers.set("Authorization", `Bearer ${memoToken}`)
   return request
-}
-
-/** A change refused only because of a stale CSRF token: never, with Bearer. */
-export async function retryAfterStaleCsrf(_request: Request, _response: Response): Promise<Response | undefined> {
-  return undefined
 }
 
 /** Whether asking the API who we are can succeed: only with a stored token. */
@@ -53,7 +43,7 @@ export async function mayBeSignedIn(): Promise<boolean> {
 export async function pollSignIn(token: string, secret: string): Promise<Poll> {
   const res = await fetch(`${API_BASE}/auth/telegram/${token}`, {
     headers: { "X-Login-Secret": secret, Accept: "application/json" },
-    credentials: FETCH_CREDENTIALS,
+    credentials: "omit",
   })
   if (res.status === 429) return { status: "pending" }
   const body = (await res.json()) as Poll

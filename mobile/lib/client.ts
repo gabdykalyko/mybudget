@@ -4,7 +4,7 @@ import { QueryClient } from "@tanstack/react-query"
 
 import type { components, paths } from "./api/schema"
 import { API_BASE } from "./config"
-import { authorizeRequest, FETCH_CREDENTIALS, retryAfterStaleCsrf } from "./session"
+import { authorizeRequest } from "./session"
 
 // The generated API client (STANDARDS §8, docs/decisions.md "The API's
 // contract is OpenAPI"): paths and types come from api/swagger/openapi.yaml
@@ -13,8 +13,7 @@ import { authorizeRequest, FETCH_CREDENTIALS, retryAfterStaleCsrf } from "./sess
 //
 //   const { data } = $api.useQuery("get", "/accounts")
 //
-// The credential is lib/session.ts (the phone's Bearer) or session.web.ts
-// (the web's cookie and CSRF token).
+// The credential is the Bearer token from lib/session.ts; no cookie is sent.
 
 export type Schemas = components["schemas"]
 export type Account = Schemas["Account"]
@@ -34,13 +33,13 @@ export function whenUnauthorized(handler: (() => void) | null) {
   onUnauthorized = handler
 }
 
-export const fetchClient = createFetchClient<paths>({ baseUrl: API_BASE, credentials: FETCH_CREDENTIALS })
+export const fetchClient = createFetchClient<paths>({ baseUrl: API_BASE, credentials: "omit" })
 
 fetchClient.use({
   onRequest: ({ request }) => authorizeRequest(request),
-  onResponse: async ({ request, response }) => {
+  onResponse: ({ response }) => {
     if (response.status === 401) onUnauthorized?.()
-    return retryAfterStaleCsrf(request, response)
+    return undefined
   },
 })
 

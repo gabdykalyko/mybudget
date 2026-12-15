@@ -56,8 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [signedOut])
 
   const refresh = useCallback(async () => {
-    // The phone knows it is signed out when it holds no token; the web build
-    // cannot read its httpOnly cookie, so it always asks and a 401 answers.
+    // Signed out for sure when the phone holds no token: nothing to ask.
     if (!(await mayBeSignedIn())) {
       setUser(null)
       setLoading(false)
@@ -105,7 +104,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithTelegram = useCallback(async (): Promise<TelegramOutcome> => {
     const mine = ++attempt.current
-    // Before any await: the web build may open a tab only inside the click.
     const tab = reserveTelegramWindow()
     const pause = () => new Promise<void>((resolve) => {
       const timer = setTimeout(done, POLL_MS)

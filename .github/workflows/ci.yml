@@ -105,11 +105,6 @@ jobs:
       - name: Site texts are up to date
         run: node ../scripts/build-locales.mjs --check
 
-      - name: Web build
-        run: npx expo export --platform web --output-dir dist
-        env:
-          EXPO_PUBLIC_API_URL: /api/v1
-
   # The image Coolify builds from main: if it does not build here, the deploy
   # would fail there.
   docker:

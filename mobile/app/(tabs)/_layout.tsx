@@ -1,7 +1,7 @@
 import Feather from "@expo/vector-icons/Feather"
 import { Tabs } from "expo-router"
 import type { ComponentProps } from "react"
-import { Platform, View, type ColorValue } from "react-native"
+import { View, type ColorValue } from "react-native"
 import { useTranslation } from "react-i18next"
 
 import { Loading } from "../../components/States"
@@ -42,12 +42,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: wide
           ? { backgroundColor: colors.tabbar, borderRightColor: colors.line, minWidth: 220 }
-          : {
-              backgroundColor: colors.tabbar,
-              borderTopColor: colors.line,
-              // A browser has no safe area to pad the labels away from the edge.
-              ...(Platform.OS === "web" ? { height: 60, paddingBottom: 6 } : null),
-            },
+          : { backgroundColor: colors.tabbar, borderTopColor: colors.line },
         // Five sections on a 390 px phone: "Операциялар" needs the whole width.
         tabBarLabelStyle: { fontSize: wide ? 15 : 10, fontWeight: "500", letterSpacing: wide ? 0 : -0.3 },
         tabBarItemStyle: wide ? undefined : { paddingHorizontal: 0 },

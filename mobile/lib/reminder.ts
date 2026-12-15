@@ -8,10 +8,8 @@ import { formatReminder, NEW_EXPENSE, parseReminder, REMINDER_KEY, type Reminder
 
 // The daily reminder on a phone: a local notification the system repeats at
 // the chosen time, with no server and no push token. A tap opens a new
-// expense (useReminderTaps in app/(tabs)/_layout.tsx). The web build has no
-// reminder (reminder.web.ts).
-
-export const remindersSupported = true
+// expense (useReminderTaps in app/(tabs)/_layout.tsx). On the site the
+// reminder is to be the Telegram bot's (docs/surfaces.md).
 
 const CHANNEL = "reminders"
 

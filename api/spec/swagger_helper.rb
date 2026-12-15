@@ -37,7 +37,7 @@ RSpec.configure do |config|
       info: {
         title: "Budget API",
         version: "1",
-        description: "The JSON API the Budget app calls (iOS, Android and its web build under /app). " \
+        description: "The JSON API the Budget app calls (iOS and Android); the site signs in through it too. " \
                      "Amounts are in tenge (KZT), dates are ISO dates in the person's own calendar."
       },
       # Requests in these specs go to /api/v1/..., as in production; a client's
@@ -48,7 +48,7 @@ RSpec.configure do |config|
           # The phone app: the JWT a confirmed Telegram sign-in hands over,
           # kept in expo-secure-store.
           bearer: { type: :http, scheme: :bearer, bearerFormat: "JWT" },
-          # The web (the app's web build under /app): the session cookie from
+          # The web (the site's sign-in, ADR 0002): the session cookie from
           # POST /auth/telegram/{token}/session, with X-CSRF-Token on every change.
           cookie: { type: :apiKey, in: :cookie, name: "_budget_session" }
         },

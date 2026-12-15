@@ -3,8 +3,9 @@ openapi: 3.0.3
 info:
   title: Budget API
   version: '1'
-  description: The JSON API the Budget app calls (iOS, Android and its web build under
-    /app). Amounts are in tenge (KZT), dates are ISO dates in the person's own calendar.
+  description: The JSON API the Budget app calls (iOS and Android); the site signs
+    in through it too. Amounts are in tenge (KZT), dates are ISO dates in the person's
+    own calendar.
 servers:
 - url: "/api/v1"
 components:
