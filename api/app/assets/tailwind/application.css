@@ -1,4 +1,4 @@
-/* The public pages Rails renders (the landing, the privacy policy): Tailwind
+/* The site Rails renders, public pages and everything after sign-in: Tailwind
    v4 on the design tokens (design/tokens.json → tokens.css, generated). Built
    by tailwindcss-rails into app/assets/builds/tailwind.css; `assets:precompile`
    runs the build. STANDARDS §8: colours only from the tokens, never a Tailwind
@@ -35,6 +35,10 @@
   --color-expense-soft: var(--budget-expense-soft);
   --color-savings: var(--budget-savings);
   --color-savings-soft: var(--budget-savings-soft);
+  --color-warning: var(--budget-warning);
+  --color-warning-soft: var(--budget-warning-soft);
+  --color-tabbar: var(--budget-tabbar);
+  --color-overlay: var(--budget-overlay);
   --color-telegram: var(--budget-telegram);
   --color-telegram-ink: var(--budget-telegram-ink);
   --radius-sm: var(--budget-radius-sm);
@@ -48,4 +52,5 @@
   html { background: var(--budget-bg); color: var(--budget-text); }
   body { @apply font-sans antialiased; margin: 0; }
   a { color: inherit; }
+  [hidden] { display: none !important; }
 }

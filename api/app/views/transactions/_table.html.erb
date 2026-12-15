@@ -1,0 +1,44 @@
+<%# Operations as a table on a computer (date, category, account, amount in
+    columns) and as rows on a phone, from one template. Each row opens the
+    operation when `editable` (its page, or the app's sheet until it exists). %>
+<% editable = local_assigns.fetch(:editable, false) %>
+<table class="block w-full border-separate border-spacing-0 text-left lg:table">
+  <thead class="hidden lg:table-header-group">
+    <tr class="text-xs font-semibold tracking-wide text-muted uppercase">
+      <th scope="col" class="border-b border-line py-2 pr-3 pl-4 font-semibold"><%= t("app.transactions.date") %></th>
+      <th scope="col" class="border-b border-line px-3 py-2 font-semibold"><%= t("app.transactions.category") %></th>
+      <th scope="col" class="border-b border-line px-3 py-2 font-semibold"><%= t("app.transactions.account") %></th>
+      <th scope="col" class="border-b border-line py-2 pr-4 pl-3 text-right font-semibold"><%= t("app.transactions.amount") %></th>
+    </tr>
+  </thead>
+  <tbody class="block lg:table-row-group">
+    <% transactions.each do |transaction| %>
+      <% category = transaction.category %>
+      <tr id="<%= dom_id(transaction) %>" class="relative flex items-center border-b border-line lg:table-row lg:border-0 <%= "hover:bg-surface2" if editable %>">
+        <td class="hidden border-b border-line py-3 pr-3 pl-4 text-sm whitespace-nowrap text-muted lg:table-cell"><%= day(transaction.transaction_date, year: transaction.transaction_date.year != Date.current.year) %></td>
+        <td class="min-w-0 flex-1 py-3 pr-2 pl-4 lg:border-b lg:border-line lg:px-3">
+          <div class="flex min-w-0 items-center gap-3">
+            <%= data_icon(category&.icon, category&.color, size: 36) %>
+            <div class="min-w-0">
+              <% if editable %>
+                <a href="<%= editable.call(transaction) %>" class="block truncate font-medium no-underline after:absolute after:inset-0 lg:after:content-none"><%= category&.name || t("app.common.noCategory") %></a>
+              <% else %>
+                <p class="m-0 truncate font-medium"><%= category&.name || t("app.common.noCategory") %></p>
+              <% end %>
+              <p class="m-0 truncate text-sm text-muted">
+                <span class="lg:hidden"><%= day(transaction.transaction_date) %><%= " · #{transaction.account.name}" if transaction.account %></span><% if transaction.description.present? %><span class="lg:hidden"> · </span><%= transaction.description %><% end %>
+              </p>
+            </div>
+          </div>
+        </td>
+        <td class="hidden border-b border-line px-3 py-3 text-sm text-muted lg:table-cell"><%= transaction.account&.name || "—" %></td>
+        <td class="shrink-0 py-3 pr-4 pl-2 text-right font-semibold whitespace-nowrap lg:border-b lg:border-line lg:pl-3 <%= transaction.income? ? "text-income" : "text-text" %>">
+          <%= signed_money(transaction.amount, transaction.transaction_type) %>
+          <% if transaction.cashback_amount.to_d.positive? %>
+            <span class="block text-xs font-normal text-income"><%= t("app.transactions.cashback") %> <%= money(transaction.cashback_amount, sign: true) %></span>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

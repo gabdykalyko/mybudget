@@ -40,6 +40,9 @@ applies"): until a page exists on the site, its screen in the web build under
 | A record may only point at the owner's account/category | `OwnedReferences` (`validates_owned`) |
 | Telegram sign-in | `Api::V1::Auth::TelegramController`, `TelegramLogin`, bot webhook `TelegramWebhookController` → `Telegram::Bot` |
 | Public pages (landing, `/privacy`; ru, `/kk`, `/en`) | `PublicController`, `PagesController`, `app/views/pages`, `app/assets/tailwind` |
+| The site after sign-in (cookie session, Turbo, Stimulus via import map) | `SiteController` and its children, `app/views/layouts/site.html.erb`, `app/javascript/controllers` |
+| Site sign-in and sign-out (`/login`, `DELETE /logout`) | `SessionsController`, `telegram_login_controller.js` |
+| Texts the site shares with the app (generated: `node scripts/build-locales.mjs`) | `mobile/locales/*.json` → `api/config/locales/app.*.yml`; site-only in `site.*.yml` |
 | Old web client's addresses → `/app/...` (301) | `api/config/routes.rb` |
 | Universal links (`APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`) | `AppLinksController`, `mobile/app/+native-intent.tsx` |
 | Daily reminder, home-screen shortcuts (phone only) | `mobile/lib/reminder.ts`, `mobile/lib/quickActions.ts` |

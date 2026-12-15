@@ -4,11 +4,19 @@ require "rails_helper"
 
 # The old React client (web/, removed in December 2026) lived at these
 # addresses. People kept them as bookmarks and on their home screens, so each
-# one opens the same screen in the app under /app.
+# one opens the same screen: the site's page where it has one (ADR 0002), the
+# app's web build under /app until then.
 RSpec.describe "The old web client's addresses", type: :request do
+  it "signs in on the site at /login, and /register is the same page" do
+    get "/login"
+    expect(response).to have_http_status(:ok)
+
+    get "/register"
+    expect(response).to have_http_status(:moved_permanently)
+    expect(response.location).to eq "http://www.example.com/login"
+  end
+
   {
-    "/login" => "/app/login",
-    "/register" => "/app/login",
     "/transactions" => "/app/transactions",
     "/transactions/new" => "/app/transaction/new",
     "/accounts" => "/app/accounts",

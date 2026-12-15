@@ -1,0 +1,8 @@
+<%# The page in the other languages: the address carries the language. %>
+<nav class="flex gap-1" aria-label="<%= t("app.settings.language") %>">
+  <% alternate_locale_urls.each do |locale, url| %>
+    <% on = locale == I18n.locale %>
+    <a href="<%= url %>" hreflang="<%= locale %>" lang="<%= locale %>" title="<%= t("app.settings.languages.#{locale}") %>" <%= "aria-current=true" if on %>
+       class="inline-flex min-h-9 min-w-11 items-center justify-center rounded-md text-xs no-underline <%= on ? "bg-surface2 font-semibold text-text" : "text-muted hover:text-text" %>"><%= locale.to_s.upcase %></a>
+  <% end %>
+</nav>

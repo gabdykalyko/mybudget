@@ -1,0 +1,13 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><%= content_for?(:title) ? "#{yield(:title)} · Budget" : "Budget" %></title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="turbo-refresh-method" content="morph">
+<meta name="turbo-refresh-scroll" content="preserve">
+<link rel="icon" href="<%= image_path("budget-icon.png") %>" type="image/png">
+<link rel="apple-touch-icon" href="<%= image_path("budget-icon.png") %>">
+<%= csrf_meta_tags %>
+<%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+<%= javascript_importmap_tags %>

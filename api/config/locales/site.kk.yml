@@ -1,0 +1,7 @@
+# Texts only the site has (see site.ru.yml).
+kk:
+  site:
+    nav:
+      label: "Бөлімдер"
+    sessions:
+      signed_out: "Аккаунттан шықтыңыз"

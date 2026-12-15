@@ -1,0 +1,12 @@
+<%# What just happened («Операция сохранена»), at the top of the page; it
+    goes by itself after a few seconds, like the app's toast. %>
+<div id="flash" class="pointer-events-none fixed inset-x-0 top-3 z-50 flex flex-col items-center gap-2 px-4 lg:top-5">
+  <% flash.each do |kind, message| %>
+    <% next unless message.is_a?(String) %>
+    <div role="<%= kind.to_s == "alert" ? "alert" : "status" %>" data-controller="flash"
+         class="pointer-events-auto flex max-w-md items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium shadow-lg <%= kind.to_s == "alert" ? "bg-expense text-accent-ink" : "bg-primary text-primary-ink" %>">
+      <%= icon(kind.to_s == "alert" ? "alert-circle" : "check", size: 18) %>
+      <span><%= message %></span>
+    </div>
+  <% end %>
+</div>

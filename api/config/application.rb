@@ -54,6 +54,12 @@ module Api
       key: "_budget_session", httponly: true, same_site: :lax,
       secure: Rails.env.production?, expire_after: 30.days
 
+    # The site's pages after sign-in (SiteController) say what happened with
+    # a flash, and their delete and update forms send _method (Turbo and
+    # button_to): two pieces of the full Rails stack this API-only app adds.
+    config.middleware.use ActionDispatch::Flash
+    config.middleware.insert_after ActionDispatch::Session::CookieStore, Rack::MethodOverride
+
     # Use Solid Queue for background job processing
     config.active_job.queue_adapter = :solid_queue
 

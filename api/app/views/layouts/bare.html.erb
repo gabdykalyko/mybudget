@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="<%= I18n.locale %>">
+<head>
+  <%= render "layouts/site_head" %>
+</head>
+<body class="min-h-screen bg-bg text-text">
+  <%= render "shared/flash" %>
+  <%= yield %>
+</body>
+</html>
