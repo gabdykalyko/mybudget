@@ -13,7 +13,7 @@ module OwnedReferences
           record = public_send(name)
           next if record.nil? || record.user_id == user_id
 
-          errors.add(name, "must belong to the same user")
+          errors.add(name, :not_owned)
         end
       end
     end

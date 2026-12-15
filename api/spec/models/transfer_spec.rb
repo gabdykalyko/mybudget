@@ -81,6 +81,15 @@ RSpec.describe Transfer, type: :model do
         expect(transfer).not_to be_valid
         expect(transfer.errors[:amount]).to include('exceeds available balance in source account')
       end
+
+      it "does not compare with someone else's balance (the answer would tell it)" do
+        strangers = create(:account, balance: 5_000)
+        transfer = Transfer.new(user: user, from_account: strangers, to_account: to_account, amount: 10_000, currency: 'KZT', transfer_date: Date.current)
+
+        expect(transfer).not_to be_valid
+        expect(transfer.errors[:from_account]).to include('must belong to the user')
+        expect(transfer.errors[:amount]).to be_empty
+      end
     end
   end
 

@@ -1,0 +1,44 @@
+<%# The app's filters: type, period (all time, a quick range, or two days)
+    and account. They change the list in place (the "transactions" frame)
+    and the address, so a filtered list can be kept and shared. Without
+    JavaScript the button sends them. %>
+<%= form_with url: transactions_path, method: :get, scope: nil, data: { controller: "filters", turbo_frame: "transactions", action: "change->filters#change" },
+              class: "flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end" do %>
+  <fieldset class="m-0 min-w-0 border-0 p-0 lg:w-80">
+    <legend class="sr-only"><%= t("app.transactions.type") %></legend>
+    <div class="grid grid-cols-3 gap-1 rounded-md bg-surface2 p-1">
+      <% [ [ nil, t("app.common.all") ], [ "expense", t("app.transactions.expense") ], [ "income", t("app.transactions.income") ] ].each do |value, label| %>
+        <label class="flex min-h-10 cursor-pointer items-center justify-center rounded-[8px] px-2 text-sm font-medium text-muted has-[:checked]:bg-surface has-[:checked]:font-semibold has-[:checked]:text-text has-[:checked]:shadow-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+          <%= radio_button_tag :type, value.to_s, filter.type == value, id: "filter_type_#{value || "all"}", class: "sr-only" %><%= label %>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="grid grid-cols-2 gap-3 lg:contents">
+    <div class="flex min-w-0 flex-col gap-1.5 lg:w-48">
+      <label for="filter_period" class="text-sm font-medium text-muted"><%= t("app.dates.period") %></label>
+      <%= select_tag :period,
+            options_for_select([ [ t("app.dates.allTime"), "all" ], *TransactionFilter::PRESETS.map { |p| [ t("app.dates.#{p}"), p ] }, [ t("app.dates.custom"), "custom" ] ], filter.period),
+            id: "filter_period", class: FormsHelper::INPUT, data: { filters_target: "period" } %>
+    </div>
+    <div class="flex min-w-0 flex-col gap-1.5 lg:w-56">
+      <label for="filter_account" class="text-sm font-medium text-muted"><%= t("app.transactions.account") %></label>
+      <%= select_tag :account_id, options_for_select([ [ t("app.transactions.allAccounts"), "" ], *accounts.map { |a| [ a.name, a.id ] } ], filter.account_id),
+            id: "filter_account", class: FormsHelper::INPUT %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3 lg:flex" data-filters-target="range" <%= "hidden" unless filter.period == "custom" %>>
+    <div class="flex min-w-0 flex-col gap-1.5">
+      <label for="filter_from" class="text-sm font-medium text-muted"><%= t("app.dates.from") %></label>
+      <%= date_field_tag :from, filter.from, id: "filter_from", class: FormsHelper::INPUT, data: { filters_target: "from" } %>
+    </div>
+    <div class="flex min-w-0 flex-col gap-1.5">
+      <label for="filter_to" class="text-sm font-medium text-muted"><%= t("app.dates.to") %></label>
+      <%= date_field_tag :to, filter.to, id: "filter_to", class: FormsHelper::INPUT, data: { filters_target: "to" } %>
+    </div>
+  </div>
+
+  <button type="submit" class="<%= FormsHelper::BUTTON_OUTLINE %> text-sm" data-filters-target="submit"><%= icon("filter", size: 16) %><%= t("app.dates.apply") %></button>
+<% end %>

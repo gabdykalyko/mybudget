@@ -1,0 +1,52 @@
+<% content_for :title, t("app.transactions.title") %>
+<% content_for :section, :transactions %>
+<% content_for :actions do %>
+  <a href="<%= new_transaction_path %>" class="<%= FormsHelper::BUTTON_PRIMARY %> text-sm"><%= icon("plus", size: 16) %><%= t("app.transactions.new") %></a>
+<% end %>
+<% content_for :phone_actions do %>
+  <a href="<%= new_transaction_path %>" class="inline-flex size-10 items-center justify-center rounded-md text-accent no-underline hover:bg-surface2" aria-label="<%= t("app.transactions.new") %>"><%= icon("plus", size: 24) %></a>
+<% end %>
+
+<%= render "transactions/filters", filter: @filter, accounts: @accounts %>
+
+<%= turbo_frame_tag "transactions", data: { turbo_action: "advance" }, class: "mt-4 block" do %>
+  <% income = @totals.fetch("income", 0) %>
+  <% expense = @totals.fetch("expense", 0) %>
+  <dl class="m-0 grid grid-cols-3 gap-2 rounded-lg border border-line bg-surface p-3 text-sm lg:flex lg:gap-8 lg:px-4">
+    <div class="min-w-0"><dt class="text-muted"><%= t("app.dashboard.income") %></dt><dd class="m-0 truncate font-semibold text-income"><%= money(income, sign: true) %></dd></div>
+    <div class="min-w-0"><dt class="text-muted"><%= t("app.dashboard.expense") %></dt><dd class="m-0 truncate font-semibold text-expense"><%= money(-expense) %></dd></div>
+    <div class="min-w-0"><dt class="text-muted"><%= t("app.common.total") %></dt><dd class="m-0 truncate font-semibold <%= (income - expense).negative? ? "text-expense" : "text-text" %>"><%= money(income - expense, sign: true) %></dd></div>
+  </dl>
+
+  <section class="mt-4 overflow-hidden rounded-lg border border-line bg-surface" aria-label="<%= t("app.transactions.title") %>">
+    <% if @transactions.empty? %>
+      <div class="flex flex-col items-center gap-2 px-4 pt-8 pb-10 text-center">
+        <span class="text-muted"><%= icon("list", size: 28) %></span>
+        <p class="m-0 font-semibold"><%= t("app.transactions.noTransactions") %></p>
+        <% unless @filter.any? %>
+          <p class="m-0 max-w-xs text-sm text-muted"><%= t("app.transactions.addFirst") %></p>
+        <% end %>
+        <a href="<%= new_transaction_path %>" data-turbo-frame="_top" class="<%= FormsHelper::BUTTON_PRIMARY %> mt-2 min-h-10 text-sm"><%= icon("plus", size: 16) %><%= t("app.common.add") %></a>
+      </div>
+    <% else %>
+      <% back = request.fullpath %>
+      <%= render "transactions/table", transactions: @transactions, editable: ->(transaction) { edit_transaction_path(transaction, return_to: back) } %>
+    <% end %>
+  </section>
+
+  <% if @page > 1 || @next_page %>
+    <nav class="mt-4 flex items-center justify-between gap-3" aria-label="<%= t("site.pager.label") %>">
+      <% if @page > 1 %>
+        <a href="<%= transactions_path(@filter.to_query(page: (@page - 1 if @page > 2))) %>" class="<%= FormsHelper::BUTTON_OUTLINE %> min-h-10 text-sm" rel="prev"><%= icon("chevron-left", size: 16) %><%= t("site.pager.previous") %></a>
+      <% else %>
+        <span></span>
+      <% end %>
+      <span class="text-sm text-muted"><%= t("site.pager.page", page: @page) %></span>
+      <% if @next_page %>
+        <a href="<%= transactions_path(@filter.to_query(page: @page + 1)) %>" class="<%= FormsHelper::BUTTON_OUTLINE %> min-h-10 text-sm" rel="next"><%= t("site.pager.next") %><%= icon("chevron-right", size: 16) %></a>
+      <% else %>
+        <span></span>
+      <% end %>
+    </nav>
+  <% end %>
+<% end %>

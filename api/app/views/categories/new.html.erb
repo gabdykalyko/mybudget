@@ -1,0 +1,10 @@
+<% content_for :title, @category.parent ? t("app.categories.addSubcategory") : t("app.categories.newCategory") %>
+<% content_for :section, :categories %>
+<% content_for :back, categories_path(type: ("income" if @category.income?)) %>
+
+<div class="max-w-xl rounded-lg border border-line bg-surface p-4 lg:p-6">
+  <p class="m-0 mb-5 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold <%= @category.income? ? "bg-income-soft text-income" : "bg-expense-soft text-expense" %>">
+    <%= t("app.categories.#{@category.category_type}") %>
+  </p>
+  <%= render "categories/form", category: @category %>
+</div>

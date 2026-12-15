@@ -1,0 +1,17 @@
+<% content_for :title, t("app.transactions.editTransaction") %>
+<% content_for :section, :transactions %>
+<% content_for :back, return_to(transactions_path) %>
+
+<div class="max-w-xl rounded-lg border border-line bg-surface p-4 lg:p-6">
+  <p class="m-0 mb-5 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold <%= @transaction.income? ? "bg-income-soft text-income" : "bg-expense-soft text-expense" %>">
+    <%= icon(@transaction.income? ? "trending-up" : "trending-down", size: 16) %><%= t("app.transactions.#{@transaction.transaction_type}") %>
+  </p>
+  <%= render "transactions/form", transaction: @transaction %>
+</div>
+
+<div class="mt-4 max-w-xl">
+  <%= button_to transaction_path(@transaction, return_to: return_to), method: :delete, class: "#{FormsHelper::BUTTON_DANGER} w-full sm:w-auto",
+        form: { data: { turbo_confirm: t("app.transactions.deleteConfirm") } } do %>
+    <%= icon("trash-2", size: 16) %><%= t("app.common.delete") %>
+  <% end %>
+</div>

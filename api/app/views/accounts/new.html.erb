@@ -1,0 +1,7 @@
+<% content_for :title, t("app.accounts.newAccount") %>
+<% content_for :section, :accounts %>
+<% content_for :back, accounts_path %>
+
+<div class="max-w-xl rounded-lg border border-line bg-surface p-4 lg:p-6">
+  <%= render "accounts/form", account: @account %>
+</div>

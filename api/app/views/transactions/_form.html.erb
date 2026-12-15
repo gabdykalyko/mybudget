@@ -1,0 +1,53 @@
+<%# An operation's fields, as in the app (TransactionFields): type (a new one
+    only), amount, category of that type, account, date, description, and
+    cashback on an expense. The model says what is wrong, next to the field. %>
+<% editing = transaction.persisted? %>
+<%= form_with model: transaction, url: (editing ? transaction_path(transaction) : transactions_path),
+              class: "flex flex-col gap-5", data: { controller: "transaction-form" } do |f| %>
+  <%= hidden_field_tag :return_to, return_to if return_to %>
+  <%= form_errors(transaction, shown: %i[amount category category_id account account_id transaction_date description cashback_amount transaction_type]) %>
+
+  <% unless editing %>
+    <%= segmented(f, :transaction_type, [ [ "expense", t("app.transactions.expense") ], [ "income", t("app.transactions.income") ] ], action: "transaction-form#switch") %>
+  <% end %>
+
+  <%= field(transaction, :amount, label: "#{t("app.transactions.amount")}, ₸") do |invalid| %>
+    <%= f.text_field :amount, value: amount_value(transaction.amount_before_type_cast), inputmode: "decimal", autocomplete: "off", placeholder: "0",
+          required: true, autofocus: !editing, class: "#{FormsHelper::INPUT} min-h-14 text-2xl font-semibold", "aria-invalid": invalid %>
+  <% end %>
+
+  <% %w[expense income].each do |kind| %>
+    <% active = transaction.transaction_type == kind %>
+    <div data-transaction-form-target="kind" data-kind="<%= kind %>" <%= "hidden" unless active %>>
+      <%= field(transaction, :category_id, label: t("app.transactions.category"), id: "transaction_category_id_#{kind}") do |invalid| %>
+        <%= f.select :category_id, category_choices(@categories[kind]), { include_blank: t("app.transactions.selectCategory") },
+              id: "transaction_category_id_#{kind}", disabled: !active, required: true, class: FormsHelper::INPUT, "aria-invalid": invalid %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <%= field(transaction, :account_id, label: t("app.transactions.account")) do |invalid| %>
+      <%= f.select :account_id, account_choices(@accounts), { include_blank: t("app.transactions.noAccount") }, class: FormsHelper::INPUT, "aria-invalid": invalid %>
+    <% end %>
+    <%= field(transaction, :transaction_date, label: t("app.transactions.date")) do |invalid| %>
+      <%= f.date_field :transaction_date, required: true, class: FormsHelper::INPUT, "aria-invalid": invalid %>
+    <% end %>
+  </div>
+
+  <%= field(transaction, :description, label: t("app.transactions.description")) do |invalid| %>
+    <%= f.text_field :description, maxlength: 255, autocomplete: "off", class: FormsHelper::INPUT, "aria-invalid": invalid %>
+  <% end %>
+
+  <div data-transaction-form-target="kind" data-kind="expense" <%= "hidden" unless transaction.expense? %>>
+    <%= field(transaction, :cashback_amount, label: "#{t("app.transactions.cashback")}, ₸") do |invalid| %>
+      <%= f.text_field :cashback_amount, value: amount_value(transaction.cashback_amount_before_type_cast), inputmode: "decimal", autocomplete: "off", placeholder: "0",
+            disabled: !transaction.expense?, class: FormsHelper::INPUT, "aria-invalid": invalid %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <a href="<%= return_to(transactions_path) %>" class="<%= FormsHelper::BUTTON_OUTLINE %>"><%= t("app.common.cancel") %></a>
+    <button type="submit" class="<%= FormsHelper::BUTTON_PRIMARY %>"><%= editing ? t("app.transactions.saveChanges") : t("app.common.save") %></button>
+  </div>
+<% end %>

@@ -1,0 +1,62 @@
+<% content_for :title, t("app.categories.title") %>
+<% content_for :section, :categories %>
+<% content_for :actions do %>
+  <a href="<%= new_category_path %>" class="<%= FormsHelper::BUTTON_PRIMARY %> text-sm"><%= icon("plus", size: 16) %><%= t("app.categories.newCategory") %></a>
+<% end %>
+<% content_for :phone_actions do %>
+  <a href="<%= new_category_path(type: (@type if @type == "income")) %>" class="inline-flex size-10 items-center justify-center rounded-md text-accent no-underline hover:bg-surface2" aria-label="<%= t("app.categories.newCategory") %>"><%= icon("plus", size: 24) %></a>
+<% end %>
+
+<%# A phone shows one type at a time (the app's switch); a computer both. %>
+<nav class="mb-4 grid grid-cols-2 gap-1 rounded-md bg-surface2 p-1 lg:hidden" aria-label="<%= t("app.transactions.type") %>">
+  <% CategoriesController::TYPES.each do |type| %>
+    <a href="<%= categories_path(type: (type if type == "income")) %>" aria-current="<%= "page" if @type == type %>"
+       class="flex min-h-10 items-center justify-center rounded-[8px] text-sm font-medium text-muted no-underline aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:text-text aria-[current=page]:shadow-sm"><%= t("app.categories.#{type}") %></a>
+  <% end %>
+</nav>
+
+<div class="grid gap-6 lg:grid-cols-2 lg:items-start">
+  <% CategoriesController::TYPES.each do |type| %>
+    <% categories = @categories.fetch(type, []) %>
+    <section class="overflow-hidden rounded-lg border border-line bg-surface <%= "hidden lg:block" unless @type == type %>" aria-labelledby="categories-<%= type %>">
+      <div class="flex items-center justify-between gap-3 px-4 pt-4 pb-2">
+        <h2 id="categories-<%= type %>" class="m-0 text-lg font-semibold"><%= t("app.categories.#{type}") %></h2>
+        <a href="<%= new_category_path(type: type) %>" class="hidden min-h-10 items-center gap-1 text-sm font-medium text-accent no-underline lg:inline-flex"><%= icon("plus", size: 16) %><%= t("app.common.add") %></a>
+      </div>
+      <% if categories.empty? %>
+        <div class="flex flex-col items-center gap-2 px-4 pt-4 pb-10 text-center">
+          <span class="text-muted"><%= icon("tag", size: 28) %></span>
+          <p class="m-0 font-semibold"><%= t("app.categories.noCategories") %></p>
+        </div>
+      <% else %>
+        <ul class="m-0 list-none p-0 pb-2">
+          <% categories.each do |parent| %>
+            <% subcategories = parent.subcategories.sort_by(&:name) %>
+            <li id="<%= dom_id(parent) %>">
+              <a href="<%= edit_category_path(parent) %>" class="flex min-h-13 items-center gap-3 px-4 py-2 text-text no-underline hover:bg-surface2">
+                <%= data_icon(parent.icon, parent.color) %>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate font-medium"><%= parent.name %></span>
+                  <% if subcategories.any? %><span class="block text-sm text-muted"><%= t("app.categories.subcategoriesCount", count: subcategories.size) %></span><% end %>
+                </span>
+                <% if parent.is_default? %><span class="text-muted" title="<%= t("app.categories.defaultHint") %>"><%= icon("lock", size: 16) %></span><% end %>
+              </a>
+              <% if subcategories.any? %>
+                <ul class="m-0 list-none p-0">
+                  <% subcategories.each do |sub| %>
+                    <li id="<%= dom_id(sub) %>">
+                      <a href="<%= edit_category_path(sub) %>" class="flex min-h-12 items-center gap-3 py-2 pr-4 pl-16 text-text no-underline hover:bg-surface2">
+                        <%= data_icon(sub.icon, sub.color, size: 32) %>
+                        <span class="min-w-0 flex-1 truncate"><%= sub.name %></span>
+                      </a>
+                    </li>
+                  <% end %>
+                </ul>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  <% end %>
+</div>

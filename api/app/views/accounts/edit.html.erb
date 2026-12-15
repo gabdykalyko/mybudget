@@ -1,0 +1,14 @@
+<% content_for :title, t("app.accounts.editAccount") %>
+<% content_for :section, :accounts %>
+<% content_for :back, accounts_path %>
+
+<div class="max-w-xl rounded-lg border border-line bg-surface p-4 lg:p-6">
+  <%= render "accounts/form", account: @account %>
+</div>
+
+<div class="mt-4 max-w-xl">
+  <%= button_to account_path(@account), method: :delete, class: "#{FormsHelper::BUTTON_DANGER} w-full sm:w-auto",
+        form: { data: { turbo_confirm: t("app.accounts.deleteConfirm") } } do %>
+    <%= icon("trash-2", size: 16) %><%= t("app.common.delete") %>
+  <% end %>
+</div>

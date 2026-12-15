@@ -14,7 +14,7 @@ class Account < ApplicationRecord
   validates :name, presence: true, length: { maximum: 50 }
   validates :balance, presence: true, numericality: true
   validates :currency, presence: true, inclusion: { in: %w[KZT] }
-  validates :color, presence: true, format: { with: /\A#[0-9A-Fa-f]{6}\z/, message: "must be a valid hex color" }
+  validates :color, presence: true, format: { with: /\A#[0-9A-Fa-f]{6}\z/, message: :hex_color }
   validates :icon, presence: true
 
   # Scopes

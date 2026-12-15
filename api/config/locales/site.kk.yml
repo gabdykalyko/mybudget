@@ -5,3 +5,8 @@ kk:
       label: "Бөлімдер"
     sessions:
       signed_out: "Аккаунттан шықтыңыз"
+    pager:
+      label: "Беттер"
+      previous: "Артқа"
+      next: "Келесі"
+      page: "%{page}-бет"

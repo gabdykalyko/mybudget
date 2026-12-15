@@ -74,12 +74,46 @@ leaves to the project or a deviation from it, with the reason.
     tokens and secrets are untouched (owner's approval, 2026-12-15).
   - **Shared rules**: the dashboard's numbers come from `Overview`, which the
     API's `/analytics/dashboard` now uses too.
-  - **Until the site has a page** (operations, accounts, analytics...), its
-    menu item opens the app's screen under `/app` (`app_screen_path`).
+  - **Until the site has a page** (analytics, settings...), its menu item
+    opens the app's screen under `/app` (`app_screen_path`).
 - **Rejected**: a Vite bundle for Turbo and Stimulus (Node in the image for
   two libraries), a separate login endpoint for the site (the cookie poll is
   already the web's), a language kept in the session instead of the address
   (a link would not say which language it opens in).
+
+### Money on the site: operations, transfers, accounts, categories
+- **Decided 2026-12-15** (ADR 0002, mybudget step 3; `TransactionsController`,
+  `TransfersController`, `AccountsController`, `CategoriesController`).
+- **Picked**:
+  - **The app's screens, as pages**: what each screen of the app offers (filters
+    by type, period and account; the form's fields; the account and category
+    sheets; the transfer) is a page with its own address, so a filtered list or
+    a form can be bookmarked and the back button works. `/transactions`,
+    `/transactions/new`, `/accounts` and `/categories` were the old React
+    client's addresses; they are site pages now instead of a 301 to `/app`.
+  - **Forms are plain Rails forms**; the model decides what is wrong and the
+    form shows it next to the field in the page's language (`models.*.yml`;
+    English keeps the API's words, which are the default locale's). Custom
+    model errors are symbols for that. Amounts are taken as people type them
+    (`12 500,50`).
+  - **Filters** change the list in a Turbo Frame and the address, with only
+    what is set; without JavaScript a button sends them. Pages of 30.
+  - **Ownership**: every lookup goes through `current_user`, someone else's id
+    is a 404, and the models refuse an account or category that is not the
+    person's (`OwnedReferences`, `Transfer`). A transfer no longer compares an
+    amount with someone else's balance: the refusal said whether it was enough.
+  - **A category with operations stays**, and so does one whose subcategory has
+    them (`Category#keep_while_used`). The API's `DELETE /categories/:id`
+    used to answer 204 and delete nothing in that case; it answers 422 now.
+  - **Almaty time**: `config.time_zone = "Asia/Almaty"`, so "today", a new
+    operation's date and "this month" are the person's, not UTC's (between
+    00:00 and 05:00 in Almaty they were yesterday). The API's analytics
+    defaults follow. The recurring job names UTC and still runs at 01:00 UTC.
+- **Rejected**: modal sheets as in the app (a page per form is simpler, works
+  without JavaScript and keeps the back button), infinite scroll (pages keep
+  the address meaningful), moving Warden after the session middleware so
+  Devise's test `sign_in` lasts more than one request (auth; site specs sign in
+  through the real cookie poll instead, `spec/support/site_sign_in.rb`).
 
 ### ADR 0001 applies: public pages on Rails, the product in one Expo app
 - **Replaced by ADR 0002 in hokage-ops** (2026-12-15) in the part "the product

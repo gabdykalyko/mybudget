@@ -7,3 +7,8 @@ ru:
       label: "Разделы"
     sessions:
       signed_out: "Вы вышли из аккаунта"
+    pager:
+      label: "Страницы"
+      previous: "Назад"
+      next: "Дальше"
+      page: "Страница %{page}"

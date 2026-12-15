@@ -1,0 +1,38 @@
+<% content_for :title, t("app.transfer.title") %>
+<% content_for :section, :accounts %>
+<% content_for :back, return_to(accounts_path) %>
+
+<div class="max-w-xl rounded-lg border border-line bg-surface p-4 lg:p-6">
+  <p class="m-0 mb-5 text-sm text-muted"><%= t("app.transfer.subtitle") %></p>
+  <%= form_with model: @transfer, url: transfers_path, class: "flex flex-col gap-5" do |f| %>
+    <%= hidden_field_tag :return_to, return_to if return_to %>
+    <%= form_errors(@transfer, shown: %i[from_account from_account_id to_account to_account_id amount description transfer_date]) %>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <%= field(@transfer, :from_account_id, label: t("app.transfer.fromAccount")) do |invalid| %>
+        <%= f.select :from_account_id, account_choices(@accounts), { include_blank: t("app.transfer.selectAccount") }, required: true, class: FormsHelper::INPUT, "aria-invalid": invalid %>
+      <% end %>
+      <%= field(@transfer, :to_account_id, label: t("app.transfer.toAccount")) do |invalid| %>
+        <%= f.select :to_account_id, account_choices(@accounts), { include_blank: t("app.transfer.selectAccount") }, required: true, class: FormsHelper::INPUT, "aria-invalid": invalid %>
+      <% end %>
+    </div>
+
+    <%= field(@transfer, :amount, label: "#{t("app.transfer.amount")}, ₸") do |invalid| %>
+      <%= f.text_field :amount, value: amount_value(@transfer.amount_before_type_cast), inputmode: "decimal", autocomplete: "off", placeholder: "0",
+            required: true, class: "#{FormsHelper::INPUT} min-h-14 text-2xl font-semibold", "aria-invalid": invalid %>
+    <% end %>
+
+    <%= field(@transfer, :description, label: t("app.transfer.description")) do |invalid| %>
+      <%= f.text_field :description, maxlength: 255, autocomplete: "off", placeholder: t("app.transfer.descriptionPlaceholder"), class: FormsHelper::INPUT, "aria-invalid": invalid %>
+    <% end %>
+
+    <%= field(@transfer, :transfer_date, label: t("app.transfer.date")) do |invalid| %>
+      <%= f.date_field :transfer_date, required: true, class: "#{FormsHelper::INPUT} sm:max-w-60", "aria-invalid": invalid %>
+    <% end %>
+
+    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <a href="<%= return_to(accounts_path) %>" class="<%= FormsHelper::BUTTON_OUTLINE %>"><%= t("app.common.cancel") %></a>
+      <button type="submit" class="<%= FormsHelper::BUTTON_PRIMARY %>"><%= icon("arrow-left-right", size: 18) %><%= t("app.transfer.submit") %></button>
+    </div>
+  <% end %>
+</div>

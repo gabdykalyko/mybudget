@@ -32,12 +32,8 @@ class SessionsController < SiteController
   private
 
   # Where to go once signed in: the page that sent the person here, if it is a
-  # page of this site, else the home page. Never another host ("//evil",
-  # "https://evil"): an open redirect after sign-in is a phishing aid.
+  # page of this site, else the home page (SiteController#local_path).
   def return_path
-    path = params[:return_to].to_s
-    return dashboard_path unless path.start_with?("/") && !path.start_with?("//") && !path.include?("\\")
-
-    path
+    local_path(params[:return_to], dashboard_path)
   end
 end

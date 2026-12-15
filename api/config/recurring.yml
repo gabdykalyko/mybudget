@@ -1,11 +1,11 @@
 # Solid Queue's recurring tasks, run by the scheduler inside Puma.
-# Schedules without a time zone follow config.time_zone (UTC here), so
-# "every day at 1am" is 01:00 UTC, as it was under Solid Queue 0.6.
+# Schedules without a time zone follow config.time_zone (Asia/Almaty), so
+# this one names UTC: 01:00 UTC (06:00 in Almaty), as it has always run.
 default: &default
   # Recurring transactions that are due become real transactions.
   process_recurring_transactions:
     class: ProcessRecurringTransactionsJob
-    schedule: every day at 1am
+    schedule: every day at 1am UTC
 
 development:
   <<: *default
