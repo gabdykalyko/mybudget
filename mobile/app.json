@@ -32,6 +32,171 @@
               "scheme": "https",
               "host": "budget.hokage.dev",
               "pathPrefix": "/app"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/dashboard"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/transactions"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/transfers"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/accounts"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/categories"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/analytics"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/budgets"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/goals"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/recurring"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/settings"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/more"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/kk/dashboard"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/kk/transactions"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/kk/transfers"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/kk/accounts"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/kk/categories"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/kk/analytics"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/kk/budgets"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/kk/goals"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/kk/recurring"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/kk/settings"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/kk/more"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/en/dashboard"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/en/transactions"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/en/transfers"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/en/accounts"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/en/categories"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/en/analytics"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/en/budgets"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/en/goals"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/en/recurring"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/en/settings"
+            },
+            {
+              "scheme": "https",
+              "host": "budget.hokage.dev",
+              "pathPrefix": "/en/more"
             }
           ],
           "category": [

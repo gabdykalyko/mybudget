@@ -16,9 +16,9 @@ mobile/ Expo SDK 58 + Expo Router (iOS, Android, web under /app), TanStack
 ```
 
 Public pages (landing, privacy) are Rails ERB with Tailwind on the tokens.
-One image (root `Dockerfile`): `expo export` builds the app into `public/app`
-(served by `WebClient`), so the web build and the API share one origin;
-`/api/v1` is relative.
+One image (root `Dockerfile`): Rails only, no Node; the Expo app is built for
+the phones outside it. The old web build's `/app/*` addresses answer 301 with
+the site's page for the same screen.
 
 **ADR 0002 applies** (`hokage-ops`, accepted 15.12.2026, replaces ADR 0001's
 "the product in one Expo app, its web build under `/app`"): the whole website
@@ -29,8 +29,8 @@ Android only. Cookie session on the web, a JWT in `expo-secure-store` on the
 phone. What is on the site, in the app or both: `docs/surfaces.md`; a PR that
 changes a feature both have changes both sides or links a task for the other.
 The migration is under way (order in `docs/decisions.md`, "ADR 0002
-applies"): until a page exists on the site, its screen in the web build under
-`/app` keeps working.
+applies"): every screen of the old web build has its page on the site, and
+`/app` is no longer served; the app's own web target goes next.
 
 ## Where things live
 
@@ -46,8 +46,8 @@ applies"): until a page exists on the site, its screen in the web build under
 | Site analytics (server SVG charts), budgets, goals, recurring, settings | `AnalyticsController`, `ChartsHelper`, `BudgetsController`, `GoalsController`, `RecurringTransactionsController`, `SettingsController` |
 | What analytics count (site and API) | `Report` (and `Overview` for the home page) |
 | Texts the site shares with the app (generated: `node scripts/build-locales.mjs`) | `mobile/locales/*.json` → `api/config/locales/app.*.yml`; site-only in `site.*.yml` |
-| Old web client's addresses → `/app/...` (301) | `api/config/routes.rb` |
-| Universal links (`APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`) | `AppLinksController`, `mobile/app/+native-intent.tsx` |
+| The old web build's `/app/*` → the site's pages (301) | `api/lib/app_addresses.rb`, `api/config/routes.rb` |
+| Universal links: the site's pages after sign-in and `/app/*` (`APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`) | `AppLinksController` (+ `intentFilters` in `mobile/app.json`), `mobile/lib/links.ts` |
 | Daily reminder, home-screen shortcuts (phone only) | `mobile/lib/reminder.ts`, `mobile/lib/quickActions.ts` |
 | Recurring jobs | `api/config/recurring.yml` (recurring transactions daily at 01:00 UTC) |
 | Queue processes | `api/config/queue.yml`; run in Puma via `SOLID_QUEUE_IN_PUMA` |
@@ -97,8 +97,9 @@ inspect` shows the commit in the `org.opencontainers.image.revision` label;
 Memory: `mem_limit` 512m for `app`, 256m for `db` (in `docker-compose.yaml`).
 
 Env vars set in Coolify: `TELEGRAM_BOT_TOKEN`, `ALLOW_SIGNUP`, `SENTRY_DSN`.
-`EXPO_PUBLIC_SENTRY_DSN` is baked into the app's bundle at build time, so it
-is a GitHub Actions variable (Settings → Variables), not a Coolify one. Secrets come
+`EXPO_PUBLIC_SENTRY_DSN` is baked into the app's bundle at build time; the
+image no longer builds the app, so it belongs to the phone builds (EAS), not
+to Coolify or `image.yml`. Secrets come
 from Coolify's `SERVICE_*` magic variables.
 
 ## Rules

@@ -4,7 +4,7 @@ require "rails_helper"
 
 # The public pages Rails renders: the landing and the privacy policy. Russian
 # at the bare path, Kazakh under /kk, English under /en; the action opens the
-# app under /app. docs/decisions.md, "Public pages on Rails".
+# site after sign-in in the same language. docs/decisions.md, "Public pages on Rails".
 RSpec.describe "Public pages", type: :request do
   def page(path, headers: {})
     get path, headers: { "Accept" => "text/html" }.merge(headers)
@@ -16,7 +16,7 @@ RSpec.describe "Public pages", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq "text/html"
-      expect(response.body).to include('<html lang="ru">', "Куда уходят деньги", 'href="/app"', 'href="/privacy"')
+      expect(response.body).to include('<html lang="ru">', "Куда уходят деньги", 'href="/dashboard"', 'href="/privacy"')
       expect(response.body).to include('hreflang="kk" href="http://www.example.com/kk"',
                                        'hreflang="en" href="http://www.example.com/en"')
     end
@@ -25,13 +25,13 @@ RSpec.describe "Public pages", type: :request do
       page "/kk"
 
       expect(response.body).to include('<html lang="kk">', "Ақша қайда кететіні", 'href="/kk/privacy"')
-      expect(response.body).to include('href="/app?lng=kk"') # the app starts in Kazakh too
+      expect(response.body).to include('href="/kk/dashboard"') # the site after sign-in is in Kazakh too
     end
 
     it "is English under /en" do
       page "/en"
 
-      expect(response.body).to include('<html lang="en">', "See where your money goes", 'href="/app?lng=en"')
+      expect(response.body).to include('<html lang="en">', "See where your money goes", 'href="/en/dashboard"')
     end
 
     it "has no other language prefix" do

@@ -164,6 +164,33 @@ leaves to the project or a deviation from it, with the reason.
     other amount in the API; they went out as strings ("500000.0"). Nothing
     read them before these screens (the web build had no such screens).
 
+### The web build's /app answers 301 with the site's pages
+- **Decided 2026-12-15** (ADR 0002, mybudget step 6; `api/lib/app_addresses.rb`,
+  `api/config/routes.rb`, `AppLinksController`, `mobile/lib/links.ts`).
+- **Compared first**, screen by screen, the web build (`mobile/app/`) with
+  the site: every screen has its page, every action its form (the list is in
+  the PR). Only the daily reminder is not on the site; it was never in the
+  web build either (`lib/reminder.web.ts` does nothing).
+- **Picked**:
+  - **`/app/*` is a 301** to the page for the same screen: `/app` →
+    `/dashboard`, `/app/transaction/new` → `/transactions/new`, and so on.
+    The query stays (a new income stays an income); `?lng=kk` or `en` becomes
+    the locale prefix. An address the web build never had, its old bundles
+    too, goes to the dashboard. Rails no longer serves the build: `WebClient`
+    is gone, and the image has no Node stage and no `public/app`.
+  - **Links the phone claims** are the site's pages after sign-in, in each
+    language (`/transactions`, `/kk/goals/*`), plus `/app` and `/app/*` for
+    links already sent. Not the landing, the policy or `/login`: a sign-in on
+    the site has to finish in the browser that began it. iOS reads the list
+    from `AppLinksController::PATHS`, Android from `intentFilters` in
+    `mobile/app.json`; a spec keeps the two the same. The app opens each at
+    its own screen; a form for one record opens its list.
+  - **The landing's "open the app"** goes to `/dashboard` in the page's
+    language: a visitor signs in first; a phone with the app opens the app.
+  - **`EXPO_PUBLIC_SENTRY_DSN`** is no longer a build argument of the image
+    (`image.yml`): nothing in it is built by Expo. The phone builds take it
+    from EAS.
+
 ### ADR 0001 applies: public pages on Rails, the product in one Expo app
 - **Replaced by ADR 0002 in hokage-ops** (2026-12-15) in the part "the product
   after sign-in is one Expo app, built for the web under `/app`". The public
@@ -285,7 +312,8 @@ leaves to the project or a deviation from it, with the reason.
 ### The app's web build under /app, served by Rails
 - **Replaced by ADR 0002 in hokage-ops** (2026-12-15): the site is Rails, the
   web build and `/app` go once the site has every screen (see "ADR 0002
-  applies").
+  applies"). Done in step 6: see "The web build's /app answers 301 with the
+  site's pages".
 - **Decided 2026-12-15** (ADR 0001; `Dockerfile`, `api/lib/middleware/web_client.rb`).
 - **Picked**: the image exports the Expo app for the web (`expo export`,
   `web.output: "single"`, base `/app`) into `public/app`; Rails serves it from

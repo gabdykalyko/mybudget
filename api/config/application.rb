@@ -18,8 +18,6 @@ require "action_view/railtie"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
-require_relative "../lib/middleware/web_client"
-
 module Api
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
@@ -28,7 +26,7 @@ module Api
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w[assets middleware tasks])
+    config.autoload_lib(ignore: %w[assets tasks])
 
     # Configuration for the application, engines, and railties goes here.
     #
@@ -65,14 +63,5 @@ module Api
 
     # Use Solid Queue for background job processing
     config.active_job.queue_adapter = :solid_queue
-
-    # The Docker image puts the Expo app's web build in public/app and this
-    # process serves it under /app (lib/middleware/web_client.rb). Ahead of
-    # the static server, so index.html goes out with no-cache rather than as
-    # a plain file. Never in tests, so a build left in public/app on a
-    # developer's machine changes nothing there.
-    if !Rails.env.test? && WebClient.installable?(Rails.root.join("public"))
-      config.middleware.insert_before 0, WebClient, root: Rails.root.join("public")
-    end
   end
 end

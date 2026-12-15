@@ -92,4 +92,9 @@ Rails.application.routes.draw do
   # The old React client's addresses (web/src/App.tsx until December 2026)
   # are all site pages now: /login, /register (301 to /login), /dashboard,
   # /transactions, /accounts, /categories, /analytics, /settings.
+
+  # The Expo app's web build (/app, until ADR 0002): each of its addresses
+  # answers 301 with the site's page for the same screen (lib/app_addresses.rb).
+  get "app(/*rest)", format: false,
+                     to: redirect(status: 301) { |params, request| AppAddresses.site_path(params[:rest], request.query_string) }
 end
