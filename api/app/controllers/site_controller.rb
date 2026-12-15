@@ -15,7 +15,7 @@ class SiteController < ActionController::Base
   before_action :require_sign_in
   after_action :keep_out_of_search
 
-  helper_method :current_user
+  helper_method :current_user, :return_to
 
   private
 
@@ -29,6 +29,32 @@ class SiteController < ActionController::Base
 
     # Back to the page asked for; a form sent while signed out starts over.
     redirect_to login_path(return_to: (request.fullpath if request.request_method.in?(%w[GET HEAD])))
+  end
+
+  # A page of this site to go back to (?return_to=, a form's hidden field),
+  # else the fallback. Never another host ("//evil", "https://evil"): an open
+  # redirect is a phishing aid.
+  def local_path(value, fallback)
+    path = value.to_s
+    return fallback unless path.start_with?("/") && !path.start_with?("//") && !path.include?("\\")
+
+    path
+  end
+
+  # Where a form goes once it is done: back to the page it was opened from.
+  def return_to(fallback = nil)
+    local_path(params[:return_to], fallback)
+  end
+
+  # "12 500,50" as people type it (spaces, a comma) → "12500.50" for the model.
+  def amount_param(value)
+    value.to_s.gsub(/[[:space:]]/, "").tr(",", ".").presence
+  end
+
+  # An enum's value from a form: one of the names, or the default. A name the
+  # model does not know would raise, so it never reaches it.
+  def enum_param(value, names, default)
+    names.include?(value.to_s) ? value.to_s : default
   end
 
   # Nobody's money belongs in a search index, signed in or not.

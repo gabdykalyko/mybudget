@@ -21,7 +21,7 @@
             <%= data_icon(category&.icon, category&.color, size: 36) %>
             <div class="min-w-0">
               <% if editable %>
-                <a href="<%= editable.call(transaction) %>" class="block truncate font-medium no-underline after:absolute after:inset-0 lg:after:content-none"><%= category&.name || t("app.common.noCategory") %></a>
+                <a href="<%= editable.call(transaction) %>" data-turbo-frame="_top" class="block truncate font-medium no-underline after:absolute after:inset-0 lg:after:content-none"><%= category&.name || t("app.common.noCategory") %></a>
               <% else %>
                 <p class="m-0 truncate font-medium"><%= category&.name || t("app.common.noCategory") %></p>
               <% end %>

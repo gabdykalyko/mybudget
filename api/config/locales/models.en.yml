@@ -1,0 +1,17 @@
+# What a model says when it refuses a record. English is what the API sends
+# (its locale is the default), so these keep the API's words; the site shows
+# models.ru.yml and models.kk.yml by its page's language.
+en:
+  activerecord:
+    errors:
+      messages:
+        hex_color: "must be a valid hex color"
+        not_owned: "must belong to the same user"
+        not_users: "must belong to the user"
+        same_account: "must be different from source account"
+        exceeds_balance: "exceeds available balance in source account"
+        budget_taken: "already has a budget"
+        other_type: "must be the same type (expense/income)"
+        nested: "cannot be a subcategory (only one level deep allowed)"
+        itself: "cannot be itself"
+        has_transactions: "has operations"

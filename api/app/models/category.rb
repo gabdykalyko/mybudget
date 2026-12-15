@@ -16,11 +16,16 @@ class Category < ApplicationRecord
 
   # Validations
   validates :name, presence: true, length: { maximum: 50 }
-  validates :color, presence: true, format: { with: /\A#[0-9A-Fa-f]{6}\z/, message: "must be a valid hex color" }
+  validates :color, presence: true, format: { with: /\A#[0-9A-Fa-f]{6}\z/, message: :hex_color }
   validates :icon, presence: true
   validate :parent_must_be_same_type
   validate :parent_cannot_have_parent
   validate :cannot_be_own_parent
+
+  # A category that operations point at stays, and so does one whose
+  # subcategory they point at (deleting the parent would take it along). The
+  # site and the API both ask this, through destroy.
+  before_destroy :keep_while_used, prepend: true
 
   # Scopes
   scope :default_categories, -> { where(is_default: true) }
@@ -31,13 +36,24 @@ class Category < ApplicationRecord
   scope :top_level, -> { where(parent_id: nil) }
   scope :subcategories_of, ->(parent_id) { where(parent_id: parent_id) }
 
+  def used?
+    Transaction.where(category_id: [ id, *subcategories.ids ]).exists?
+  end
+
   private
+
+  def keep_while_used
+    return unless used?
+
+    errors.add(:base, :has_transactions)
+    throw :abort
+  end
 
   def parent_must_be_same_type
     return unless parent.present?
 
     if category_type != parent.category_type
-      errors.add(:parent, "must be the same type (expense/income)")
+      errors.add(:parent, :other_type)
     end
   end
 
@@ -45,7 +61,7 @@ class Category < ApplicationRecord
     return unless parent.present?
 
     if parent.parent_id.present?
-      errors.add(:parent, "cannot be a subcategory (only one level deep allowed)")
+      errors.add(:parent, :nested)
     end
   end
 
@@ -53,7 +69,7 @@ class Category < ApplicationRecord
     return unless parent_id.present?
 
     if parent_id == id
-      errors.add(:parent, "cannot be itself")
+      errors.add(:parent, :itself)
     end
   end
 

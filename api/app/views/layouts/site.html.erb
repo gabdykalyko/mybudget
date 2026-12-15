@@ -44,12 +44,22 @@
 
     <div class="min-w-0">
       <header class="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-line bg-bg/95 px-4 backdrop-blur lg:hidden">
-        <h1 class="m-0 truncate text-xl font-bold"><%= yield(:title) %></h1>
+        <div class="flex min-w-0 items-center gap-1">
+          <% if content_for?(:back) %>
+            <a href="<%= yield(:back) %>" class="-ml-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-text no-underline hover:bg-surface2" aria-label="<%= t("app.common.back") %>"><%= icon("chevron-left", size: 22) %></a>
+          <% end %>
+          <h1 class="m-0 truncate text-xl font-bold"><%= yield(:title) %></h1>
+        </div>
         <div class="flex items-center gap-1"><%= yield(:phone_actions) %></div>
       </header>
       <main class="mx-auto w-full max-w-6xl px-4 pt-4 pb-28 lg:px-8 lg:pt-8 lg:pb-12">
         <div class="mb-6 hidden items-center justify-between gap-4 lg:flex">
-          <h1 class="m-0 text-2xl font-bold"><%= yield(:title) %></h1>
+          <div class="flex min-w-0 items-center gap-2">
+            <% if content_for?(:back) %>
+              <a href="<%= yield(:back) %>" class="-ml-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-muted no-underline hover:bg-surface2 hover:text-text" aria-label="<%= t("app.common.back") %>"><%= icon("chevron-left", size: 22) %></a>
+            <% end %>
+            <h1 class="m-0 truncate text-2xl font-bold"><%= yield(:title) %></h1>
+          </div>
           <div class="flex items-center gap-2"><%= yield(:actions) %></div>
         </div>
         <%= yield %>

@@ -70,16 +70,19 @@ Rails.application.routes.draw do
     get "register", to: redirect(status: 301) { |params, _request| params[:locale] ? "/#{params[:locale]}/login" : "/login" }
     get "dashboard", to: "dashboards#show", as: :dashboard
     get "more", to: "more#show", as: :more
+    # Listed in full: an API-only app leaves out new and edit by default.
+    resources :transactions, only: %i[index new create edit update destroy]
+    resources :transfers, only: %i[new create]
+    resources :accounts, only: %i[index new create edit update destroy]
+    resources :categories, only: %i[index new create edit update destroy]
   end
 
   # The old React client's addresses (web/src/App.tsx until December 2026)
   # that the site has no page for yet open the same screen in the app's web
   # build, so bookmarks and links people kept still work. The query string
-  # goes along (/transactions/new?type=income). Each goes as its site page
-  # arrives (ADR 0002).
+  # goes along. Each goes as its site page arrives (ADR 0002); /transactions,
+  # /transactions/new, /accounts and /categories are site pages now.
   {
-    "transactions" => "transactions", "transactions/new" => "transaction/new",
-    "accounts" => "accounts", "categories" => "categories",
     "analytics" => "analytics", "settings" => "settings"
   }.each do |old, screen|
     get old, to: redirect(status: 301) { |_params, request|

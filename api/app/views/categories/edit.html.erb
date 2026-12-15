@@ -1,0 +1,24 @@
+<% content_for :title, @category.is_default? ? @category.name : t("app.categories.editCategory") %>
+<% content_for :section, :categories %>
+<% content_for :back, categories_path(type: ("income" if @category.income?)) %>
+
+<div class="max-w-xl rounded-lg border border-line bg-surface p-4 lg:p-6">
+  <% if @category.is_default? %>
+    <div class="flex items-center gap-3">
+      <%= data_icon(@category.icon, @category.color) %>
+      <p class="m-0 text-sm text-muted"><%= t("app.categories.defaultHint") %></p>
+    </div>
+  <% else %>
+    <%= render "categories/form", category: @category %>
+  <% end %>
+</div>
+
+<div class="mt-4 flex max-w-xl flex-col gap-3 sm:flex-row">
+  <% if @category.parent_id.nil? %>
+    <a href="<%= new_category_path(parent_id: @category.id) %>" class="<%= FormsHelper::BUTTON_OUTLINE %>"><%= icon("plus", size: 16) %><%= t("app.categories.addSubcategory") %></a>
+  <% end %>
+  <%= button_to category_path(@category), method: :delete, class: "#{FormsHelper::BUTTON_DANGER} w-full sm:w-auto",
+        form: { data: { turbo_confirm: t("app.categories.deleteConfirm") } } do %>
+    <%= icon("trash-2", size: 16) %><%= t("app.common.delete") %>
+  <% end %>
+</div>

@@ -5,3 +5,8 @@ en:
       label: "Sections"
     sessions:
       signed_out: "You have signed out"
+    pager:
+      label: "Pages"
+      previous: "Previous"
+      next: "Next"
+      page: "Page %{page}"

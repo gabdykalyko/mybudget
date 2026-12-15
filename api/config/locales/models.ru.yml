@@ -1,0 +1,85 @@
+# What a model says when it refuses a record, on the site's Russian pages
+# (models.en.yml says why English differs). spec/i18n_pages_spec.rb keeps
+# Kazakh in step.
+ru:
+  errors:
+    format: "%{attribute}: %{message}"
+    messages:
+      blank: "заполните это поле"
+      required: "выберите значение"
+      present: "должно быть пустым"
+      invalid: "неверное значение"
+      inclusion: "нет в списке"
+      taken: "уже занято"
+      too_long: "слишком длинно (не больше %{count} символов)"
+      not_a_number: "введите число"
+      greater_than: "должно быть больше %{count}"
+      greater_than_or_equal_to: "должно быть не меньше %{count}"
+  activerecord:
+    errors:
+      messages:
+        hex_color: "выберите цвет"
+        not_owned: "выберите из своих"
+        not_users: "выберите из своих счетов"
+        same_account: "счета должны быть разными"
+        exceeds_balance: "на счёте недостаточно средств"
+        budget_taken: "для этой категории бюджет уже есть"
+        other_type: "должна быть того же типа (расходы или доходы)"
+        nested: "подкатегория не может быть родительской"
+        itself: "категория не может быть родителем самой себе"
+        has_transactions: "в этой категории есть операции, её нельзя удалить"
+    attributes:
+      transaction:
+        amount: "Сумма"
+        category: "Категория"
+        account: "Счёт"
+        transaction_date: "Дата"
+        description: "Описание"
+        cashback_amount: "Кэшбэк"
+        transaction_type: "Тип"
+        currency: "Валюта"
+      account:
+        name: "Название"
+        balance: "Баланс"
+        account_type: "Тип счёта"
+        color: "Цвет"
+        icon: "Иконка"
+        currency: "Валюта"
+      category:
+        name: "Название"
+        color: "Цвет"
+        icon: "Иконка"
+        parent: "Родительская категория"
+        category_type: "Тип"
+        base: "Категория"
+      transfer:
+        amount: "Сумма"
+        from_account: "Со счёта"
+        to_account: "На счёт"
+        transfer_date: "Дата"
+        description: "Описание"
+        currency: "Валюта"
+      budget:
+        category: "Категория"
+        amount: "Сумма"
+        period: "Период"
+        start_date: "Начало"
+        currency: "Валюта"
+      goal:
+        name: "Название"
+        target_amount: "Сколько нужно"
+        current_amount: "Накоплено"
+        deadline: "Срок"
+        color: "Цвет"
+        currency: "Валюта"
+      recurring_transaction:
+        amount: "Сумма"
+        category: "Категория"
+        account: "Счёт"
+        frequency: "Как часто"
+        next_date: "Следующая дата"
+        description: "Описание"
+        transaction_type: "Тип"
+        currency: "Валюта"
+      user:
+        name: "Имя"

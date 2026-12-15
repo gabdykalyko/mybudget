@@ -1,0 +1,52 @@
+<% content_for :title, t("app.accounts.title") %>
+<% content_for :section, :accounts %>
+<% content_for :actions do %>
+  <% if @accounts.size > 1 %>
+    <a href="<%= new_transfer_path %>" class="<%= FormsHelper::BUTTON_OUTLINE %> text-sm"><%= icon("arrow-left-right", size: 16) %><%= t("app.accounts.transfer") %></a>
+  <% end %>
+  <a href="<%= new_account_path %>" class="<%= FormsHelper::BUTTON_PRIMARY %> text-sm"><%= icon("plus", size: 16) %><%= t("app.accounts.newAccount") %></a>
+<% end %>
+<% content_for :phone_actions do %>
+  <a href="<%= new_account_path %>" class="inline-flex size-10 items-center justify-center rounded-md text-accent no-underline hover:bg-surface2" aria-label="<%= t("app.accounts.newAccount") %>"><%= icon("plus", size: 24) %></a>
+<% end %>
+
+<% total = @accounts.sum(&:balance) %>
+<div class="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
+  <section class="rounded-lg bg-primary p-5 text-primary-ink" aria-label="<%= t("app.accounts.totalBalance") %>">
+    <p class="m-0 text-sm opacity-75"><%= t("app.accounts.totalBalance") %></p>
+    <p class="m-0 mt-1 truncate text-3xl font-bold"><%= money(total) %></p>
+    <div class="mt-3 flex items-center justify-between gap-3">
+      <p class="m-0 text-sm opacity-75"><%= t("app.accounts.accountsCount", count: @accounts.size) %></p>
+      <% if @accounts.size > 1 %>
+        <a href="<%= new_transfer_path %>" class="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-primary-ink/30 px-3 text-sm font-semibold text-primary-ink no-underline hover:bg-primary-ink/10 lg:hidden"><%= icon("arrow-left-right", size: 16) %><%= t("app.accounts.transfer") %></a>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="overflow-hidden rounded-lg border border-line bg-surface" aria-label="<%= t("app.accounts.title") %>">
+    <% if @accounts.empty? %>
+      <div class="flex flex-col items-center gap-2 px-4 pt-8 pb-10 text-center">
+        <span class="text-muted"><%= icon("credit-card", size: 28) %></span>
+        <p class="m-0 font-semibold"><%= t("app.accounts.noAccounts") %></p>
+        <p class="m-0 max-w-xs text-sm text-muted"><%= t("app.accounts.addFirst") %></p>
+        <a href="<%= new_account_path %>" class="<%= FormsHelper::BUTTON_PRIMARY %> mt-2 min-h-10 text-sm"><%= icon("plus", size: 16) %><%= t("app.common.add") %></a>
+      </div>
+    <% else %>
+      <ul class="m-0 list-none divide-y divide-line p-0">
+        <% @accounts.each do |account| %>
+          <li id="<%= dom_id(account) %>">
+            <a href="<%= edit_account_path(account) %>" class="flex min-h-16 items-center gap-3 px-4 py-3 text-text no-underline hover:bg-surface2">
+              <%= data_icon(account_type_icon(account.account_type), account.color) %>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-medium"><%= account.name %></span>
+                <span class="block text-sm text-muted"><%= t("app.accounts.types.#{account.account_type}") %></span>
+              </span>
+              <span class="shrink-0 font-semibold whitespace-nowrap <%= "text-expense" if account.balance.negative? %>"><%= money(account.balance) %></span>
+              <span class="hidden text-muted lg:inline"><%= icon("chevron-right", size: 18) %></span>
+            </a>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</div>

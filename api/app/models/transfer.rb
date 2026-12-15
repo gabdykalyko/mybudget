@@ -29,25 +29,27 @@ class Transfer < ApplicationRecord
     return unless from_account_id.present? && to_account_id.present?
 
     if from_account_id == to_account_id
-      errors.add(:to_account, "must be different from source account")
+      errors.add(:to_account, :same_account)
     end
   end
 
   def accounts_belong_to_user
     if from_account_id.present? && from_account&.user_id != user_id
-      errors.add(:from_account, "must belong to the user")
+      errors.add(:from_account, :not_users)
     end
 
     if to_account_id.present? && to_account&.user_id != user_id
-      errors.add(:to_account, "must belong to the user")
+      errors.add(:to_account, :not_users)
     end
   end
 
+  # Only against the person's own account: someone else's balance is not
+  # compared with anything (the answer would tell it).
   def sufficient_balance
-    return unless from_account_id.present? && amount.present?
+    return unless from_account_id.present? && amount.present? && from_account&.user_id == user_id
 
     if from_account && from_account.balance < amount
-      errors.add(:amount, "exceeds available balance in source account")
+      errors.add(:amount, :exceeds_balance)
     end
   end
 

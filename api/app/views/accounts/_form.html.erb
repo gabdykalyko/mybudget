@@ -1,0 +1,34 @@
+<%# The app's account sheet: name, type, balance (the starting one for a new
+    account), colour. %>
+<% editing = account.persisted? %>
+<%= form_with model: account, class: "flex flex-col gap-5", data: { controller: "preview" } do |f| %>
+  <%= form_errors(account, shown: %i[name account_type balance color]) %>
+
+  <%= field(account, :name, label: t("app.accounts.name")) do |invalid| %>
+    <%= f.text_field :name, maxlength: 50, required: true, autofocus: !editing, autocomplete: "off", class: FormsHelper::INPUT, "aria-invalid": invalid %>
+  <% end %>
+
+  <%= choice_field(account, :account_type, legend: t("app.accounts.type")) do %>
+    <div class="grid grid-cols-2 gap-2">
+      <% AccountsController::TYPES.each do |type| %>
+        <label class="flex min-h-12 cursor-pointer items-center gap-2 rounded-[10px] border border-line px-3 text-sm font-medium has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+          <%= f.radio_button :account_type, type, class: "sr-only" %>
+          <span class="inline-flex size-7 items-center justify-center rounded-full bg-surface2 text-muted"><%= icon(account_type_icon(type), size: 16) %></span>
+          <%= t("app.accounts.types.#{type}") %>
+        </label>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= field(account, :balance, label: "#{editing ? t("app.accounts.balance") : t("app.accounts.initialBalance")}, ₸") do |invalid| %>
+    <%= f.text_field :balance, value: amount_value(account.balance_before_type_cast), inputmode: "decimal", autocomplete: "off", placeholder: "0",
+          class: FormsHelper::INPUT, "aria-invalid": invalid %>
+  <% end %>
+
+  <%= choice_field(account, :color, legend: t("app.accounts.color")) { color_picker(f, :color) } %>
+
+  <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <a href="<%= accounts_path %>" class="<%= FormsHelper::BUTTON_OUTLINE %>"><%= t("app.common.cancel") %></a>
+    <button type="submit" class="<%= FormsHelper::BUTTON_PRIMARY %>"><%= t("app.common.save") %></button>
+  </div>
+<% end %>

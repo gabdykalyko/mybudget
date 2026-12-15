@@ -1,0 +1,32 @@
+<%# The app's category sheet: name, parent (a new one only), colour, icon,
+    and how it will look. %>
+<% editing = category.persisted? %>
+<%= form_with model: category, class: "flex flex-col gap-5", data: { controller: "preview" } do |f| %>
+  <%= form_errors(category, shown: %i[name parent parent_id color icon]) %>
+  <% unless editing %><%= f.hidden_field :category_type %><% end %>
+
+  <%= field(category, :name, label: t("app.categories.name")) do |invalid| %>
+    <%= f.text_field :name, maxlength: 50, required: true, autofocus: !editing, autocomplete: "off", class: FormsHelper::INPUT,
+          "aria-invalid": invalid, data: { action: "input->preview#name" } %>
+  <% end %>
+
+  <% unless editing %>
+    <%= field(category, :parent_id, label: t("app.categories.parentCategory")) do |invalid| %>
+      <%= f.select :parent_id, @parents.fetch(category.category_type, []).map { |p| [ p.name, p.id ] }, { include_blank: t("app.categories.noParent") },
+            class: FormsHelper::INPUT, "aria-invalid": invalid %>
+    <% end %>
+  <% end %>
+
+  <%= choice_field(category, :color, legend: t("app.categories.color")) { color_picker(f, :color) } %>
+  <%= choice_field(category, :icon, legend: t("app.categories.icon")) { icon_picker(f, :icon) } %>
+
+  <div class="flex items-center gap-3 rounded-[10px] border border-line p-3">
+    <%= content_tag(:span, data: { preview_target: "badge" }, class: "inline-flex") { data_icon(category.icon, category.color) } %>
+    <span class="font-medium" data-preview-target="name" data-placeholder="<%= t("app.categories.name") %>"><%= category.name.presence || t("app.categories.name") %></span>
+  </div>
+
+  <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <a href="<%= categories_path(type: ("income" if category.income?)) %>" class="<%= FormsHelper::BUTTON_OUTLINE %>"><%= t("app.common.cancel") %></a>
+    <button type="submit" class="<%= FormsHelper::BUTTON_PRIMARY %>"><%= t("app.common.save") %></button>
+  </div>
+<% end %>

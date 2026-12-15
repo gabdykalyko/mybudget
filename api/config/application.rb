@@ -35,7 +35,10 @@ module Api
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # People keep their money in Kazakhstan: "today", "this month" and a new
+    # operation's date are Almaty's (STANDARDS §1). Timestamps stay UTC in
+    # the database.
+    config.time_zone = "Asia/Almaty"
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Only loads a smaller set of middleware suitable for API only apps.

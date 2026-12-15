@@ -1,0 +1,7 @@
+<% content_for :title, t("app.transactions.new") %>
+<% content_for :section, :transactions %>
+<% content_for :back, return_to(transactions_path) %>
+
+<div class="max-w-xl rounded-lg border border-line bg-surface p-4 lg:p-6">
+  <%= render "transactions/form", transaction: @transaction %>
+</div>

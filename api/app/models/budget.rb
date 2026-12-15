@@ -15,7 +15,7 @@ class Budget < ApplicationRecord
   validates :currency, presence: true, inclusion: { in: %w[KZT] }
   validates :period, presence: true
   validates :start_date, presence: true
-  validates :category_id, uniqueness: { scope: :user_id, message: "already has a budget" }
+  validates :category_id, uniqueness: { scope: :user_id, message: :budget_taken }
 
   # Scopes
   scope :active, -> { where("start_date <= ?", Date.current) }

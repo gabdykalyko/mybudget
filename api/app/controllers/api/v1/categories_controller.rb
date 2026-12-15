@@ -38,11 +38,10 @@ module Api
       end
 
       def destroy
-        if @category.transactions.exists?
-          render json: { error: "Cannot delete category with existing transactions" }, status: :unprocessable_content
-        else
-          @category.destroy
+        if @category.destroy
           head :no_content
+        else
+          render json: { error: "Cannot delete category with existing transactions" }, status: :unprocessable_content
         end
       end
 

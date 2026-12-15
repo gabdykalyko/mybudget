@@ -173,8 +173,10 @@ jobs:
           turbo=$(grep -oE '/assets/turbo\.min-[^"]+\.js' /tmp/login.html | head -1)
           [ -n "$turbo" ] || { echo "::error::no Turbo in the import map"; exit 1; }
           curl -fsS "${https[@]}" -o /dev/null "http://localhost:3000$turbo"
+          # The old client's /transactions/new is the site's form now: sign in
+          # first, then back to it with its query.
           curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "${https[@]}" 'http://localhost:3000/transactions/new?type=income' \
-            | grep -q '^301 .*/app/transaction/new?type=income$' || { echo "::error::/transactions/new does not open the app"; exit 1; }
+            | grep -q '^302 .*/login?return_to=%2Ftransactions%2Fnew%3Ftype%3Dincome$' || { echo "::error::/transactions/new does not ask to sign in"; exit 1; }
 
       - name: The container's log
         if: failure()

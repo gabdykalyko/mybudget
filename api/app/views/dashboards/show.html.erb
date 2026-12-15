@@ -28,7 +28,7 @@
   <section class="overflow-hidden rounded-lg border border-line bg-surface" aria-labelledby="recent-title">
     <div class="flex items-center justify-between gap-3 px-4 pt-4 pb-2">
       <h2 id="recent-title" class="m-0 text-lg font-semibold"><%= t("app.dashboard.recentTransactions") %></h2>
-      <a href="<%= site_sections.find { |s| s[:key] == :transactions }[:path] %>" class="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-accent no-underline"><%= t("app.dashboard.seeAll") %><%= icon("chevron-right", size: 16) %></a>
+      <a href="<%= transactions_path %>" class="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-accent no-underline"><%= t("app.dashboard.seeAll") %><%= icon("chevron-right", size: 16) %></a>
     </div>
     <% if @recent.empty? %>
       <div class="flex flex-col items-center gap-1 px-4 pt-6 pb-10 text-center">
@@ -37,24 +37,26 @@
         <p class="m-0 text-sm text-muted"><%= t("app.dashboard.addFirst") %></p>
       </div>
     <% else %>
-      <%= render "transactions/table", transactions: @recent %>
+      <%= render "transactions/table", transactions: @recent, editable: ->(transaction) { edit_transaction_path(transaction, return_to: request.fullpath) } %>
     <% end %>
   </section>
 
   <section class="h-fit rounded-lg border border-line bg-surface" aria-labelledby="accounts-title">
     <div class="flex items-center justify-between gap-3 px-4 pt-4 pb-2">
       <h2 id="accounts-title" class="m-0 text-lg font-semibold"><%= t("app.nav.accounts") %></h2>
-      <a href="<%= site_sections.find { |s| s[:key] == :accounts }[:path] %>" class="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-accent no-underline"><%= t("app.dashboard.seeAll") %><%= icon("chevron-right", size: 16) %></a>
+      <a href="<%= accounts_path %>" class="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-accent no-underline"><%= t("app.dashboard.seeAll") %><%= icon("chevron-right", size: 16) %></a>
     </div>
     <ul class="m-0 list-none p-0 pb-2">
       <% @accounts.each do |account| %>
-        <li class="flex items-center gap-3 px-4 py-2.5">
+        <li>
+          <a href="<%= edit_account_path(account) %>" class="flex items-center gap-3 px-4 py-2.5 text-text no-underline hover:bg-surface2">
           <%= data_icon(account_type_icon(account.account_type), account.color, size: 32) %>
           <div class="min-w-0 flex-1">
             <p class="m-0 truncate font-medium"><%= account.name %></p>
             <p class="m-0 text-xs text-muted"><%= t("app.accounts.types.#{account.account_type}") %></p>
           </div>
           <span class="font-semibold whitespace-nowrap <%= "text-expense" if account.balance.negative? %>"><%= money(account.balance) %></span>
+          </a>
         </li>
       <% end %>
     </ul>

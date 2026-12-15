@@ -1,0 +1,84 @@
+# What a model says when it refuses a record, on the site's Kazakh pages
+# (see models.ru.yml).
+kk:
+  errors:
+    format: "%{attribute}: %{message}"
+    messages:
+      blank: "бұл өрісті толтырыңыз"
+      required: "мәнді таңдаңыз"
+      present: "бос болуы керек"
+      invalid: "қате мән"
+      inclusion: "тізімде жоқ"
+      taken: "бұрыннан бар"
+      too_long: "тым ұзын (%{count} таңбадан аспасын)"
+      not_a_number: "сан енгізіңіз"
+      greater_than: "%{count}-ден көп болуы керек"
+      greater_than_or_equal_to: "%{count}-ден кем болмауы керек"
+  activerecord:
+    errors:
+      messages:
+        hex_color: "түсті таңдаңыз"
+        not_owned: "өзіңіздікін таңдаңыз"
+        not_users: "өз шоттарыңыздан таңдаңыз"
+        same_account: "шоттар әртүрлі болуы керек"
+        exceeds_balance: "шотта қаражат жеткіліксіз"
+        budget_taken: "бұл санатқа бюджет бұрыннан бар"
+        other_type: "сол түрде болуы керек (шығыс не кіріс)"
+        nested: "ішкі санат негізгі бола алмайды"
+        itself: "санат өзіне-өзі негізгі бола алмайды"
+        has_transactions: "бұл санатта операциялар бар, оны жоюға болмайды"
+    attributes:
+      transaction:
+        amount: "Сома"
+        category: "Санат"
+        account: "Шот"
+        transaction_date: "Күні"
+        description: "Сипаттама"
+        cashback_amount: "Кэшбэк"
+        transaction_type: "Түрі"
+        currency: "Валюта"
+      account:
+        name: "Атауы"
+        balance: "Баланс"
+        account_type: "Шот түрі"
+        color: "Түс"
+        icon: "Белгіше"
+        currency: "Валюта"
+      category:
+        name: "Атауы"
+        color: "Түс"
+        icon: "Белгіше"
+        parent: "Ата-аналық санат"
+        category_type: "Түрі"
+        base: "Санат"
+      transfer:
+        amount: "Сома"
+        from_account: "Қай шоттан"
+        to_account: "Қай шотқа"
+        transfer_date: "Күні"
+        description: "Сипаттама"
+        currency: "Валюта"
+      budget:
+        category: "Санат"
+        amount: "Сома"
+        period: "Кезең"
+        start_date: "Басталуы"
+        currency: "Валюта"
+      goal:
+        name: "Атауы"
+        target_amount: "Қажет сома"
+        current_amount: "Жиналды"
+        deadline: "Мерзімі"
+        color: "Түс"
+        currency: "Валюта"
+      recurring_transaction:
+        amount: "Сома"
+        category: "Санат"
+        account: "Шот"
+        frequency: "Жиілігі"
+        next_date: "Келесі күні"
+        description: "Сипаттама"
+        transaction_type: "Түрі"
+        currency: "Валюта"
+      user:
+        name: "Аты"

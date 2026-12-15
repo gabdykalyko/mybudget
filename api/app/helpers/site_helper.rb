@@ -8,10 +8,10 @@ module SiteHelper
   def site_sections
     [
       { key: :dashboard, icon: "home", path: dashboard_path },
-      { key: :transactions, icon: "list", path: app_screen_path("transactions") },
-      { key: :accounts, icon: "credit-card", path: app_screen_path("accounts") },
+      { key: :transactions, icon: "list", path: transactions_path },
+      { key: :accounts, icon: "credit-card", path: accounts_path },
       { key: :analytics, icon: "pie-chart", path: app_screen_path("analytics") },
-      { key: :categories, icon: "tag", path: app_screen_path("categories") },
+      { key: :categories, icon: "tag", path: categories_path },
       { key: :settings, icon: "settings", path: app_screen_path("settings") }
     ]
   end
@@ -22,8 +22,10 @@ module SiteHelper
     [ sections[:dashboard], sections[:transactions], :new, sections[:analytics], { key: :more, icon: "ellipsis", path: more_path } ]
   end
 
+  # A new operation. Opened from the home page, it comes back there; from
+  # anywhere else, to the operations list.
   def new_transaction_path_for(type = nil)
-    app_screen_path("transaction/new", type: type)
+    new_transaction_path(type: type, return_to: (request.fullpath if controller_name == "dashboards"))
   end
 
   # The app's web build in the page's language (mobile/lib/language.web.ts

@@ -40,7 +40,7 @@ class Transaction < ApplicationRecord
     return unless category_id.present? && user_id.present?
 
     unless category && category.user_id == user_id
-      errors.add(:category, "must belong to the same user")
+      errors.add(:category, :not_owned)
     end
   end
 

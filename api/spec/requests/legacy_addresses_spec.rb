@@ -16,11 +16,21 @@ RSpec.describe "The old web client's addresses", type: :request do
     expect(response.location).to eq "http://www.example.com/login"
   end
 
+  it "opens the site's own pages for operations, accounts and categories (sign-in first)" do
+    %w[/transactions /transactions/new /accounts /categories].each do |path|
+      get path, headers: { "Accept" => "text/html" }
+
+      expect(response).to redirect_to("/login?return_to=#{CGI.escape(path)}")
+    end
+  end
+
+  it "keeps the query string, so a new income stays an income" do
+    get "/transactions/new?type=income", headers: { "Accept" => "text/html" }
+
+    expect(response).to redirect_to("/login?return_to=#{CGI.escape("/transactions/new?type=income")}")
+  end
+
   {
-    "/transactions" => "/app/transactions",
-    "/transactions/new" => "/app/transaction/new",
-    "/accounts" => "/app/accounts",
-    "/categories" => "/app/categories",
     "/analytics" => "/app/analytics",
     "/settings" => "/app/settings"
   }.each do |old, screen|
@@ -32,10 +42,10 @@ RSpec.describe "The old web client's addresses", type: :request do
     end
   end
 
-  it "keeps the query string, so a new income stays an income" do
-    get "/transactions/new?type=income"
+  it "keeps the query string on the way to the app" do
+    get "/analytics?x=1"
 
-    expect(response.location).to eq "http://www.example.com/app/transaction/new?type=income"
+    expect(response.location).to eq "http://www.example.com/app/analytics?x=1"
   end
 
   it "leaves the public pages and the API alone" do

@@ -4,6 +4,7 @@
 //   api/app/assets/tailwind/tokens.css  CSS custom properties, light and dark by
 //                                       the system setting, for the public pages
 //   mobile/lib/tokens.ts                a typed object for StyleSheet, light and dark
+//   api/config/swatches.yml             the colours a person picks, for the site's forms
 // The Docker build copies each project on its own, so the outputs are
 // committed; CI runs `--check` to fail when one is out of date.
 //
@@ -72,7 +73,13 @@ export const space = ${JSON.stringify(tokens.space, null, 2)} as const
 export const typeScale = ${JSON.stringify(tokens.type, null, 2)} as const
 `
 
+const yml = `# ${banner}
+# The colours a person picks for a category, an account or a goal (stored as hex).
+${tokens.swatch.map((c) => `- "${c}"`).join("\n")}
+`
+
 const outputs = [
+  [path.join(root, "api/config/swatches.yml"), yml],
   [path.join(root, "api/app/assets/tailwind/tokens.css"), css],
   [path.join(root, "mobile/lib/tokens.ts"), ts],
 ]
