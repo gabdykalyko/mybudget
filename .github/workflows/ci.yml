@@ -125,9 +125,6 @@ jobs:
           push: false
           load: true
           tags: budget:ci
-          # TEMPORARY (ADR 0002 step 6): a cold build, to time it before and
-          # after the web build leaves the image. Removed in the same PR.
-          no-cache: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
