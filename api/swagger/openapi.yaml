@@ -438,6 +438,202 @@ components:
       - remaining_amount
       - progress_percentage
       - exceeded
+    BudgetInput:
+      type: object
+      additionalProperties: false
+      properties:
+        category_id:
+          type: integer
+        amount:
+          type: number
+        currency:
+          type: string
+          enum:
+          - KZT
+        period:
+          type: string
+          enum:
+          - monthly
+          - weekly
+          - yearly
+        start_date:
+          type: string
+          format: date
+    Goal:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        currency:
+          type: string
+          enum:
+          - KZT
+        target_amount:
+          type: number
+          description: Tenge; the API keeps two decimals
+        current_amount:
+          type: number
+          description: Tenge; the API keeps two decimals
+        deadline:
+          type: string
+          format: date
+          nullable: true
+        color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        icon:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        progress_percentage:
+          type: number
+          description: 0–100, capped at 100
+        remaining_amount:
+          type: number
+          description: Tenge; the API keeps two decimals
+        completed:
+          type: boolean
+        days_remaining:
+          type: integer
+          description: Days to the deadline; negative once it has passed
+          nullable: true
+      required:
+      - id
+      - name
+      - currency
+      - target_amount
+      - current_amount
+      - deadline
+      - color
+      - icon
+      - created_at
+      - progress_percentage
+      - remaining_amount
+      - completed
+      - days_remaining
+    GoalInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        target_amount:
+          type: number
+        current_amount:
+          type: number
+        currency:
+          type: string
+          enum:
+          - KZT
+        deadline:
+          type: string
+          format: date
+          nullable: true
+        color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        icon:
+          type: string
+    RecurringTransaction:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        transaction_type:
+          type: string
+          enum:
+          - expense
+          - income
+        amount:
+          type: number
+          description: Tenge; the API keeps two decimals
+        currency:
+          type: string
+          enum:
+          - KZT
+        description:
+          type: string
+          nullable: true
+        frequency:
+          type: string
+          enum:
+          - daily
+          - weekly
+          - monthly
+          - yearly
+        next_date:
+          type: string
+          format: date
+        is_active:
+          type: boolean
+          nullable: true
+        category:
+          "$ref": "#/components/schemas/CategoryRef"
+        account:
+          type: object
+          additionalProperties: false
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+          required:
+          - id
+          - name
+          nullable: true
+      required:
+      - id
+      - transaction_type
+      - amount
+      - currency
+      - description
+      - frequency
+      - next_date
+      - is_active
+      - category
+      - account
+    RecurringTransactionInput:
+      type: object
+      additionalProperties: false
+      properties:
+        account_id:
+          type: integer
+          nullable: true
+        category_id:
+          type: integer
+        transaction_type:
+          type: string
+          enum:
+          - expense
+          - income
+        amount:
+          type: number
+        currency:
+          type: string
+          enum:
+          - KZT
+        description:
+          type: string
+          nullable: true
+        frequency:
+          type: string
+          enum:
+          - daily
+          - weekly
+          - monthly
+          - yearly
+        next_date:
+          type: string
+          format: date
+        is_active:
+          type: boolean
     Dashboard:
       type: object
       additionalProperties: false
@@ -1106,6 +1302,90 @@ paths:
                 type: array
                 items:
                   "$ref": "#/components/schemas/Budget"
+    post:
+      summary: Set a budget on an expense category
+      tags:
+      - Budgets
+      operationId: createBudget
+      security:
+      - bearer: []
+      - cookie: []
+      parameters: []
+      responses:
+        '201':
+          description: set
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Budget"
+        '422':
+          description: invalid, or the category already has a budget
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                budget:
+                  "$ref": "#/components/schemas/BudgetInput"
+              required:
+              - budget
+  "/budgets/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+      required: true
+    patch:
+      summary: Change a budget
+      tags:
+      - Budgets
+      operationId: updateBudget
+      security:
+      - bearer: []
+      - cookie: []
+      parameters: []
+      responses:
+        '200':
+          description: changed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Budget"
+        '404':
+          description: not one of the person's
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                budget:
+                  "$ref": "#/components/schemas/BudgetInput"
+              required:
+              - budget
+    delete:
+      summary: Delete a budget
+      tags:
+      - Budgets
+      operationId: deleteBudget
+      security:
+      - bearer: []
+      - cookie: []
+      responses:
+        '204':
+          description: deleted
   "/categories":
     get:
       summary: The person's categories, with their subcategories
@@ -1217,6 +1497,274 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Error"
+  "/goals":
+    get:
+      summary: Savings goals, newest first
+      tags:
+      - Goals
+      operationId: listGoals
+      security:
+      - bearer: []
+      - cookie: []
+      responses:
+        '200':
+          description: every goal, with its progress
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Goal"
+    post:
+      summary: Add a goal
+      tags:
+      - Goals
+      operationId: createGoal
+      security:
+      - bearer: []
+      - cookie: []
+      parameters: []
+      responses:
+        '201':
+          description: added
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Goal"
+        '422':
+          description: invalid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                goal:
+                  "$ref": "#/components/schemas/GoalInput"
+              required:
+              - goal
+  "/goals/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+      required: true
+    patch:
+      summary: Change a goal
+      tags:
+      - Goals
+      operationId: updateGoal
+      security:
+      - bearer: []
+      - cookie: []
+      parameters: []
+      responses:
+        '200':
+          description: changed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Goal"
+        '404':
+          description: not one of the person's
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                goal:
+                  "$ref": "#/components/schemas/GoalInput"
+              required:
+              - goal
+    delete:
+      summary: Delete a goal
+      tags:
+      - Goals
+      operationId: deleteGoal
+      security:
+      - bearer: []
+      - cookie: []
+      responses:
+        '204':
+          description: deleted
+  "/goals/{id}/add_amount":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+      required: true
+    post:
+      summary: Top a goal up
+      tags:
+      - Goals
+      operationId: topUpGoal
+      security:
+      - bearer: []
+      - cookie: []
+      parameters: []
+      responses:
+        '200':
+          description: topped up
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Goal"
+        '422':
+          description: the amount is not positive
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                amount:
+                  type: number
+                  minimum: 0
+                  exclusiveMinimum: true
+              required:
+              - amount
+  "/recurring_transactions":
+    get:
+      summary: Recurring operations, the next one first
+      tags:
+      - Recurring operations
+      operationId: listRecurringTransactions
+      security:
+      - bearer: []
+      - cookie: []
+      responses:
+        '200':
+          description: every one, paused ones too
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/RecurringTransaction"
+    post:
+      summary: Add a recurring operation
+      tags:
+      - Recurring operations
+      operationId: createRecurringTransaction
+      security:
+      - bearer: []
+      - cookie: []
+      parameters: []
+      responses:
+        '201':
+          description: added
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/RecurringTransaction"
+        '422':
+          description: invalid, or a category or account that is not the person's
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                recurring_transaction:
+                  "$ref": "#/components/schemas/RecurringTransactionInput"
+              required:
+              - recurring_transaction
+  "/recurring_transactions/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+      required: true
+    patch:
+      summary: Change a recurring operation
+      tags:
+      - Recurring operations
+      operationId: updateRecurringTransaction
+      security:
+      - bearer: []
+      - cookie: []
+      parameters: []
+      responses:
+        '200':
+          description: changed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/RecurringTransaction"
+        '404':
+          description: not one of the person's
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                recurring_transaction:
+                  "$ref": "#/components/schemas/RecurringTransactionInput"
+              required:
+              - recurring_transaction
+    delete:
+      summary: Delete a recurring operation
+      tags:
+      - Recurring operations
+      operationId: deleteRecurringTransaction
+      security:
+      - bearer: []
+      - cookie: []
+      responses:
+        '204':
+          description: deleted; the operations it wrote stay
+  "/recurring_transactions/{id}/toggle":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+      required: true
+    post:
+      summary: Pause or resume a recurring operation
+      tags:
+      - Recurring operations
+      operationId: toggleRecurringTransaction
+      security:
+      - bearer: []
+      - cookie: []
+      responses:
+        '200':
+          description: paused if it was on, resumed if it was paused
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/RecurringTransaction"
   "/transactions":
     get:
       summary: Operations, newest first

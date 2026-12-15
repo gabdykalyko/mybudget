@@ -144,6 +144,26 @@ leaves to the project or a deviation from it, with the reason.
 - **Rejected**: Chart.js or another library through the import map (a
   dependency for two charts), a canvas (no text for a screen reader).
 
+### The app's budgets, goals and recurring operations
+- **Decided 2026-12-15** (ADR 0002, mybudget step 5; `mobile/app/budgets.tsx`,
+  `goals.tsx`, `recurring.tsx`, `spec/openapi/{budgets,goals,recurring_transactions}_spec.rb`).
+- **Picked**:
+  - **Three screens pushed from settings**, next to categories, like the
+    site's sidebar has them; the tab bar keeps its five tabs. Analytics links
+    its budgets card to the budgets screen. Each screen lists and edits in a
+    sheet, like accounts and categories: a budget (category, limit, period,
+    start), a goal (name, target, saved so far, deadline or none, colour,
+    icon from the site's goal icons) and its top-up, a recurring operation
+    (type, amount, category, account or none, description, how often, next
+    date) with pause and resume.
+  - **The endpoints got their OpenAPI specs** (they had none, so the app had
+    no types for them) and request specs for ownership: another person's
+    budget, goal or recurring operation is not found; a budget or a recurring
+    operation cannot point at another person's category or account.
+  - **Goals and recurring operations send amounts as numbers**, as every
+    other amount in the API; they went out as strings ("500000.0"). Nothing
+    read them before these screens (the web build had no such screens).
+
 ### ADR 0001 applies: public pages on Rails, the product in one Expo app
 - **Replaced by ADR 0002 in hokage-ops** (2026-12-15) in the part "the product
   after sign-in is one Expo app, built for the web under `/app`". The public

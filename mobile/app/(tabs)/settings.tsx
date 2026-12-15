@@ -23,6 +23,14 @@ import { remindersSupported, savedReminder, setReminder } from "../../lib/remind
 import { formatReminder, parseReminder, REMINDER_HOURS, type ReminderTime } from "../../lib/reminderTime"
 import { space, usePalette } from "../../lib/theme"
 
+// The screens behind settings: categories, and planning (as on the site).
+const PLANS = [
+  { path: "/categories", icon: "tag", label: "nav.categories" },
+  { path: "/budgets", icon: "pie-chart", label: "nav.budgets" },
+  { path: "/goals", icon: "target", label: "nav.goals" },
+  { path: "/recurring", icon: "repeat", label: "nav.recurring" },
+] as const
+
 // What web/'s settings page had: language, the profile (the Telegram account
 // is read-only, the name can change), the currency, signing out and deleting
 // the account with everything in it. On a phone, also the daily reminder.
@@ -151,15 +159,18 @@ export default function Settings() {
             <Text tone="muted" style={styles.grow}>{t("settings.currency")}</Text>
             <Text weight="500">₸ KZT</Text>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push("/categories")}
-            style={({ pressed }) => [styles.row, styles.link, pressed && { opacity: 0.6 }]}
-          >
-            <Feather name="tag" size={18} color={colors.muted} />
-            <Text style={styles.grow}>{t("nav.categories")}</Text>
-            <Feather name="chevron-right" size={18} color={colors.muted} />
-          </Pressable>
+          {PLANS.map((link) => (
+            <Pressable
+              key={link.path}
+              accessibilityRole="button"
+              onPress={() => router.push(link.path)}
+              style={({ pressed }) => [styles.row, styles.link, pressed && { opacity: 0.6 }]}
+            >
+              <Feather name={link.icon} size={18} color={colors.muted} />
+              <Text style={styles.grow}>{t(link.label)}</Text>
+              <Feather name="chevron-right" size={18} color={colors.muted} />
+            </Pressable>
+          ))}
         </View>
       </Card>
 

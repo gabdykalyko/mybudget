@@ -1,8 +1,10 @@
 import Feather from "@expo/vector-icons/Feather"
+import { router } from "expo-router"
 import { useState } from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
 
+import { Button } from "../../components/Button"
 import { Card } from "../../components/Card"
 import { Bars } from "../../components/charts/Bars"
 import { Donut } from "../../components/charts/Donut"
@@ -137,6 +139,7 @@ export default function Analytics() {
                   )
                 })}
               </View>
+              <Button small variant="outline" icon="edit-2" title={t("budgets.title")} onPress={() => router.push("/budgets")} style={styles.start} />
             </Card>
           ) : null}
 
@@ -282,6 +285,7 @@ const styles = StyleSheet.create({
   grow: { flex: 1, minWidth: 0, gap: space[1] },
   badge: { borderRadius: radius.pill, paddingHorizontal: space[2], paddingVertical: 2 },
   budgets: { gap: space[4] },
+  start: { alignSelf: "flex-start", marginTop: space[4] },
   budget: { gap: space[1] },
   swatch: { width: 12, height: 12, borderRadius: 6 },
   swatchSmall: { width: 8, height: 8, borderRadius: 4 },

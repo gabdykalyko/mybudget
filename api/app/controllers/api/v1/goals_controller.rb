@@ -61,8 +61,8 @@ module Api
 
       def goal_with_progress(goal)
         GoalSerializer.new(goal).serializable_hash[:data][:attributes].merge(
-          progress_percentage: goal.progress_percentage,
-          remaining_amount: goal.remaining_amount,
+          progress_percentage: goal.progress_percentage.to_f,
+          remaining_amount: goal.remaining_amount.to_f,
           completed: goal.completed?,
           days_remaining: goal.days_remaining
         )

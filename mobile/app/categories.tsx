@@ -1,14 +1,14 @@
-import { router, Stack, useNavigation } from "expo-router"
 import { useState } from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
 
-import { Button, IconButton } from "../components/Button"
+import { Button } from "../components/Button"
 import { Card } from "../components/Card"
 import { ColorPicker } from "../components/ColorPicker"
 import { DataIcon } from "../components/DataIcon"
 import { Field } from "../components/Field"
 import { IconPicker } from "../components/IconPicker"
+import { PushedHeader } from "../components/PushedHeader"
 import { Screen } from "../components/Screen"
 import { Segmented } from "../components/Segmented"
 import { Select } from "../components/Select"
@@ -30,7 +30,6 @@ type Editing = { category: Category | Subcategory; parent: Category | null } | {
 export default function Categories() {
   const { t } = useTranslation()
   const colors = usePalette()
-  const navigation = useNavigation()
   const [type, setType] = useState<Kind>("expense")
   const [editing, setEditing] = useState<Editing | null>(null)
   const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/categories", { params: { query: { type } } })
@@ -56,17 +55,7 @@ export default function Categories() {
 
   return (
     <Screen refreshing={isRefetching} onRefresh={refetch}>
-      <Stack.Screen
-        options={{
-          // Opened by a link, with nothing to go back to: back to settings.
-          ...(navigation.canGoBack()
-            ? {}
-            : { headerLeft: () => <IconButton icon="arrow-left" label={t("common.back")} onPress={() => router.replace("/settings")} /> }),
-          headerRight: () => (
-            <IconButton icon="plus" tone="accent" label={t("categories.newCategory")} onPress={() => setEditing({ create: true, parentId: null })} />
-          ),
-        }}
-      />
+      <PushedHeader addLabel={t("categories.newCategory")} onAdd={() => setEditing({ create: true, parentId: null })} />
       <Segmented
         stretch
         value={type}

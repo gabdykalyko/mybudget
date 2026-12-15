@@ -29,12 +29,19 @@ const ICONS: Record<string, IconName> = {
   wallet: "wallet-outline",
   "credit-card": "credit-card-outline",
   "piggy-bank": "piggy-bank-outline",
+  target: "target",
 }
 
 /** The icons a person can pick for a category (the list web/ offered). */
 export const CATEGORY_ICONS = [
   "utensils", "shopping-cart", "car", "home", "smartphone", "gamepad-2", "shirt", "heart-pulse",
   "graduation-cap", "bike", "laptop", "plane", "gift", "banknote", "trending-up", "circle",
+] as const
+
+/** The icons a person can pick for a goal (the site's list, FormsHelper::GOAL_ICONS). */
+export const GOAL_ICONS = [
+  "target", "piggy-bank", "plane", "home", "car", "laptop", "smartphone", "graduation-cap",
+  "gift", "heart-pulse", "bike", "shirt", "gamepad-2", "banknote", "trending-up", "circle",
 ] as const
 
 const ACCOUNT_TYPE_ICONS: Record<string, IconName> = {
