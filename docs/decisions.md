@@ -12,7 +12,43 @@ leaves to the project or a deviation from it, with the reason.
 
 ## Clients
 
+### ADR 0002 applies: the whole site on Rails, the app for iOS and Android only
+- **Decided 2026-12-15** by the owner, for every product: ADR 0002 in
+  `hokage-ops` (`docs/decisions/0002-client-architecture.md`), replacing ADR
+  0001's "the product after sign-in is one Expo app, its web build under
+  `/app`". The plan is `docs/research/migration-plan.md`, section "v2",
+  mybudget (third after dentistry and duel, the projects do not depend on
+  each other).
+- **Picked**:
+  - **The site is the whole product**, public pages and everything after
+    sign-in: ERB, Turbo, Tailwind v4 on the design tokens, a React island only
+    where nothing else will do. A real site on a computer (navigation at the
+    side, wide pages, tables), the same templates on a phone with a bar at the
+    bottom. Checked at 390 and 1280 px.
+  - **The Expo app is built for iOS and Android only** (`platforms: ["ios",
+    "android"]`). Its web build and `/app` go; old `/app/*` addresses answer
+    301 with the matching site page and stay in AASA and assetlinks, so links
+    already sent open the app on a phone.
+  - **Both have the main scenarios**; what is only on the site and why is in
+    `docs/surfaces.md` (a copy of this product's section of hokage-ops'
+    `docs/surfaces.md`). A PR that changes a feature both have changes both
+    sides or links a task for the other.
+  - Unchanged from ADR 0001: the cookie session for the web, the JWT in
+    `expo-secure-store` for the phone, the OpenAPI contract, one design token
+    source, sign-in by phone number before the first App Store submission.
+- **Order here** (one PR each): this record and `docs/surfaces.md`; the
+  site's sign-in and its signed-in layout; the dashboard, operations,
+  transfers, accounts and categories; analytics, budgets, goals, recurring
+  operations, settings and deleting the account; the app's missing screens
+  (goals, recurring operations, editing budgets); `/app/*` redirects; removing
+  the web build. Until a site page exists, its screen under `/app` keeps
+  working.
+- **Replaces** the entries below marked "replaced by ADR 0002".
+
 ### ADR 0001 applies: public pages on Rails, the product in one Expo app
+- **Replaced by ADR 0002 in hokage-ops** (2026-12-15) in the part "the product
+  after sign-in is one Expo app, built for the web under `/app`". The public
+  layer, the sessions, the contract and the tokens below still hold.
 - **Decided 2026-12-14** by the owner, for every product: ADR 0001 in
   `hokage-ops` (`docs/decisions/0001-client-architecture.md`), with the plan in
   `docs/research/migration-plan.md` ("mybudget", third after duel and
@@ -99,6 +135,9 @@ leaves to the project or a deviation from it, with the reason.
 
 ### The Expo app: one design source, the system font, the device's language
 - **Decided 2026-12-15** (ADR 0001; `mobile/`, `design/tokens.json`).
+- **Replaced by ADR 0002 in hokage-ops** in the parts about the web (the web
+  build, the rail from 768 px, `localStorage` for the language): the app is
+  for iOS and Android only. The rest holds.
 - **Picked**: Expo SDK 58 with Expo Router, built for iOS, Android and the web
   (`web.output: "single"`, `baseUrl: "/app"`). Its colours, radii, spacing and
   type sizes come from `design/tokens.json` through
@@ -125,6 +164,9 @@ leaves to the project or a deviation from it, with the reason.
   separate change.
 
 ### The app's web build under /app, served by Rails
+- **Replaced by ADR 0002 in hokage-ops** (2026-12-15): the site is Rails, the
+  web build and `/app` go once the site has every screen (see "ADR 0002
+  applies").
 - **Decided 2026-12-15** (ADR 0001; `Dockerfile`, `api/lib/middleware/web_client.rb`).
 - **Picked**: the image exports the Expo app for the web (`expo export`,
   `web.output: "single"`, base `/app`) into `public/app`; Rails serves it from
@@ -163,6 +205,8 @@ leaves to the project or a deviation from it, with the reason.
 
 ### The old React client is gone; its addresses open the app
 - **Decided 2026-12-15** (ADR 0001; `api/config/routes.rb`).
+- **Replaced by ADR 0002 in hokage-ops** in the part "its addresses open the
+  app under `/app`": they become the site's own pages again.
 - **Compared first**, screen by screen, `web/src/pages` with `mobile/app`:
   every API call `web/` made, the app makes too. Sign-in by Telegram; the
   dashboard (balance, the month, recent operations, +income/+expense);
@@ -187,6 +231,9 @@ leaves to the project or a deviation from it, with the reason.
 - Dependabot's open PRs for `web/` (#4–#8) are left for the owner to close.
 
 ### What the phone adds: links, a daily reminder, home-screen shortcuts
+- **Changed by ADR 0002** in one part: the links claimed grow to the site's
+  own addresses the app can open, `/app` and `/app/*` stay. The reminder and
+  the shortcuts hold.
 - **Decided 2026-12-15** (hokage-ops migration plan, mybudget step 6;
   `AppLinksController`, `mobile/app/+native-intent.tsx`, `mobile/lib/reminder.ts`,
   `mobile/lib/quickActions.ts`).

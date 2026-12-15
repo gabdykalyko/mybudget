@@ -20,11 +20,17 @@ One image (root `Dockerfile`): `expo export` builds the app into `public/app`
 (served by `WebClient`), so the web build and the API share one origin;
 `/api/v1` is relative.
 
-**ADR 0001 applies** (`hokage-ops`, accepted 14.12.2026): public pages on
-Rails, the product after sign-in in one Expo app (`mobile/`) for iOS, Android
-and the web under `/app`, cookie session on the web and a JWT in
-`expo-secure-store` on the phone. The old React client (`web/`) is gone; its
-addresses redirect into `/app`. Why and in what order: `docs/decisions.md`.
+**ADR 0002 applies** (`hokage-ops`, accepted 15.12.2026, replaces ADR 0001's
+"the product in one Expo app, its web build under `/app`"): the whole website
+is Rails, public pages and everything after sign-in (ERB, Turbo, Tailwind on
+the tokens, a React island only where nothing else will do), with a desktop
+layout and a phone layout from the same templates; the Expo app is for iOS and
+Android only. Cookie session on the web, a JWT in `expo-secure-store` on the
+phone. What is on the site, in the app or both: `docs/surfaces.md`; a PR that
+changes a feature both have changes both sides or links a task for the other.
+The migration is under way (order in `docs/decisions.md`, "ADR 0002
+applies"): until a page exists on the site, its screen in the web build under
+`/app` keeps working.
 
 ## Where things live
 
