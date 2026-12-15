@@ -1,0 +1,54 @@
+<% content_for :title, t("app.telegram.loginButton") %>
+<%# The app's sign-in screen, on the site: Telegram opens, the person presses
+    «✅» in the bot, and this page, polling all along, signs in. The states
+    are all here; the Stimulus controller shows one at a time. %>
+<main class="flex min-h-screen flex-col items-center justify-center gap-4 px-4 py-10">
+  <%= render "shared/languages" %>
+  <div class="w-full max-w-[420px] rounded-xl border border-line bg-surface p-6 sm:p-8"
+       data-controller="telegram-login"
+       data-telegram-login-start-url-value="/api/v1/auth/telegram"
+       data-telegram-login-poll-url-value="/api/v1/auth/telegram/TOKEN/session"
+       data-telegram-login-csrf-url-value="/api/v1/auth/csrf"
+       data-telegram-login-done-url-value="<%= return_path %>">
+    <div class="flex flex-col items-center gap-1 text-center">
+      <%= image_tag "budget-icon.png", alt: "", width: 64, height: 64, class: "mb-3 size-16 rounded-lg" %>
+      <h1 class="m-0 text-3xl font-bold">Budget</h1>
+      <p class="m-0 text-muted"><%= t("app.telegram.tagline") %></p>
+    </div>
+
+    <div class="mt-6 flex flex-col gap-3" data-telegram-login-target="idle">
+      <p class="m-0 text-center"><%= t("app.telegram.intro") %></p>
+      <% if Telegram::Client.configured? %>
+        <button type="button" data-action="telegram-login#start"
+                class="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-telegram px-4 text-base font-semibold text-telegram-ink hover:opacity-90">
+          <%= icon("send", size: 18) %><%= t("app.telegram.loginButton") %>
+        </button>
+      <% end %>
+      <% { rejected: t("app.telegram.rejected"), expired: t("app.telegram.expired"), failed: t("app.common.unreachable"),
+           unavailable: t("app.telegram.unavailable") }.each do |outcome, text| %>
+        <p role="alert" data-telegram-login-target="outcome" data-outcome="<%= outcome %>"
+           <%= "hidden" if Telegram::Client.configured? || outcome != :unavailable %>
+           class="m-0 flex items-center gap-2 rounded-md bg-expense-soft p-3 text-sm text-expense"><%= icon("alert-circle", size: 16) %><span><%= text %></span></p>
+      <% end %>
+      <p class="m-0 text-center text-sm text-muted"><%= t("app.telegram.footnote") %></p>
+    </div>
+
+    <div class="mt-6 flex flex-col gap-3 text-center" data-telegram-login-target="waiting" aria-live="polite" hidden>
+      <span class="mx-auto size-6 animate-spin rounded-full border-2 border-telegram border-t-transparent" aria-hidden="true"></span>
+      <p class="m-0 font-semibold"><%= t("app.telegram.waiting") %></p>
+      <p class="m-0 text-sm text-muted"><%= t("app.telegram.waitingHint") %></p>
+      <button type="button" data-action="telegram-login#reopen"
+              class="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-surface px-4 font-semibold text-text hover:bg-surface2">
+        <%= icon("send", size: 16) %><%= t("app.telegram.openAgain") %>
+      </button>
+      <button type="button" data-action="telegram-login#cancel"
+              class="min-h-11 w-full cursor-pointer rounded-md border-0 bg-transparent px-4 text-muted hover:text-text"><%= t("app.telegram.cancel") %></button>
+    </div>
+
+    <div class="mt-6 flex flex-col items-center gap-3 text-center" data-telegram-login-target="done" aria-live="polite" hidden>
+      <span class="size-6 animate-spin rounded-full border-2 border-income border-t-transparent" aria-hidden="true"></span>
+      <p class="m-0 font-semibold"><%= t("app.telegram.done") %></p>
+    </div>
+  </div>
+  <a href="<%= privacy_path %>" class="inline-flex min-h-11 items-center text-sm text-muted underline"><%= t("app.telegram.privacy") %></a>
+</main>

@@ -24,7 +24,12 @@
     "categories": "Categories",
     "analytics": "Analytics",
     "settings": "Settings",
-    "logout": "Logout"
+    "logout": "Logout",
+    "budgets": "Budgets",
+    "goals": "Goals",
+    "recurring": "Recurring",
+    "more": "More",
+    "newTransaction": "Operation"
   },
   "dashboard": {
     "title": "Dashboard",

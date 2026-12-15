@@ -24,7 +24,12 @@
     "categories": "Санаттар",
     "analytics": "Аналитика",
     "settings": "Баптаулар",
-    "logout": "Шығу"
+    "logout": "Шығу",
+    "budgets": "Бюджеттер",
+    "goals": "Мақсаттар",
+    "recurring": "Тұрақты",
+    "more": "Тағы",
+    "newTransaction": "Операция"
   },
   "dashboard": {
     "title": "Басты бет",

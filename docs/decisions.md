@@ -45,6 +45,42 @@ leaves to the project or a deviation from it, with the reason.
   working.
 - **Replaces** the entries below marked "replaced by ADR 0002".
 
+### The site after sign-in: Rails pages, Turbo, the cookie the API already sets
+- **Decided 2026-12-15** (ADR 0002, mybudget step 2; `SiteController`,
+  `SessionsController`, `app/views/layouts/site.html.erb`).
+- **Picked**:
+  - **Pages**: `SiteController < ActionController::Base` (the API stays on
+    `ActionController::API`), ERB, Tailwind on the tokens, Turbo Drive and
+    Stimulus through an import map (`turbo-rails`, `stimulus-rails`,
+    `importmap-rails`, approved by the owner): no Node at build or run time.
+    The API-only app adds `ActionDispatch::Flash` and `Rack::MethodOverride`
+    for them.
+  - **Layout**: from 1024 px a menu at the side and wide pages with tables; below
+    it a bar at the top with the page's title and a bar at the bottom
+    (Главная, Операции, +, Аналитика, Ещё). One template for both
+    (STANDARDS §8). `noindex` on every page.
+  - **Languages by path**, as the public pages: Russian bare, `/kk`, `/en`.
+    The switcher keeps the page and its query.
+  - **Texts**: what the app says too comes from `mobile/locales` by the same key
+    (`scripts/build-locales.mjs` writes `api/config/locales/app.*.yml`, CI checks
+    it is current); what only the site says is in `site.*.yml`. Plurals by
+    `config/locales/plurals.rb` (Russian has four forms).
+  - **Sign-in**: `/login` runs the Telegram flow in the browser against the
+    API's existing endpoints (start, then the cookie poll with the page's CSRF
+    token); the site's pages read the same `_budget_session` and Warden scope
+    (`warden.user(:api_v1_user)`, never a JWT). `DELETE /logout` logs Warden
+    out and resets the whole session. After sign-in the page goes back where
+    the person was headed (`return_to`, a path of this site only). The bot,
+    tokens and secrets are untouched (owner's approval, 2026-12-15).
+  - **Shared rules**: the dashboard's numbers come from `Overview`, which the
+    API's `/analytics/dashboard` now uses too.
+  - **Until the site has a page** (operations, accounts, analytics...), its
+    menu item opens the app's screen under `/app` (`app_screen_path`).
+- **Rejected**: a Vite bundle for Turbo and Stimulus (Node in the image for
+  two libraries), a separate login endpoint for the site (the cookie poll is
+  already the web's), a language kept in the session instead of the address
+  (a link would not say which language it opens in).
+
 ### ADR 0001 applies: public pages on Rails, the product in one Expo app
 - **Replaced by ADR 0002 in hokage-ops** (2026-12-15) in the part "the product
   after sign-in is one Expo app, built for the web under `/app`". The public

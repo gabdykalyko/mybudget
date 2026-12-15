@@ -62,13 +62,22 @@ Rails.application.routes.draw do
   scope "(:locale)", locale: /kk|en/ do
     root "pages#home", as: :home
     get "privacy", to: "pages#privacy", as: :privacy
+
+    # The site after sign-in (ADR 0002, SiteController): the same three
+    # languages, the same paths the old React client had.
+    get "login", to: "sessions#new", as: :login
+    delete "logout", to: "sessions#destroy", as: :logout
+    get "register", to: redirect(status: 301) { |params, _request| params[:locale] ? "/#{params[:locale]}/login" : "/login" }
+    get "dashboard", to: "dashboards#show", as: :dashboard
+    get "more", to: "more#show", as: :more
   end
 
   # The old React client's addresses (web/src/App.tsx until December 2026)
-  # open the same screen in the app, so bookmarks and links people kept still
-  # work. The query string goes along (/transactions/new?type=income).
+  # that the site has no page for yet open the same screen in the app's web
+  # build, so bookmarks and links people kept still work. The query string
+  # goes along (/transactions/new?type=income). Each goes as its site page
+  # arrives (ADR 0002).
   {
-    "login" => "login", "register" => "login",
     "transactions" => "transactions", "transactions/new" => "transaction/new",
     "accounts" => "accounts", "categories" => "categories",
     "analytics" => "analytics", "settings" => "settings"

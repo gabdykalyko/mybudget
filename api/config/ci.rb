@@ -13,4 +13,5 @@ CI.run do
   step "App: lint", "npm --prefix ../mobile run lint"
   step "App: tests", "cd ../mobile && npx jest"
   step "Design tokens are up to date", "node ../scripts/build-tokens.mjs --check"
+  step "Site texts are up to date", "node ../scripts/build-locales.mjs --check"
 end

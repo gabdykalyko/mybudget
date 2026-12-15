@@ -1,0 +1,32 @@
+<% content_for :title, t("app.nav.more") %>
+<% content_for :section, :more %>
+<%# A phone's «Ещё»: the sections the bottom bar has no room for, the
+    language and signing out. On a computer the side menu has all of it. %>
+<ul class="m-0 list-none overflow-hidden rounded-lg border border-line bg-surface p-0">
+  <% site_sections.each do |section| %>
+    <li class="border-b border-line last:border-b-0">
+      <a href="<%= section[:path] %>" class="flex min-h-13 items-center gap-3 px-4 py-3 no-underline hover:bg-surface2">
+        <span class="text-muted"><%= icon(section[:icon]) %></span>
+        <span class="flex-1 font-medium"><%= t("app.nav.#{section[:key]}") %></span>
+        <span class="text-muted"><%= icon("chevron-right", size: 18) %></span>
+      </a>
+    </li>
+  <% end %>
+</ul>
+
+<div class="mt-4 flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
+  <div class="min-w-0">
+    <p class="m-0 truncate font-semibold"><%= current_user.name %></p>
+    <% if current_user.telegram_username.present? %><p class="m-0 text-sm text-muted">@<%= current_user.telegram_username %></p><% end %>
+  </div>
+  <div class="flex items-center justify-between gap-3">
+    <span class="text-sm text-muted"><%= t("app.settings.language") %></span>
+    <%= render "shared/languages" %>
+  </div>
+  <%= button_to logout_path, method: :delete, form: { data: { turbo_confirm: t("app.settings.signOutConfirm") } },
+        class: "flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-surface px-4 font-semibold text-text hover:bg-surface2" do %>
+    <%= icon("log-out", size: 18) %><%= t("app.settings.signOut") %>
+  <% end %>
+</div>
+
+<p class="mt-6 text-center text-sm"><a href="<%= privacy_path %>" class="text-muted underline"><%= t("app.telegram.privacy") %></a></p>

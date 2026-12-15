@@ -100,6 +100,11 @@ jobs:
       - name: Design tokens
         run: node ../scripts/build-tokens.mjs --check
 
+      # The site's shared texts (api/config/locales/app.*.yml) are generated
+      # from locales/*.json and committed.
+      - name: Site texts are up to date
+        run: node ../scripts/build-locales.mjs --check
+
       - name: Web build
         run: npx expo export --platform web --output-dir dist
         env:
@@ -159,6 +164,15 @@ jobs:
           css=$(grep -oE '/assets/tailwind-[^"]+\.css' /tmp/kk.html | head -1)
           curl -fsS "${https[@]}" -o /dev/null "http://localhost:3000$css"
           curl -fsS "${https[@]}" http://localhost:3000/privacy | grep -q 'Hetzner'
+          # The site after sign-in: a visitor is sent to sign in, the sign-in
+          # page has its import map, and Turbo is served from it.
+          curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "${https[@]}" http://localhost:3000/dashboard \
+            | grep -q '^302 .*/login?return_to=%2Fdashboard$' || { echo "::error::/dashboard does not ask to sign in"; exit 1; }
+          curl -fsS "${https[@]}" http://localhost:3000/kk/login -o /tmp/login.html
+          grep -q 'data-controller="telegram-login"' /tmp/login.html || { echo "::error::/kk/login is not the sign-in page"; exit 1; }
+          turbo=$(grep -oE '/assets/turbo\.min-[^"]+\.js' /tmp/login.html | head -1)
+          [ -n "$turbo" ] || { echo "::error::no Turbo in the import map"; exit 1; }
+          curl -fsS "${https[@]}" -o /dev/null "http://localhost:3000$turbo"
           curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "${https[@]}" 'http://localhost:3000/transactions/new?type=income' \
             | grep -q '^301 .*/app/transaction/new?type=income$' || { echo "::error::/transactions/new does not open the app"; exit 1; }
 

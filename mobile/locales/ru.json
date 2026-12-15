@@ -24,7 +24,12 @@
     "categories": "Категории",
     "analytics": "Аналитика",
     "settings": "Настройки",
-    "logout": "Выйти"
+    "logout": "Выйти",
+    "budgets": "Бюджеты",
+    "goals": "Цели",
+    "recurring": "Регулярные",
+    "more": "Ещё",
+    "newTransaction": "Операция"
   },
   "dashboard": {
     "title": "Главная",

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="<%= I18n.locale %>">
+<head>
+  <%= render "layouts/site_head" %>
+</head>
+<%# One template for a computer and a phone (STANDARDS §8): from 1024 px the
+    sections are a menu at the side and the page is wide; below it a bar at
+    the top with the page's title and a bar at the bottom with the tabs. %>
+<body class="min-h-screen bg-bg text-text">
+  <%= render "shared/flash" %>
+  <div class="lg:grid lg:min-h-screen lg:grid-cols-[248px_minmax(0,1fr)]">
+    <div class="hidden border-r border-line bg-surface lg:block">
+    <aside class="sticky top-0 flex h-screen flex-col gap-1 px-3 py-5" aria-label="<%= t("site.nav.label") %>">
+      <a href="<%= dashboard_path %>" class="mb-4 flex items-center gap-2 px-3 text-lg font-bold no-underline">
+        <%= image_tag "budget-icon.png", alt: "", width: 28, height: 28, class: "size-7 rounded-md" %>Budget
+      </a>
+      <nav class="flex flex-col gap-0.5">
+        <% site_sections.each do |section| %>
+          <% on = current_section?(section[:key]) %>
+          <a href="<%= section[:path] %>" <%= "aria-current=page" if on %>
+             class="flex min-h-11 items-center gap-3 rounded-md px-3 text-[15px] no-underline <%= on ? "bg-accent-soft font-semibold text-accent" : "text-muted hover:bg-surface2 hover:text-text" %>">
+            <%= icon(section[:icon], size: 18) %><%= t("app.nav.#{section[:key]}") %>
+          </a>
+        <% end %>
+      </nav>
+      <a href="<%= new_transaction_path_for %>" class="mt-4 flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-3 font-semibold text-accent-ink no-underline hover:opacity-90">
+        <%= icon("plus", size: 18) %><%= t("app.transactions.new") %>
+      </a>
+      <div class="mt-auto flex flex-col gap-2 border-t border-line px-3 pt-4">
+        <div class="min-w-0">
+          <p class="m-0 truncate text-sm font-semibold"><%= current_user.name %></p>
+          <% if current_user.telegram_username.present? %>
+            <p class="m-0 truncate text-xs text-muted">@<%= current_user.telegram_username %></p>
+          <% end %>
+        </div>
+        <%= render "shared/languages" %>
+        <%= button_to logout_path, method: :delete, form: { data: { turbo_confirm: t("app.settings.signOutConfirm") } },
+              class: "flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-0 text-sm text-muted hover:text-text" do %>
+          <%= icon("log-out", size: 16) %><%= t("app.settings.signOut") %>
+        <% end %>
+      </div>
+    </aside>
+    </div>
+
+    <div class="min-w-0">
+      <header class="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-line bg-bg/95 px-4 backdrop-blur lg:hidden">
+        <h1 class="m-0 truncate text-xl font-bold"><%= yield(:title) %></h1>
+        <div class="flex items-center gap-1"><%= yield(:phone_actions) %></div>
+      </header>
+      <main class="mx-auto w-full max-w-6xl px-4 pt-4 pb-28 lg:px-8 lg:pt-8 lg:pb-12">
+        <div class="mb-6 hidden items-center justify-between gap-4 lg:flex">
+          <h1 class="m-0 text-2xl font-bold"><%= yield(:title) %></h1>
+          <div class="flex items-center gap-2"><%= yield(:actions) %></div>
+        </div>
+        <%= yield %>
+      </main>
+    </div>
+  </div>
+
+  <nav class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-tabbar pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="<%= t("site.nav.label") %>">
+    <% phone_tabs.each do |tab| %>
+      <% if tab == :new %>
+        <a href="<%= new_transaction_path_for %>" class="flex flex-col items-center justify-center text-[10px] font-medium tracking-tight text-muted no-underline" aria-label="<%= t("app.transactions.new") %>">
+          <span class="-mt-5 flex size-12 items-center justify-center rounded-2xl border-4 border-tabbar bg-accent text-accent-ink"><%= icon("plus", size: 22) %></span>
+          <%= t("app.nav.newTransaction") %>
+        </a>
+      <% else %>
+        <% on = current_section?(tab[:key]) %>
+        <a href="<%= tab[:path] %>" <%= "aria-current=page" if on %>
+           class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-medium tracking-tight no-underline <%= on ? "text-accent" : "text-muted" %>">
+          <%= icon(tab[:icon], size: 22) %><span class="max-w-full truncate px-0.5"><%= t("app.nav.#{tab[:key]}") %></span>
+        </a>
+      <% end %>
+    <% end %>
+  </nav>
+</body>
+</html>

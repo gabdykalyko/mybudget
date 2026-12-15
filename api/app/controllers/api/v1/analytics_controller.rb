@@ -4,10 +4,13 @@ module Api
   module V1
     class AnalyticsController < BaseController
       def dashboard
+        overview = Overview.new(current_user)
         render json: {
-          balance: calculate_balance,
-          this_month: this_month_stats,
-          recent_transactions: recent_transactions
+          balance: overview.balance,
+          this_month: overview.this_month,
+          recent_transactions: overview.recent_transactions.map do |t|
+            TransactionSerializer.new(t).serializable_hash[:data][:attributes]
+          end
         }
       end
 
@@ -116,39 +119,6 @@ module Api
       end
 
       private
-
-      def calculate_balance
-        income = current_user.transactions.incomes.sum(:converted_amount)
-        expense = current_user.transactions.expenses.sum(:converted_amount)
-        accounts_balance = current_user.accounts.sum(:balance)
-
-        {
-          total_income: income.to_f,
-          total_expense: expense.to_f,
-          balance: accounts_balance.to_f,
-          currency: current_user.default_currency
-        }
-      end
-
-      def this_month_stats
-        transactions = current_user.transactions.this_month
-
-        {
-          income: transactions.incomes.sum(:converted_amount).to_f,
-          expense: transactions.expenses.sum(:converted_amount).to_f,
-          transaction_count: transactions.count
-        }
-      end
-
-      def recent_transactions
-        current_user.transactions
-                    .includes(:category)
-                    .recent
-                    .limit(5)
-                    .map do |t|
-          TransactionSerializer.new(t).serializable_hash[:data][:attributes]
-        end
-      end
 
       def monthly_stats(months_count, transaction_type, account_id = nil)
         result = []
