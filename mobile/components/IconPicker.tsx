@@ -4,16 +4,16 @@ import { radius, space, usePalette } from "../lib/theme"
 import { CATEGORY_ICONS, DataIcon } from "./DataIcon"
 import { Text } from "./Text"
 
-/** One of the icons web/ offered for a category, shown in its colour. */
+/** One of the icons offered for a category (or, given `icons`, a goal), shown in its colour. */
 export function IconPicker({
-  label, value, color, onChange,
-}: { label: string; value: string; color: string; onChange: (icon: string) => void }) {
+  label, value, color, onChange, icons = CATEGORY_ICONS,
+}: { label: string; value: string; color: string; onChange: (icon: string) => void; icons?: readonly string[] }) {
   const colors = usePalette()
   return (
     <View style={styles.wrap}>
       <Text variant="small" tone="muted" weight="500">{label}</Text>
       <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel={label}>
-        {CATEGORY_ICONS.map((icon) => {
+        {icons.map((icon) => {
           const on = icon === value
           return (
             <Pressable

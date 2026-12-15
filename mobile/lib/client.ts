@@ -22,6 +22,9 @@ export type Category = Schemas["Category"]
 export type Subcategory = Schemas["Subcategory"]
 export type Transaction = Schemas["Transaction"]
 export type User = Schemas["User"]
+export type Budget = Schemas["Budget"]
+export type Goal = Schemas["Goal"]
+export type RecurringTransaction = Schemas["RecurringTransaction"]
 export type Kind = Transaction["transaction_type"]
 
 let onUnauthorized: (() => void) | null = null
@@ -59,6 +62,14 @@ export function invalidateMoney() {
       const path = q.queryKey[1]
       return typeof path === "string" && /^\/(accounts|transactions|transfers|analytics|budgets)/.test(path)
     },
+  })
+}
+
+/** Refetches every query of one list after it changed ("/goals" also
+ *  covers "/goals/{id}"). */
+export function invalidateList(path: "/budgets" | "/goals" | "/recurring_transactions") {
+  return queryClient.invalidateQueries({
+    predicate: (q) => typeof q.queryKey[1] === "string" && q.queryKey[1].startsWith(path),
   })
 }
 

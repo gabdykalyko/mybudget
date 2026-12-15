@@ -237,11 +237,32 @@ export interface paths {
         /** Budgets per category, with what is spent */
         get: operations["listBudgets"];
         put?: never;
-        post?: never;
+        /** Set a budget on an expense category */
+        post: operations["createBudget"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/budgets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a budget */
+        delete: operations["deleteBudget"];
+        options?: never;
+        head?: never;
+        /** Change a budget */
+        patch: operations["updateBudget"];
         trace?: never;
     };
     "/categories": {
@@ -280,6 +301,120 @@ export interface paths {
         head?: never;
         /** Change a category */
         patch: operations["updateCategory"];
+        trace?: never;
+    };
+    "/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Savings goals, newest first */
+        get: operations["listGoals"];
+        put?: never;
+        /** Add a goal */
+        post: operations["createGoal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a goal */
+        delete: operations["deleteGoal"];
+        options?: never;
+        head?: never;
+        /** Change a goal */
+        patch: operations["updateGoal"];
+        trace?: never;
+    };
+    "/goals/{id}/add_amount": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Top a goal up */
+        post: operations["topUpGoal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring_transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recurring operations, the next one first */
+        get: operations["listRecurringTransactions"];
+        put?: never;
+        /** Add a recurring operation */
+        post: operations["createRecurringTransaction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring_transactions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a recurring operation */
+        delete: operations["deleteRecurringTransaction"];
+        options?: never;
+        head?: never;
+        /** Change a recurring operation */
+        patch: operations["updateRecurringTransaction"];
+        trace?: never;
+    };
+    "/recurring_transactions/{id}/toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause or resume a recurring operation */
+        post: operations["toggleRecurringTransaction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/transactions": {
@@ -523,6 +658,85 @@ export interface components {
             /** @description 0–100, capped at 100 */
             progress_percentage: number;
             exceeded: boolean;
+        };
+        BudgetInput: {
+            category_id?: number;
+            amount?: number;
+            /** @enum {string} */
+            currency?: "KZT";
+            /** @enum {string} */
+            period?: "monthly" | "weekly" | "yearly";
+            /** Format: date */
+            start_date?: string;
+        };
+        Goal: {
+            id: number;
+            name: string;
+            /** @enum {string} */
+            currency: "KZT";
+            /** @description Tenge; the API keeps two decimals */
+            target_amount: number;
+            /** @description Tenge; the API keeps two decimals */
+            current_amount: number;
+            /** Format: date */
+            deadline: string | null;
+            color: string;
+            icon: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** @description 0–100, capped at 100 */
+            progress_percentage: number;
+            /** @description Tenge; the API keeps two decimals */
+            remaining_amount: number;
+            completed: boolean;
+            /** @description Days to the deadline; negative once it has passed */
+            days_remaining: number | null;
+        };
+        GoalInput: {
+            name?: string;
+            target_amount?: number;
+            current_amount?: number;
+            /** @enum {string} */
+            currency?: "KZT";
+            /** Format: date */
+            deadline?: string | null;
+            color?: string;
+            icon?: string;
+        };
+        RecurringTransaction: {
+            id: number;
+            /** @enum {string} */
+            transaction_type: "expense" | "income";
+            /** @description Tenge; the API keeps two decimals */
+            amount: number;
+            /** @enum {string} */
+            currency: "KZT";
+            description: string | null;
+            /** @enum {string} */
+            frequency: "daily" | "weekly" | "monthly" | "yearly";
+            /** Format: date */
+            next_date: string;
+            is_active: boolean | null;
+            category: components["schemas"]["CategoryRef"];
+            account: {
+                id: number;
+                name: string;
+            } | null;
+        };
+        RecurringTransactionInput: {
+            account_id?: number | null;
+            category_id?: number;
+            /** @enum {string} */
+            transaction_type?: "expense" | "income";
+            amount?: number;
+            /** @enum {string} */
+            currency?: "KZT";
+            description?: string | null;
+            /** @enum {string} */
+            frequency?: "daily" | "weekly" | "monthly" | "yearly";
+            /** Format: date */
+            next_date?: string;
+            is_active?: boolean;
         };
         Dashboard: {
             balance: {
@@ -1034,6 +1248,98 @@ export interface operations {
             };
         };
     };
+    createBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    budget: components["schemas"]["BudgetInput"];
+                };
+            };
+        };
+        responses: {
+            /** @description set */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budget"];
+                };
+            };
+            /** @description invalid, or the category already has a budget */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Errors"];
+                };
+            };
+        };
+    };
+    deleteBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    budget: components["schemas"]["BudgetInput"];
+                };
+            };
+        };
+        responses: {
+            /** @description changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budget"];
+                };
+            };
+            /** @description not one of the person's */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     listCategories: {
         parameters: {
             query?: {
@@ -1144,6 +1450,289 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Category"];
+                };
+            };
+        };
+    };
+    listGoals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description every goal, with its progress */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"][];
+                };
+            };
+        };
+    };
+    createGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    goal: components["schemas"]["GoalInput"];
+                };
+            };
+        };
+        responses: {
+            /** @description added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"];
+                };
+            };
+            /** @description invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Errors"];
+                };
+            };
+        };
+    };
+    deleteGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    goal: components["schemas"]["GoalInput"];
+                };
+            };
+        };
+        responses: {
+            /** @description changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"];
+                };
+            };
+            /** @description not one of the person's */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    topUpGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    amount: number;
+                };
+            };
+        };
+        responses: {
+            /** @description topped up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"];
+                };
+            };
+            /** @description the amount is not positive */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listRecurringTransactions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description every one, paused ones too */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringTransaction"][];
+                };
+            };
+        };
+    };
+    createRecurringTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    recurring_transaction: components["schemas"]["RecurringTransactionInput"];
+                };
+            };
+        };
+        responses: {
+            /** @description added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringTransaction"];
+                };
+            };
+            /** @description invalid, or a category or account that is not the person's */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Errors"];
+                };
+            };
+        };
+    };
+    deleteRecurringTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description deleted; the operations it wrote stay */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateRecurringTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    recurring_transaction: components["schemas"]["RecurringTransactionInput"];
+                };
+            };
+        };
+        responses: {
+            /** @description changed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringTransaction"];
+                };
+            };
+            /** @description not one of the person's */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    toggleRecurringTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description paused if it was on, resumed if it was paused */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringTransaction"];
                 };
             };
         };

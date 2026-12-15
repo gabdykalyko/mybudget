@@ -50,6 +50,16 @@ function RootLayout() {
       notification: colors.expense,
     },
   }
+  // A screen pushed over the tabs (categories, budgets, goals, recurring
+  // operations, a new operation): a header in the page's colours.
+  const header = {
+    headerShown: true,
+    headerStyle: { backgroundColor: colors.bg },
+    headerShadowVisible: false,
+    headerTintColor: colors.text,
+    headerTitleStyle: { fontSize: 20, fontWeight: "700" as const },
+  }
+
   return (
     <ThemeProvider value={theme}>
       <QueryClientProvider client={queryClient}>
@@ -61,29 +71,11 @@ function RootLayout() {
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="(auth)" />
               <Stack.Screen name="(tabs)" />
-              <Stack.Screen
-                name="categories"
-                options={{
-                  headerShown: true,
-                  title: t("nav.categories"),
-                  headerStyle: { backgroundColor: colors.bg },
-                  headerShadowVisible: false,
-                  headerTintColor: colors.text,
-                  headerTitleStyle: { fontSize: 20, fontWeight: "700" },
-                }}
-              />
-              <Stack.Screen
-                name="transaction/new"
-                options={{
-                  headerShown: true,
-                  presentation: "modal",
-                  title: t("transactions.new"),
-                  headerStyle: { backgroundColor: colors.bg },
-                  headerShadowVisible: false,
-                  headerTintColor: colors.text,
-                  headerTitleStyle: { fontSize: 20, fontWeight: "700" },
-                }}
-              />
+              <Stack.Screen name="categories" options={{ ...header, title: t("nav.categories") }} />
+              <Stack.Screen name="budgets" options={{ ...header, title: t("budgets.title") }} />
+              <Stack.Screen name="goals" options={{ ...header, title: t("goals.title") }} />
+              <Stack.Screen name="recurring" options={{ ...header, title: t("recurring.title") }} />
+              <Stack.Screen name="transaction/new" options={{ ...header, presentation: "modal", title: t("transactions.new") }} />
             </Stack>
           </ToastProvider>
         </AuthProvider>

@@ -24,6 +24,7 @@ RSpec.configure do |config|
   color = { type: :string, pattern: "^#[0-9A-Fa-f]{6}$" }
   kind = { type: :string, enum: %w[expense income] }
   account_type = { type: :string, enum: %w[cash card savings investment] }
+  frequency = { type: :string, enum: %w[daily weekly monthly yearly] }
   period_range = {
     type: :object, additionalProperties: false,
     properties: { start_date: date, end_date: date },
@@ -180,6 +181,60 @@ RSpec.configure do |config|
             },
             required: %w[id amount currency period start_date category spent_amount remaining_amount
                          progress_percentage exceeded]
+          },
+          BudgetInput: {
+            type: :object, additionalProperties: false,
+            properties: {
+              category_id: { type: :integer }, amount: { type: :number },
+              currency: { type: :string, enum: %w[KZT] },
+              period: { type: :string, enum: %w[monthly weekly yearly] }, start_date: date
+            }
+          },
+          Goal: {
+            type: :object, additionalProperties: false,
+            properties: {
+              id: { type: :integer }, name: { type: :string }, currency: { type: :string, enum: %w[KZT] },
+              target_amount: money, current_amount: money, deadline: nullable.(date), color: color,
+              icon: nullable.({ type: :string }), created_at: { type: :string, format: "date-time" },
+              progress_percentage: { type: :number, description: "0–100, capped at 100" },
+              remaining_amount: money, completed: { type: :boolean },
+              days_remaining: nullable.({ type: :integer, description: "Days to the deadline; negative once it has passed" })
+            },
+            required: %w[id name currency target_amount current_amount deadline color icon created_at
+                         progress_percentage remaining_amount completed days_remaining]
+          },
+          GoalInput: {
+            type: :object, additionalProperties: false,
+            properties: {
+              name: { type: :string, maxLength: 100 }, target_amount: { type: :number },
+              current_amount: { type: :number }, currency: { type: :string, enum: %w[KZT] },
+              deadline: nullable.(date), color: color, icon: { type: :string }
+            }
+          },
+          RecurringTransaction: {
+            type: :object, additionalProperties: false,
+            properties: {
+              id: { type: :integer }, transaction_type: kind, amount: money,
+              currency: { type: :string, enum: %w[KZT] }, description: nullable.({ type: :string }),
+              frequency: frequency, next_date: date, is_active: nullable.({ type: :boolean }),
+              category: ref.("CategoryRef"),
+              account: nullable.({
+                type: :object, additionalProperties: false,
+                properties: { id: { type: :integer }, name: { type: :string } },
+                required: %w[id name]
+              })
+            },
+            required: %w[id transaction_type amount currency description frequency next_date is_active
+                         category account]
+          },
+          RecurringTransactionInput: {
+            type: :object, additionalProperties: false,
+            properties: {
+              account_id: nullable.({ type: :integer }), category_id: { type: :integer },
+              transaction_type: kind, amount: { type: :number }, currency: { type: :string, enum: %w[KZT] },
+              description: nullable.({ type: :string }), frequency: frequency, next_date: date,
+              is_active: { type: :boolean }
+            }
           },
           Dashboard: {
             type: :object, additionalProperties: false,
