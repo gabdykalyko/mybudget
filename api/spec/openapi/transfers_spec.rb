@@ -15,7 +15,8 @@ RSpec.describe "Transfers", type: :request do
       produces "application/json"
       security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :page, in: :query, schema: { type: :integer, minimum: 1 }, required: false
-      parameter name: :per_page, in: :query, schema: { type: :integer, minimum: 1 }, required: false
+      parameter name: :per_page, in: :query, schema: { type: :integer, minimum: 1, maximum: 100 }, required: false,
+                description: "20 when absent, at most 100"
 
       response "200", "a page" do
         schema type: :array, items: { "$ref" => "#/components/schemas/Transfer" }

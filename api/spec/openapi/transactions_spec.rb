@@ -29,8 +29,8 @@ RSpec.describe "Transactions", type: :request do
                 description: "With end_date: only operations in between, both days included"
       parameter name: :end_date, in: :query, schema: { type: :string, format: :date }, required: false
       parameter name: :page, in: :query, schema: { type: :integer, minimum: 1 }, required: false
-      parameter name: :per_page, in: :query, schema: { type: :integer, minimum: 1 }, required: false,
-                description: "20 when absent"
+      parameter name: :per_page, in: :query, schema: { type: :integer, minimum: 1, maximum: 100 }, required: false,
+                description: "20 when absent, at most 100"
 
       response "200", "a page" do
         schema type: :array, items: { "$ref" => "#/components/schemas/Transaction" }

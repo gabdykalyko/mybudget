@@ -10,6 +10,18 @@ module Api
 
       private
 
+      # ?page= and ?per_page= of a list: a page from 1, at most MAX_PER_PAGE
+      # rows (the app asks for 100). Unbounded, one request could load every
+      # row; a page below 1 made a negative OFFSET, which Postgres refuses.
+      MAX_PER_PAGE = 100
+
+      def pagination
+        page = [ params[:page].to_i, 1 ].max
+        per_page = params[:per_page].to_i
+        per_page = per_page.positive? ? [ per_page, MAX_PER_PAGE ].min : 20
+        [ page, per_page ]
+      end
+
       def current_user
         current_api_v1_user
       end

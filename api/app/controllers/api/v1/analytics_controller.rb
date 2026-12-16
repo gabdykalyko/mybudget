@@ -3,6 +3,10 @@
 module Api
   module V1
     class AnalyticsController < BaseController
+      # How far back a monthly report may go. Each month is a few queries, so
+      # an unbounded ?months= would let one request hold a Puma thread for
+      # as long as it likes (the app asks for 6).
+      MAX_MONTHS = 36
       def dashboard
         overview = Overview.new(current_user)
         render json: {
@@ -24,7 +28,7 @@ module Api
 
       def by_period
         period = params[:period] || "monthly"
-        months_count = (params[:months] || 6).to_i
+        months_count = months_param
         transaction_type = params[:type]
         account_id = params[:account_id]
 
@@ -43,7 +47,7 @@ module Api
       end
 
       def trends
-        months = (params[:months] || 6).to_i
+        months = months_param
 
         income_data = monthly_totals(:income, months)
         expense_data = monthly_totals(:expense, months)
@@ -63,6 +67,12 @@ module Api
       end
 
       private
+
+      # 1..MAX_MONTHS; missing or not a number is the default 6.
+      def months_param
+        months = params[:months].to_i
+        months.positive? ? [ months, MAX_MONTHS ].min : 6
+      end
 
       def report
         @report ||= Report.new(current_user)

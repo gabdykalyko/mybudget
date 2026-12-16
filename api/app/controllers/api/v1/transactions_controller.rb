@@ -16,8 +16,7 @@ module Api
         transactions = transactions.where(account_id: params[:account_id]) if params[:account_id]
 
         # Pagination
-        page = (params[:page] || 1).to_i
-        per_page = (params[:per_page] || 20).to_i
+        page, per_page = pagination
         transactions = transactions.offset((page - 1) * per_page).limit(per_page)
 
         serialized = TransactionSerializer.new(transactions).serializable_hash
