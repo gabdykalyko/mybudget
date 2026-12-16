@@ -38,7 +38,7 @@ export default function Settings() {
   const { t, i18n } = useTranslation()
   const colors = usePalette()
   const toast = useToast()
-  const { user, setUser, logout, deleteAccount } = useAuth()
+  const { user, setUser, logout, logoutEverywhere, deleteAccount } = useAuth()
   // What the person is typing; until they type, the name the API has.
   const [draft, setName] = useState<string | null>(null)
   const name = draft ?? user?.name ?? ""
@@ -89,6 +89,16 @@ export default function Settings() {
   async function signOut() {
     if (await confirm(t("settings.signOut"), t("settings.signOutConfirm"), t("settings.signOut"), t("common.cancel"))) {
       await logout()
+    }
+  }
+
+  async function signOutEverywhere() {
+    const yes = await confirm(t("settings.signOutEverywhere"), t("settings.signOutEverywhereConfirm"), t("settings.signOutEverywhere"), t("common.cancel"))
+    if (!yes) return
+    try {
+      await logoutEverywhere()
+    } catch {
+      toast(t("errors.generic"), "error")
     }
   }
 
@@ -175,6 +185,8 @@ export default function Settings() {
       <Card>
         <View style={styles.gap}>
           <Button variant="outline" icon="log-out" title={t("settings.signOut")} onPress={signOut} />
+          <Button variant="outline" icon="lock" title={t("settings.signOutEverywhere")} onPress={signOutEverywhere} />
+          <Text variant="small" tone="muted">{t("settings.signOutEverywhereHint")}</Text>
         </View>
       </Card>
 

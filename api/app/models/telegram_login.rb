@@ -18,6 +18,8 @@ class TelegramLogin < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
 
   scope :live, -> { where("expires_at > ?", Time.current) }
+  # Kept a day after they end, then deleted (CleanupJob).
+  scope :stale, -> { where(expires_at: ...1.day.ago) }
 
   def self.start!(token:, secret:, client_info: nil)
     raise ArgumentError, "secret too short" if secret.to_s.length < 32
@@ -32,6 +34,30 @@ class TelegramLogin < ApplicationRecord
 
   def secret_matches?(secret)
     secret.present? && ActiveSupport::SecurityUtils.secure_compare(poll_secret_digest, self.class.digest(secret))
+  end
+
+  # Number matching: the screen that started the sign-in shows these two
+  # digits and the bot offers them among decoys, so pressing "confirm" on a
+  # link someone sent is not enough; the person must have the screen in front
+  # of them. Derived from the token, so there is nothing more to store.
+  def code
+    digest = OpenSSL::HMAC.digest("SHA256", Rails.application.secret_key_base, "telegram-login-code:#{token}")
+    (10 + (digest.unpack1("N") % 90)).to_s
+  end
+
+  def code_matches?(given)
+    ActiveSupport::SecurityUtils.secure_compare(given.to_s, code)
+  end
+
+  # Two other codes for the bot's buttons, never the right one.
+  def decoy_codes
+    ((10..99).map(&:to_s) - [ code ]).sample(2)
+  end
+
+  # Collectable by the poll: confirmed in the bot, and still within its ten
+  # minutes (a confirmed sign-in nobody collected does not wait for ever).
+  def collectable?
+    status == "confirmed" && !expired?
   end
 
   def expired?

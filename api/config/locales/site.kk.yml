@@ -5,6 +5,7 @@ kk:
       label: "Бөлімдер"
     sessions:
       signed_out: "Аккаунттан шықтыңыз"
+      signed_out_everywhere: "Барлық құрылғыдан шықтыңыз"
     pager:
       label: "Беттер"
       previous: "Артқа"

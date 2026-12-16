@@ -7,6 +7,7 @@ ru:
       label: "Разделы"
     sessions:
       signed_out: "Вы вышли из аккаунта"
+      signed_out_everywhere: "Вы вышли на всех устройствах"
     pager:
       label: "Страницы"
       previous: "Назад"

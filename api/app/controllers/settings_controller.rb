@@ -2,7 +2,8 @@
 
 # Settings on the site (the app's «Настройки»): the language (the address
 # carries it), the profile (the Telegram account is read-only, the name can
-# change), the currency, signing out, and deleting the account with
+# change), the currency, signing out (here or everywhere), and deleting
+# the account with
 # everything in it.
 class SettingsController < SiteController
   # GET /settings
@@ -18,6 +19,15 @@ class SettingsController < SiteController
     else
       render :show, status: :unprocessable_content
     end
+  end
+
+  # DELETE /settings/sessions: signs this person out on every device, the
+  # site's other browsers and the app included (User#revoke_sessions!).
+  def revoke_sessions
+    current_user.revoke_sessions!
+    warden.logout(:api_v1_user)
+    reset_session
+    redirect_to login_path, notice: t("site.sessions.signed_out_everywhere"), status: :see_other
   end
 
   # DELETE /settings/account: the account and all its data, for good

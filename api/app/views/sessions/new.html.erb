@@ -1,7 +1,8 @@
 <% content_for :title, t("app.telegram.loginButton") %>
 <%# The app's sign-in screen, on the site: Telegram opens, the person presses
-    «✅» in the bot, and this page, polling all along, signs in. The states
-    are all here; the Stimulus controller shows one at a time. %>
+    in the bot the code this page shows, and this page, polling all along,
+    signs in. The states are all here; the Stimulus controller shows one at a
+    time. %>
 <main class="flex min-h-screen flex-col items-center justify-center gap-4 px-4 py-10">
   <%= render "shared/languages" %>
   <div class="w-full max-w-[420px] rounded-xl border border-line bg-surface p-6 sm:p-8"
@@ -34,6 +35,10 @@
     </div>
 
     <div class="mt-6 flex flex-col gap-3 text-center" data-telegram-login-target="waiting" aria-live="polite" hidden>
+      <div class="flex flex-col items-center gap-1 rounded-md bg-surface2 p-3">
+        <span class="text-sm text-muted"><%= t("app.telegram.code") %></span>
+        <span class="text-4xl font-bold tracking-[0.3em] tabular-nums" data-telegram-login-target="code"></span>
+      </div>
       <span class="mx-auto size-6 animate-spin rounded-full border-2 border-telegram border-t-transparent" aria-hidden="true"></span>
       <p class="m-0 font-semibold"><%= t("app.telegram.waiting") %></p>
       <p class="m-0 text-sm text-muted"><%= t("app.telegram.waitingHint") %></p>

@@ -15,8 +15,9 @@ import { radius, space, usePalette } from "../../lib/theme"
 type Phase = "idle" | "waiting" | "done"
 
 // The only way in (STANDARDS §2, docs/decisions.md): Telegram opens, the
-// person confirms in the bot, and this screen, which has been asking all
-// along, signs in. There is no password and no separate sign-up.
+// person presses in the bot the code this screen shows (number matching),
+// and this screen, which has been asking all along, signs in. There is no
+// password and no separate sign-up.
 export default function Login() {
   const { t, i18n } = useTranslation()
   const colors = usePalette()
@@ -24,11 +25,13 @@ export default function Login() {
   const { signInWithTelegram, cancelTelegram, reopenTelegram } = useAuth()
   const [phase, setPhase] = useState<Phase>("idle")
   const [outcome, setOutcome] = useState<TelegramOutcome | null>(null)
+  const [code, setCode] = useState<string | null>(null)
 
   async function start() {
     setOutcome(null)
+    setCode(null)
     setPhase("waiting")
-    const result = await signInWithTelegram()
+    const result = await signInWithTelegram(setCode)
     if (result === "signedIn") {
       setPhase("done")
       return
@@ -88,6 +91,12 @@ export default function Login() {
           </View>
         ) : phase === "waiting" ? (
           <View style={styles.block} accessibilityLiveRegion="polite">
+            {code ? (
+              <View style={[styles.code, { backgroundColor: colors.surface2 }]} accessible accessibilityLabel={`${t("telegram.code")}: ${code.split("").join(" ")}`}>
+                <Text variant="small" tone="muted">{t("telegram.code")}</Text>
+                <Text variant="display" style={styles.codeDigits}>{code}</Text>
+              </View>
+            ) : null}
             <ActivityIndicator color={colors.telegram} />
             <Text weight="600" style={styles.center}>{t("telegram.waiting")}</Text>
             <Text variant="small" tone="muted" style={styles.center}>{t("telegram.waitingHint")}</Text>
@@ -118,6 +127,8 @@ const styles = StyleSheet.create({
   titles: { alignItems: "center", gap: space[1] },
   block: { gap: space[3] },
   center: { textAlign: "center" },
+  code: { alignItems: "center", gap: space[1], padding: space[3], borderRadius: radius.md },
+  codeDigits: { letterSpacing: 6, fontVariant: ["tabular-nums"] },
   notice: { flexDirection: "row", gap: space[2], padding: space[3], borderRadius: radius.md, alignItems: "center" },
   grow: { flex: 1 },
   link: { minHeight: 44, justifyContent: "center", paddingHorizontal: space[2] },

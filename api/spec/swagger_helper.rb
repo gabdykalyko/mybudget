@@ -304,8 +304,13 @@ RSpec.configure do |config|
           },
           TelegramStart: {
             type: :object, additionalProperties: false,
-            properties: { url: { type: :string }, expires_in: { type: :integer } },
-            required: %w[url expires_in]
+            properties: {
+              url: { type: :string },
+              code: { type: :string, pattern: "^[1-9][0-9]$",
+                      description: "Two digits to show; the person presses them in the bot (number matching)" },
+              expires_in: { type: :integer }
+            },
+            required: %w[url code expires_in]
           },
           TelegramPoll: {
             type: :object, additionalProperties: false,

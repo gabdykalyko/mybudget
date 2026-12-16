@@ -64,4 +64,21 @@ RSpec.describe "User", type: :request do
       end
     end
   end
+
+  path "/user/sessions" do
+    delete "Sign out everywhere: every session and token of this person, this one too" do
+      tags "User"
+      operationId "revokeSessions"
+      security [ { bearer: [] }, { cookie: [] } ]
+
+      response "204", "every session ended" do
+        run_test!
+      end
+
+      response "401", "not signed in" do
+        let(:Authorization) { nil }
+        run_test!
+      end
+    end
+  end
 end

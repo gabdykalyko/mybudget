@@ -10,22 +10,18 @@ module Api
         skip_before_action :verify_signed_out_user, only: :destroy
 
         def destroy
-          # Revoke token by adding to denylist
-          token = request.headers["Authorization"]&.split(" ")&.last
-          if token
+          # The phone's token goes on the denylist, once its signature is
+          # checked: a token that is not ours (or whose person is gone) has
+          # nothing to revoke, and must not add rows or fail the request.
+          if bearer_request?
             begin
-              decoded = JWT.decode(token, nil, false)
-              jti = decoded[0]["jti"]
-              exp = Time.at(decoded[0]["exp"])
-              JwtDenylist.find_or_create_by!(jti: jti, exp: exp)
-            rescue JWT::DecodeError
-              # Token invalid, ignore
+              Warden::JWTAuth::TokenRevoker.new.call(request.authorization.split(" ", 2).last)
+            rescue JWT::DecodeError, ActiveRecord::RecordNotFound
+              nil
             end
-          end
-
-          # The web's cookie session ends here (the request carried its CSRF
-          # token: ApplicationController checks every signed-in cookie request).
-          unless bearer_request?
+          else
+            # The web's cookie session ends here (the request carried its CSRF
+            # token: ApplicationController checks every signed-in cookie request).
             sign_out(:api_v1_user)
             reset_session
           end

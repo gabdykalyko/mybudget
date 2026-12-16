@@ -23,6 +23,15 @@ module Api
         head :no_content
       end
 
+      # DELETE /user/sessions: "Выйти на всех устройствах". Every cookie
+      # session and every token of this person stops working, the one this
+      # request came with included (User#revoke_sessions!).
+      def revoke_sessions
+        current_user.revoke_sessions!
+        reset_session unless bearer_request?
+        head :no_content
+      end
+
       private
 
       def user_params

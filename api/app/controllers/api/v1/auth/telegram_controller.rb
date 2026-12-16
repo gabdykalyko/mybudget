@@ -3,8 +3,9 @@
 module Api
   module V1
     module Auth
-      # "Войти через Telegram": the client starts a login, opens the bot, then polls here
-      # until the person confirms in Telegram.
+      # "Войти через Telegram": the client starts a login, shows its two-digit
+      # code, opens the bot, then polls here until the person presses that code
+      # in Telegram (number matching, TelegramLogin#code).
       #
       # Two polls, one per kind of client (docs/decisions.md, "The web signs in
       # with a cookie, the phone with a token"): the phone app polls
@@ -67,7 +68,7 @@ module Api
             return render(json: { status: "expired" }, status: :gone)
           end
 
-          if login.status == "confirmed" && claim(login)
+          if login.collectable? && claim(login)
             signed_in(login.user, cookie: cookie)
           elsif login.status == "rejected"
             render json: { status: "rejected" }, status: :gone
@@ -97,8 +98,9 @@ module Api
 
           login = TelegramLogin.start!(token: params.require(:token), secret: params.require(:secret),
                                        client_info: device_summary)
+          # `code`: the client shows it, the person presses it in the bot.
           render json: { url: "https://t.me/#{Telegram::Client.bot_username}?start=login_#{login.token}",
-                         expires_in: TelegramLogin::TTL.to_i }, status: :created
+                         code: login.code, expires_in: TelegramLogin::TTL.to_i }, status: :created
         rescue ActiveRecord::RecordInvalid, ArgumentError
           render json: { errors: [ "Некорректный запрос" ] }, status: :unprocessable_content
         end
@@ -114,7 +116,7 @@ module Api
 
         # Atomic: a confirmed login hands out exactly one session.
         def claim(login)
-          TelegramLogin.where(id: login.id, status: "confirmed").update_all(status: "used", updated_at: Time.current) == 1
+          TelegramLogin.where(id: login.id, status: "confirmed").live.update_all(status: "used", updated_at: Time.current) == 1
         end
       end
     end

@@ -498,6 +498,23 @@ export interface paths {
         patch: operations["updateUser"];
         trace?: never;
     };
+    "/user/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Sign out everywhere: every session and token of this person, this one too */
+        delete: operations["revokeSessions"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -817,6 +834,8 @@ export interface components {
         };
         TelegramStart: {
             url: string;
+            /** @description Two digits to show; the person presses them in the bot (number matching) */
+            code: string;
             expires_in: number;
         };
         TelegramPoll: {
@@ -1002,7 +1021,7 @@ export interface operations {
             query?: {
                 /** @description monthly when absent */
                 period?: "daily" | "weekly" | "monthly" | "yearly";
-                /** @description How many months, for monthly; 6 when absent */
+                /** @description How many months, for monthly; 6 when absent, at most 36 */
                 months?: number;
                 account_id?: number;
             };
@@ -1747,7 +1766,7 @@ export interface operations {
                 start_date?: string;
                 end_date?: string;
                 page?: number;
-                /** @description 20 when absent */
+                /** @description 20 when absent, at most 100 */
                 per_page?: number;
             };
             header?: never;
@@ -1863,6 +1882,7 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                /** @description 20 when absent, at most 100 */
                 per_page?: number;
             };
             header?: never;
@@ -1996,6 +2016,31 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Errors"];
                 };
+            };
+        };
+    };
+    revokeSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description every session ended */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

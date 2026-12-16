@@ -43,6 +43,29 @@ RSpec.describe "Site settings", type: :request do
     expect(response).to redirect_to("/login?return_to=%2Fdashboard")
   end
 
+  it "signs out everywhere: this browser, a copy of its cookie and the app" do
+    copy = cookies["_budget_session"]
+    phone = auth_headers(user)
+
+    get "/settings"
+    expect(response.body).to include("Выйти на всех устройствах")
+
+    delete "/settings/sessions"
+    expect(response).to redirect_to("/login")
+    follow_redirect!
+    expect(response.body).to include("Вы вышли на всех устройствах")
+
+    get "/dashboard"
+    expect(response).to redirect_to("/login?return_to=%2Fdashboard")
+
+    cookies["_budget_session"] = copy
+    get "/dashboard"
+    expect(response).to redirect_to("/login?return_to=%2Fdashboard")
+
+    get "/api/v1/user", headers: phone
+    expect(response).to have_http_status(:unauthorized)
+  end
+
   it "asks to sign in before anything" do
     delete "/logout"
 

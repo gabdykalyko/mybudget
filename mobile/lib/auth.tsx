@@ -21,14 +21,17 @@ interface AuthState {
    *  "no connection" and a retry, never the sign-in screen. */
   unreachable: boolean
   /** The only way in (STANDARDS §2): opens the bot in Telegram and waits
-   *  (polling) until the person confirms there. A new Telegram account
+   *  (polling) until the person presses, there, the two-digit code handed to
+   *  `onCode` (number matching: the screen shows it). A new Telegram account
    *  becomes a new Budget account on its first confirmation. */
-  signInWithTelegram: () => Promise<TelegramOutcome>
+  signInWithTelegram: (onCode: (code: string) => void) => Promise<TelegramOutcome>
   /** Stops a sign-in that is waiting. */
   cancelTelegram: () => void
   /** Opens the bot again for the sign-in that is waiting. */
   reopenTelegram: () => void
   logout: () => Promise<void>
+  /** Ends every session of this person, on every device and the site. */
+  logoutEverywhere: () => Promise<void>
   deleteAccount: () => Promise<void>
   refresh: () => Promise<void>
   setUser: (user: User) => void
@@ -102,7 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     wake.current?.()
   }, [])
 
-  const signInWithTelegram = useCallback(async (): Promise<TelegramOutcome> => {
+  const signInWithTelegram = useCallback(async (onCode: (code: string) => void): Promise<TelegramOutcome> => {
     const mine = ++attempt.current
     const tab = reserveTelegramWindow()
     const pause = () => new Promise<void>((resolve) => {
@@ -121,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return response.status === 503 ? "unavailable" : "failed"
       }
       telegramUrl.current = data.url
+      onCode(data.code)
       tab.open(data.url)
 
       const startedAt = Date.now()
@@ -153,6 +157,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signedOut()
   }, [signedOut])
 
+  const logoutEverywhere = useCallback(async () => {
+    const { response } = await fetchClient.DELETE("/user/sessions")
+    if (!response.ok) throw new Error(`Sign out everywhere failed: ${response.status}`)
+    await signedOut()
+  }, [signedOut])
+
   const deleteAccount = useCallback(async () => {
     const { response } = await fetchClient.DELETE("/user")
     if (!response.ok) throw new Error(`Account deletion failed: ${response.status}`)
@@ -162,9 +172,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       user, loading, unreachable, signInWithTelegram, cancelTelegram, reopenTelegram,
-      logout, deleteAccount, refresh, setUser,
+      logout, logoutEverywhere, deleteAccount, refresh, setUser,
     }),
-    [user, loading, unreachable, signInWithTelegram, cancelTelegram, reopenTelegram, logout, deleteAccount, refresh],
+    [user, loading, unreachable, signInWithTelegram, cancelTelegram, reopenTelegram, logout, logoutEverywhere, deleteAccount, refresh],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
