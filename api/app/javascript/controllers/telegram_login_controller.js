@@ -4,10 +4,12 @@ import { Controller } from "@hotwired/stimulus"
 // endpoints the app uses too:
 //   1. a token (goes into the t.me link) and a secret (stays here) from the
 //      browser's secure generator; POST /api/v1/auth/telegram starts it;
-//   2. Telegram opens, the bot asks «Войти?»;
+//   2. the page shows the two-digit code the API answered with; Telegram
+//      opens and the bot asks the person to press that code (number
+//      matching: a forwarded link alone cannot sign anyone in);
 //   3. every 2 s POST /api/v1/auth/telegram/:token/session with the secret and
-//      this page's CSRF token; the first poll after «✅» signs this browser in
-//      with the session cookie, which no script can read.
+//      this page's CSRF token; the first poll after the right code signs this
+//      browser in with the session cookie, which no script can read.
 // Then the page goes where the person was headed.
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 const POLL_MS = 2000
@@ -18,7 +20,7 @@ function randomToken(length) {
 }
 
 export default class extends Controller {
-  static targets = ["idle", "waiting", "done", "outcome"]
+  static targets = ["idle", "waiting", "done", "outcome", "code"]
   static values = { startUrl: String, pollUrl: String, csrfUrl: String, doneUrl: String }
 
   disconnect() {
@@ -49,7 +51,8 @@ export default class extends Controller {
       tab?.close()
       return this.finish(response?.status === 503 ? "unavailable" : "failed")
     }
-    const { url } = await response.json()
+    const { url, code } = await response.json()
+    this.codeTarget.textContent = code
     this.url = url
     if (tab && !tab.closed) tab.location.href = url
     else window.open(url, "_blank", "noopener")

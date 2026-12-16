@@ -1,10 +1,12 @@
 # Texts only the site has (see site.ru.yml).
 kk:
   site:
+    too_many_requests: "Сұраныс тым көп. Бір минут күтіп, қайталап көріңіз."
     nav:
       label: "Бөлімдер"
     sessions:
       signed_out: "Аккаунттан шықтыңыз"
+      signed_out_everywhere: "Барлық құрылғыдан шықтыңыз"
     pager:
       label: "Беттер"
       previous: "Артқа"

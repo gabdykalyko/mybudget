@@ -28,7 +28,10 @@ Rails.application.routes.draw do
       get "auth/csrf", to: "auth/telegram#csrf"
 
       # Current user
-      resource :user, only: [ :show, :update, :destroy ]
+      resource :user, only: [ :show, :update, :destroy ] do
+        # Ends every session of this person, on every device (this one too).
+        delete :sessions, action: :revoke_sessions
+      end
 
       # Resources
       resources :categories
@@ -87,6 +90,7 @@ Rails.application.routes.draw do
     get "settings", to: "settings#show", as: :settings
     patch "settings", to: "settings#update"
     delete "settings/account", to: "settings#erase", as: :settings_account
+    delete "settings/sessions", to: "settings#revoke_sessions", as: :settings_sessions
   end
 
   # The old React client's addresses (web/src/App.tsx until December 2026)

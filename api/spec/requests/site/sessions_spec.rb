@@ -59,10 +59,23 @@ RSpec.describe "Site sign-in and sign-out", type: :request do
     it "never sends anyone to another site after sign-in" do
       sign_in_through_telegram
 
-      [ "//evil.example", "https://evil.example/", "/\\evil.example", "javascript:alert(1)" ].each do |target|
+      [ "//evil.example", "https://evil.example/", "/\\evil.example", "javascript:alert(1)",
+        "/\t/evil.example", "/\n/evil.example", "/\r/evil.example", "/ /evil.example" ].each do |target|
         get "/login", params: { return_to: target }
         expect(response).to redirect_to("/dashboard")
       end
+    end
+
+    # The sign-in page hands return_to to location.assign, and a browser drops
+    # a tab or a newline from an address: "/\t/evil" would be "//evil".
+    it "never hands the page's script another site to go to" do
+      [ "/\t/evil.example", "/\n/evil.example", "//evil.example" ].each do |target|
+        get "/login", params: { return_to: target }
+        expect(response.body).to include('data-telegram-login-done-url-value="/dashboard"')
+      end
+
+      get "/login", params: { return_to: "/goals?x=1" }
+      expect(response.body).to include('data-telegram-login-done-url-value="/goals?x=1"')
     end
   end
 

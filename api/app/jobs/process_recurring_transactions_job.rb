@@ -25,7 +25,8 @@ class ProcessRecurringTransactionsJob < ApplicationJob
   private
 
   def process_recurring_transaction(recurring)
-    Rails.logger.info "[RecurringTransactions] Processing recurring transaction #{recurring.id} (#{recurring.description})"
+    # Ids only: a description or an amount never goes to the log (CLAUDE.md).
+    Rails.logger.info "[RecurringTransactions] Processing recurring transaction #{recurring.id}"
 
     transaction = recurring.create_transaction!
 

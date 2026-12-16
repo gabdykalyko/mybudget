@@ -9,7 +9,8 @@ namespace :recurring_transactions do
     errors = 0
 
     RecurringTransaction.due.find_each do |recurring|
-      puts "  Processing: #{recurring.description} (#{recurring.amount} #{recurring.currency})"
+      # Ids only: a description or an amount never goes to a log (CLAUDE.md).
+      puts "  Processing: ##{recurring.id}"
       recurring.create_transaction!
       count += 1
     rescue StandardError => e
@@ -35,15 +36,9 @@ namespace :recurring_transactions do
     else
       upcoming.each do |recurring|
         status = recurring.next_date <= Date.current ? "[DUE]" : ""
-        puts format(
-          "  %s %-20s %10.2f %s - Next: %s %s",
-          recurring.transaction_type == "expense" ? "-" : "+",
-          recurring.description.truncate(20),
-          recurring.amount,
-          recurring.currency,
-          recurring.next_date.strftime("%Y-%m-%d"),
-          status
-        )
+        # Which ones and when, not what: everyone's descriptions and amounts
+        # stay out of a terminal and its scrollback (CLAUDE.md).
+        puts format("  #%-8d %s %s", recurring.id, recurring.next_date.strftime("%Y-%m-%d"), status)
       end
     end
 

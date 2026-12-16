@@ -12,6 +12,10 @@ class SiteController < ActionController::Base
   include Localized
 
   layout "site"
+  # Every page and form of one address together (scope "site"); a person
+  # clicking around never comes near it.
+  rate_limit to: 300, within: 1.minute, scope: "site",
+             with: -> { render plain: t("site.too_many_requests"), status: :too_many_requests }
   before_action :require_sign_in
   after_action :keep_out_of_search
 
@@ -31,14 +35,18 @@ class SiteController < ActionController::Base
     redirect_to login_path(return_to: (request.fullpath if request.request_method.in?(%w[GET HEAD])))
   end
 
+  # A path of this site: one slash, then no second slash or backslash, and no
+  # control character or space anywhere. A browser drops tabs and newlines
+  # from an address before reading it, so "/\t/evil.com" in a link or in
+  # location.assign is "//evil.com", another host.
+  LOCAL_PATH = %r{\A/(?![/\\])[^\x00-\x20\x7f\\]*\z}
+
   # A page of this site to go back to (?return_to=, a form's hidden field),
-  # else the fallback. Never another host ("//evil", "https://evil"): an open
-  # redirect is a phishing aid.
+  # else the fallback. Never another host ("//evil", "https://evil",
+  # "/\t/evil"): an open redirect is a phishing aid.
   def local_path(value, fallback)
     path = value.to_s
-    return fallback unless path.start_with?("/") && !path.start_with?("//") && !path.include?("\\")
-
-    path
+    LOCAL_PATH.match?(path) ? path : fallback
   end
 
   # Where a form goes once it is done: back to the page it was opened from.

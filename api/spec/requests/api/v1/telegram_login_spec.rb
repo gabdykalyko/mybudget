@@ -28,8 +28,15 @@ RSpec.describe 'Telegram login', type: :request do
     post '/telegram/webhook', params: update.to_json, headers: webhook_headers
   end
 
-  def press(verb, from: tg_user)
-    bot_update('callback_query' => { 'id' => 'cb1', 'from' => from, 'data' => "#{verb}:#{token}",
+  # "ok" presses the right code unless told otherwise (number matching).
+  def press(verb, from: tg_user, code: :right)
+    data = "#{verb}:#{token}"
+    data += ":#{code == :right ? TelegramLogin.find_by(token: token).code : code}" if verb == 'ok' && code
+    press_data(data, from: from)
+  end
+
+  def press_data(data, from: tg_user)
+    bot_update('callback_query' => { 'id' => 'cb1', 'from' => from, 'data' => data,
                                      'message' => { 'message_id' => 5, 'chat' => { 'id' => from['id'] } } })
   end
 
@@ -42,13 +49,19 @@ RSpec.describe 'Telegram login', type: :request do
     start_login
     expect(response).to have_http_status(:created)
     expect(json_response['url']).to eq("https://t.me/hokage_budget_bot?start=login_#{token}")
+    code = json_response['code']
+    expect(code).to match(/\A[1-9]\d\z/)
 
     poll
     expect(json_response['status']).to eq('pending')
 
     bot_update('message' => { 'chat' => { 'id' => 777_001, 'type' => 'private' }, 'from' => tg_user, 'text' => "/start login_#{token}" })
     expect(sent.last[0]).to eq('sendMessage')
-    expect(sent.last[1][:reply_markup][:inline_keyboard].flatten.map { |b| b[:callback_data] }).to eq([ "ok:#{token}", "no:#{token}" ])
+    codes, reject = sent.last[1][:reply_markup][:inline_keyboard]
+    expect(codes.map { |b| b[:text] }).to include(code)
+    expect(codes.map { |b| b[:text] }.uniq.size).to eq(3)
+    expect(codes.map { |b| b[:callback_data] }).to all(start_with("ok:#{token}:"))
+    expect(reject.map { |b| b[:callback_data] }).to eq([ "no:#{token}" ])
 
     expect { press('ok') }.to change(User, :count).by(1)
     user = User.find_by(telegram_id: 777_001)
@@ -64,6 +77,65 @@ RSpec.describe 'Telegram login', type: :request do
 
     poll
     expect(response).to have_http_status(:gone)
+  end
+
+  describe 'number matching' do
+    it 'cancels the sign-in when another code is pressed' do
+      start_login
+      wrong = ((10..99).map(&:to_s) - [ json_response['code'] ]).first
+      press('ok', code: wrong)
+
+      expect(sent.last[1][:text]).to include('Код не совпал')
+      poll
+      expect(json_response['status']).to eq('rejected')
+      expect(User.where(telegram_id: 777_001)).to be_empty
+    end
+
+    it 'refuses a confirmation without a code (an old button)' do
+      start_login
+      press('ok', code: nil)
+      poll
+      expect(json_response['status']).to eq('rejected')
+    end
+
+    it 'gives every sign-in its own code' do
+      codes = Array.new(30) { TelegramLogin.new(token: SecureRandom.alphanumeric(32)).code }
+      expect(codes.uniq.size).to be > 1
+      expect(codes).to all(match(/\A[1-9]\d\z/))
+    end
+  end
+
+  describe 'after a sign-in' do
+    it 'offers to end every session, which ends the new one too' do
+      start_login
+      press('ok')
+      expect(sent.last[1][:reply_markup][:inline_keyboard].flatten.map { |b| b[:callback_data] }).to eq([ 'revoke' ])
+      poll
+      headers = { 'Authorization' => "Bearer #{json_response['token']}" }
+
+      press_data('revoke')
+      expect(sent.last[1][:text]).to include('Все сессии завершены')
+      expect(sent.last[1]).not_to have_key(:reply_markup)
+
+      get '/api/v1/user', headers: headers
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "touches nobody's sessions for a Telegram account without one" do
+      someone = create(:user)
+      expect { press_data('revoke', from: { 'id' => 1 }) }.not_to change { someone.reload.session_token }
+      expect(sent.last[1][:text]).to eq('Аккаунт не найден.')
+    end
+  end
+
+  it 'does not hand out a confirmed sign-in nobody collected within its ten minutes' do
+    start_login
+    press('ok')
+    travel 11.minutes do
+      poll
+      expect(response).to have_http_status(:gone)
+      expect(json_response).not_to have_key('token')
+    end
   end
 
   it 'logs an existing Telegram user into the same account' do
@@ -110,7 +182,8 @@ RSpec.describe 'Telegram login', type: :request do
 
   it 'ignores webhook calls without the secret' do
     start_login
-    post '/telegram/webhook', params: { 'callback_query' => { 'data' => "ok:#{token}", 'from' => tg_user } }.to_json,
+    code = TelegramLogin.find_by(token: token).code
+    post '/telegram/webhook', params: { 'callback_query' => { 'data' => "ok:#{token}:#{code}", 'from' => tg_user } }.to_json,
                               headers: { 'CONTENT_TYPE' => 'application/json' }
     expect(response).to have_http_status(:unauthorized)
     expect(TelegramLogin.find_by(token: token).status).to eq('pending')

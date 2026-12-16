@@ -1,12 +1,10 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord
-  include Devise::JWT::RevocationStrategies::Denylist
-
   # Accounts are created through Telegram only (User.from_telegram!). database_authenticatable
   # stays because Devise needs a strategy module; nobody can sign in with the random password.
   devise :database_authenticatable, :validatable,
-         :jwt_authenticatable, jwt_revocation_strategy: JwtDenylist
+         :jwt_authenticatable, jwt_revocation_strategy: SessionRevocation
 
   # Associations
   has_many :categories, dependent: :destroy
@@ -57,6 +55,41 @@ class User < ApplicationRecord
     end
   end
 
+  # Ends every session this person has, on every device: the cookie sessions
+  # (Devise keeps authenticatable_salt in them and compares it on each
+  # request) and the app's tokens (each carries a digest of it, checked by
+  # SessionRevocation). The one asking is signed out too.
+  def revoke_sessions!
+    update_columns(session_token: self.class.new_session_token, updated_at: Time.current)
+  end
+
+  # What Devise keeps in the cookie session; a session holding another value
+  # is nobody's.
+  def authenticatable_salt
+    session_token
+  end
+
+  # Merged by devise-jwt into every token issued for this person.
+  def jwt_payload
+    { "sv" => session_version }
+  end
+
+  # Whether a token was issued since the last revoke_sessions!.
+  def jwt_current?(payload)
+    version = payload["sv"]
+    return ActiveSupport::SecurityUtils.secure_compare(version.to_s, session_version) if version
+
+    # TODO(after 2026-12-24): drop this branch. Tokens issued before
+    # session_token existed carry no "sv"; they live 7 days and stay good
+    # until the person first ends all sessions (the migration gave everyone
+    # Devise's old salt, which no revocation ever gives back).
+    session_token == encrypted_password.to_s.first(29)
+  end
+
+  def self.new_session_token
+    SecureRandom.hex(32)
+  end
+
   def real_email?
     !email.to_s.end_with?("@#{PLACEHOLDER_EMAIL_DOMAIN}")
   end
@@ -65,5 +98,12 @@ class User < ApplicationRecord
 
   def set_defaults
     self.default_currency ||= "KZT"
+    self.session_token ||= self.class.new_session_token
+  end
+
+  # A digest, so the token (which its holder can read) does not carry the
+  # value the cookie sessions are checked against.
+  def session_version
+    OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, "jwt-session:#{session_token}").first(32)
   end
 end

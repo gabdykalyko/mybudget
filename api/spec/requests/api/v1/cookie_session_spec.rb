@@ -112,6 +112,15 @@ RSpec.describe 'Cookie session', type: :request do
     expect(user.reload.name).to eq('Айгерим Б')
   end
 
+  it 'asks for the CSRF token when a Bearer header rides along with the cookie' do
+    sign_in_with_cookie
+    patch '/api/v1/user', params: { user: { name: 'Чужой' } }, headers: { 'Authorization' => 'Bearer anything' }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(json_response['code']).to eq('invalid_csrf')
+    expect(user.reload.name).to eq('Айгерим')
+  end
+
   it 'keeps Bearer requests free of CSRF' do
     patch '/api/v1/user', params: { user: { name: 'С телефона' } }, headers: auth_headers(user)
     expect(response).to have_http_status(:ok)
@@ -131,6 +140,58 @@ RSpec.describe 'Cookie session', type: :request do
     delete '/api/v1/auth/sign_out', headers: { 'X-CSRF-Token' => csrf }
     expect(response).to have_http_status(:ok)
 
+    get '/api/v1/user'
+    expect(response).to have_http_status(:unauthorized)
+  end
+
+  describe 'signing out everywhere' do
+    def session_cookie
+      cookies['_budget_session']
+    end
+
+    it 'leaves a copied cookie alive after a plain sign-out, and kills it with DELETE /user/sessions' do
+      csrf = sign_in_with_cookie
+      copy = session_cookie
+      delete '/api/v1/auth/sign_out', headers: { 'X-CSRF-Token' => csrf }
+
+      cookies['_budget_session'] = copy
+      get '/api/v1/user'
+      expect(response).to have_http_status(:ok) # a stateless cookie: why "everywhere" exists
+
+      delete '/api/v1/user/sessions', headers: { 'X-CSRF-Token' => csrf }
+      expect(response).to have_http_status(:no_content)
+
+      cookies['_budget_session'] = copy
+      get '/api/v1/user'
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "ends the phone's token too" do
+      csrf = sign_in_with_cookie
+      phone = auth_headers(user)
+      get '/api/v1/user', headers: phone
+      expect(response).to have_http_status(:ok)
+
+      delete '/api/v1/user/sessions', headers: { 'X-CSRF-Token' => csrf }
+
+      get '/api/v1/user', headers: phone
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'needs the CSRF token' do
+      sign_in_with_cookie
+      expect { delete '/api/v1/user/sessions' }.not_to change { user.reload.session_token }
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
+  it 'ends a cookie session 30 days after its sign-in, however often it is used' do
+    sign_in_with_cookie
+    travel 29.days
+    get '/api/v1/user'
+    expect(response).to have_http_status(:ok)
+
+    travel 2.days
     get '/api/v1/user'
     expect(response).to have_http_status(:unauthorized)
   end

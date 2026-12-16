@@ -3,8 +3,9 @@
 module Api
   module V1
     module Auth
-      # "Войти через Telegram": the client starts a login, opens the bot, then polls here
-      # until the person confirms in Telegram.
+      # "Войти через Telegram": the client starts a login, shows its two-digit
+      # code, opens the bot, then polls here until the person presses that code
+      # in Telegram (number matching, TelegramLogin#code).
       #
       # Two polls, one per kind of client (docs/decisions.md, "The web signs in
       # with a cookie, the phone with a token"): the phone app polls
@@ -13,10 +14,14 @@ module Api
       # gets the httpOnly session cookie instead, so no token is ever handed to
       # a script on the page.
       class TelegramController < ApplicationController
-        rate_limit to: 10, within: 3.minutes, only: :create,
+        # Each limit counts on its own (name:): without one they shared a
+        # counter, so a client's own polls used up its sign-in starts.
+        rate_limit to: 10, within: 3.minutes, only: :create, name: "start",
                    with: -> { render json: { errors: [ "Слишком много попыток. Попробуйте через пару минут." ] }, status: :too_many_requests }
-        rate_limit to: 120, within: 1.minute, only: %i[show session_poll],
+        rate_limit to: 120, within: 1.minute, only: %i[show session_poll], name: "poll",
                    with: -> { render json: { status: "pending" }, status: :too_many_requests }
+        rate_limit to: 60, within: 1.minute, only: %i[status_info csrf], name: "info",
+                   with: -> { render json: { error: "Too many requests" }, status: :too_many_requests }
 
         # Starting a sign-in changes nothing anyone is signed in as, and the
         # token poll answers only the client that holds the secret: the phone,
@@ -67,7 +72,7 @@ module Api
             return render(json: { status: "expired" }, status: :gone)
           end
 
-          if login.status == "confirmed" && claim(login)
+          if login.collectable? && claim(login)
             signed_in(login.user, cookie: cookie)
           elsif login.status == "rejected"
             render json: { status: "rejected" }, status: :gone
@@ -97,8 +102,9 @@ module Api
 
           login = TelegramLogin.start!(token: params.require(:token), secret: params.require(:secret),
                                        client_info: device_summary)
+          # `code`: the client shows it, the person presses it in the bot.
           render json: { url: "https://t.me/#{Telegram::Client.bot_username}?start=login_#{login.token}",
-                         expires_in: TelegramLogin::TTL.to_i }, status: :created
+                         code: login.code, expires_in: TelegramLogin::TTL.to_i }, status: :created
         rescue ActiveRecord::RecordInvalid, ArgumentError
           render json: { errors: [ "Некорректный запрос" ] }, status: :unprocessable_content
         end
@@ -114,7 +120,7 @@ module Api
 
         # Atomic: a confirmed login hands out exactly one session.
         def claim(login)
-          TelegramLogin.where(id: login.id, status: "confirmed").update_all(status: "used", updated_at: Time.current) == 1
+          TelegramLogin.where(id: login.id, status: "confirmed").live.update_all(status: "used", updated_at: Time.current) == 1
         end
       end
     end

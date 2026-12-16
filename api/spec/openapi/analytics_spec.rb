@@ -61,8 +61,8 @@ RSpec.describe "Analytics", type: :request do
       security [ { bearer: [] }, { cookie: [] } ]
       parameter name: :period, in: :query, schema: { type: :string, enum: %w[daily weekly monthly yearly] },
                 required: false, description: "monthly when absent"
-      parameter name: :months, in: :query, schema: { type: :integer, minimum: 1 }, required: false,
-                description: "How many months, for monthly; 6 when absent"
+      parameter name: :months, in: :query, schema: { type: :integer, minimum: 1, maximum: 36 }, required: false,
+                description: "How many months, for monthly; 6 when absent, at most 36"
       parameter name: :account_id, in: :query, schema: { type: :integer }, required: false
 
       response "200", "one entry per period" do

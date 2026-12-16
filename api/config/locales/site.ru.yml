@@ -3,10 +3,12 @@
 # key. spec/i18n_site_spec.rb fails when the three files drift.
 ru:
   site:
+    too_many_requests: "Слишком много запросов. Подождите минуту и попробуйте снова."
     nav:
       label: "Разделы"
     sessions:
       signed_out: "Вы вышли из аккаунта"
+      signed_out_everywhere: "Вы вышли на всех устройствах"
     pager:
       label: "Страницы"
       previous: "Назад"

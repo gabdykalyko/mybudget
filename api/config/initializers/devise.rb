@@ -315,9 +315,14 @@ Devise.setup do |config|
   # ==> JWT Configuration
   config.jwt do |jwt|
     jwt.secret = ENV.fetch("DEVISE_JWT_SECRET_KEY") { Rails.application.credentials.devise_jwt_secret_key || Rails.application.secret_key_base }
-    jwt.revocation_requests = [
-      [ "DELETE", %r{^/api/v1/auth/sign_out$} ]
-    ]
     jwt.expiration_time = 7.days.to_i
   end
+end
+
+# Sign-out revokes its token itself (Auth::SessionsController#destroy), after
+# checking it. devise-jwt adds DELETE /api/v1/auth/sign_out to its revocation
+# requests once the app has booted, and its middleware then raised on a
+# malformed token after the response, a 500; this runs after that hook.
+Rails.application.config.after_initialize do
+  Warden::JWTAuth.config.revocation_requests.clear
 end

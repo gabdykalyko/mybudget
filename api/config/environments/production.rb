@@ -40,8 +40,13 @@ Rails.application.configure do
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 
-  # Replace the default in-process memory cache store with a durable alternative.
-  # config.cache_store = :mem_cache_store
+  # The cache holds nothing but rate-limit counters (rate_limit in the
+  # controllers). One Puma process serves every request (config/puma.rb, no
+  # workers), so a memory store counts them all, atomically, without a write
+  # to Postgres per request; a deploy starts the counts afresh, which only
+  # forgives a minute or two. With Puma workers each would count on its own:
+  # move to Solid Cache then.
+  config.cache_store = :memory_store, { size: 16 * 1024 * 1024 } # 16 MB
 
   # Replace the default in-process and non-durable queuing backend for Active Job.
   # config.active_job.queue_adapter = :resque
@@ -72,12 +77,9 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # Only the site's own host (APP_URL): absolute links (canonical, hreflang,
+  # redirects) are built from the Host header, which must not be someone
+  # else's. The container's health check asks localhost:3000/up.
+  config.hosts = [ URI(ENV.fetch("APP_URL", "https://budget.hokage.dev")).host ]
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_132824) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -322,6 +322,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_132824) do
     t.datetime "updated_at", null: false
     t.bigint "telegram_id"
     t.string "telegram_username"
+    t.string "session_token", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["telegram_id"], name: "index_users_on_telegram_id", unique: true

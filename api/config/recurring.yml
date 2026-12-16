@@ -6,6 +6,10 @@ default: &default
   process_recurring_transactions:
     class: ProcessRecurringTransactionsJob
     schedule: every day at 1am UTC
+  # Ended Telegram sign-ins and expired denylisted tokens are deleted.
+  prune_sign_ins:
+    class: PruneSignInsJob
+    schedule: every day at 2am UTC
 
 development:
   <<: *default

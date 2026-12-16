@@ -37,10 +37,16 @@
     </div>
   </section>
 
-  <section class="rounded-lg border border-line bg-surface p-4 lg:p-6">
+  <section class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 lg:p-6">
     <%= button_to logout_path, method: :delete, form: { data: { turbo_confirm: t("app.settings.signOutConfirm") } }, class: "#{FormsHelper::BUTTON_OUTLINE} w-full sm:w-auto" do %>
       <%= icon("log-out", size: 18) %><%= t("app.settings.signOut") %>
     <% end %>
+    <div>
+      <%= button_to settings_sessions_path, method: :delete, form: { data: { turbo_confirm: t("app.settings.signOutEverywhereConfirm") } }, class: "#{FormsHelper::BUTTON_OUTLINE} w-full sm:w-auto" do %>
+        <%= icon("lock", size: 18) %><%= t("app.settings.signOutEverywhere") %>
+      <% end %>
+      <p class="m-0 mt-2 text-sm text-muted"><%= t("app.settings.signOutEverywhereHint") %></p>
+    </div>
   </section>
 
   <section class="rounded-lg border border-expense/40 bg-surface p-4 lg:p-6" aria-labelledby="delete-title">

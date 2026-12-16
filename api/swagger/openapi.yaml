@@ -835,10 +835,16 @@ components:
       properties:
         url:
           type: string
+        code:
+          type: string
+          pattern: "^[1-9][0-9]$"
+          description: Two digits to show; the person presses them in the bot (number
+            matching)
         expires_in:
           type: integer
       required:
       - url
+      - code
       - expires_in
     TelegramPoll:
       type: object
@@ -1051,8 +1057,9 @@ paths:
         schema:
           type: integer
           minimum: 1
+          maximum: 36
         required: false
-        description: How many months, for monthly; 6 when absent
+        description: How many months, for monthly; 6 when absent, at most 36
       - name: account_id
         in: query
         schema:
@@ -1818,8 +1825,9 @@ paths:
         schema:
           type: integer
           minimum: 1
+          maximum: 100
         required: false
-        description: 20 when absent
+        description: 20 when absent, at most 100
       responses:
         '200':
           description: a page
@@ -1936,7 +1944,9 @@ paths:
         schema:
           type: integer
           minimum: 1
+          maximum: 100
         required: false
+        description: 20 when absent, at most 100
       responses:
         '200':
           description: a page
@@ -2046,3 +2056,18 @@ paths:
       responses:
         '204':
           description: gone
+  "/user/sessions":
+    delete:
+      summary: 'Sign out everywhere: every session and token of this person, this
+        one too'
+      tags:
+      - User
+      operationId: revokeSessions
+      security:
+      - bearer: []
+      - cookie: []
+      responses:
+        '204':
+          description: every session ended
+        '401':
+          description: not signed in
