@@ -269,22 +269,77 @@ leaves to the project or a deviation from it, with the reason.
   `Budget.spent` that the API never sent), and GraphQL (dentistry keeps its
   own; REST is what this API is).
 
+### Sign-in by number matching; every session can be ended
+- **Decided 2026-12-16** by the owner, from the security audit of that day
+  (all its findings approved for fixing); changes the confirmation step of
+  "The web signs in with a cookie, the phone with a token" below.
+- **Picked**:
+  - **Number matching.** The sign-in start answers a two-digit `code`
+    (`TelegramLogin#code`, an HMAC of the token: nothing stored). The site
+    and the app show it; the bot offers it among two decoys and a «❌ Это не
+    я»; a wrong code cancels the sign-in. Before, anyone who got a person to
+    open a link they had started and press «✅» got that person's session.
+    App builds without the code cannot sign in until updated.
+  - **Ending every session**: `users.session_token` is what Devise keeps in
+    the cookie session (`authenticatable_salt`) and, as a digest, the `sv`
+    claim of every JWT (`SessionRevocation`). «Выйти на всех устройствах»
+    (site settings, app settings, `DELETE /api/v1/user/sessions`, and a
+    button in the bot's "Вход подтверждён") changes it. The migration filled
+    it with Devise's old salt, so the deploy signed nobody out; JWTs from
+    before carry no `sv` and stay good until the first revocation (they last
+    7 days; the branch goes after 2026-12-24).
+  - **A cookie session lasts 30 days from its sign-in**, not 30 days from
+    its last use (`config/initializers/session_lifetime.rb`): the cookie is
+    stateless, so a copied one used to work for as long as it was used.
+    A plain sign-out still ends only that browser.
+  - A confirmed sign-in nobody collected expires with its ten minutes;
+    ended sign-ins and expired denylisted tokens are deleted daily
+    (`PruneSignInsJob`). Sign-out revokes a token only after checking it.
+  - **CSRF**: a signed-in cookie needs the token even with a Bearer header
+    (Warden reads the session first).
+- **Rejected**: a server-side session store (a gem and a write per
+  request for what a salt column does), a code typed into the browser (more
+  typing for the same protection), rotating the salt on every sign-out
+  (signs the phone out with the browser).
+
+### What leaves the server, and how much one address may ask
+- **Decided 2026-12-16** (the same audit).
+- **Picked**:
+  - **Logged parameters are an allowlist** (`filter_parameter_logging.rb`):
+    controller, action, ids, page and a few filters; everything else,
+    amounts, descriptions, names and Telegram updates included, is
+    `[FILTERED]`. Jobs and rake tasks log ids.
+  - **Content-Security-Policy** on every response: this origin only, inline
+    scripts only with the response's nonce (the import map's), `'unsafe-inline'`
+    styles for the `style=""` bars, no framing.
+  - **Rate limits** (`rate_limit`): 300 a minute per address for the API
+    and for the site, sign-out and the sign-in's own calls on their own
+    counters. The production cache is a memory store: one Puma process; Solid
+    Cache when there are workers.
+  - **Bounds**: `?months` 1..36, `?per_page` 1..100; `return_to` is a path of
+    this site without control characters (a browser reads `/\t/evil` as
+    `//evil`); production answers only `APP_URL`'s host; no CORS credentials
+    in production.
+- **Rejected**: Rack::Attack (Rails' `rate_limit` does what is needed),
+  Solid Cache now (a table and a write per request for counters).
+
 ### The web signs in with a cookie, the phone with a token
 - **Decided 2026-12-14** with ADR 0001 (STANDARDS §2 and §8); a change to the
   sign-in chain that the ADR itself agreed.
 - **Picked**: the Telegram flow stays as it is (token in the link, secret
   with the client, the bot asks to confirm, the first poll after the
-  confirmation wins). Only the last step differs by client:
+  confirmation wins; since 2026-12-16 the confirmation is the code the
+  client shows, "Sign-in by number matching" above). Only the last step differs by client:
   - the phone polls `GET /api/v1/auth/telegram/:token` and gets a JWT, which it
     keeps in `expo-secure-store` and sends as Bearer;
   - the web polls `POST /api/v1/auth/telegram/:token/session` with the CSRF
     token from `GET /api/v1/auth/csrf`, and gets the Rails session cookie
     (`_budget_session`: httpOnly, `SameSite=Lax`, `Secure` in production, 30
-    days). The session is reset on sign-in (no fixation), sign-out and account
+    days from the sign-in). The session is reset on sign-in (no fixation), sign-out and account
     deletion end it.
-- **CSRF**: every request signed in by the cookie needs `X-CSRF-Token`; a
-  Bearer request and a request with nobody in the session do not
-  (`ApplicationController#forgery_harmless?`). The cookie poll always checks
+- **CSRF**: every request signed in by the cookie needs `X-CSRF-Token`, a
+  Bearer header or not (since 2026-12-16); a request with nobody in the
+  session, the phone's, does not (`ApplicationController#forgery_harmless?`). The cookie poll always checks
   it, so another site cannot sign a visitor in as someone else.
 - **Why**: a cookie the page's scripts cannot read cannot be stolen by XSS;
   a JWT in `localStorage` (what `web/` does) can. The phone has no such

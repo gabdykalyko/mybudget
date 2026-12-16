@@ -38,7 +38,9 @@ applies"): done. The old web build is gone; its `/app/*` addresses answer
 |---|---|
 | API controllers | `api/app/controllers/api/v1/` |
 | A record may only point at the owner's account/category | `OwnedReferences` (`validates_owned`) |
-| Telegram sign-in | `Api::V1::Auth::TelegramController`, `TelegramLogin`, bot webhook `TelegramWebhookController` → `Telegram::Bot` |
+| Telegram sign-in (number matching: the client shows `TelegramLogin#code`, the person presses it in the bot) | `Api::V1::Auth::TelegramController`, `TelegramLogin`, bot webhook `TelegramWebhookController` → `Telegram::Bot` |
+| Ending every session (cookie salt and JWT `sv` claim), 30-day cookie limit | `User#revoke_sessions!`, `SessionRevocation`, `config/initializers/session_lifetime.rb` |
+| What may be logged (an allowlist of parameters), CSP, rate limits | `config/initializers/filter_parameter_logging.rb`, `content_security_policy.rb`, `rate_limit` in `Api::V1::BaseController` and `SiteController` |
 | Public pages (landing, `/privacy`; ru, `/kk`, `/en`) | `PublicController`, `PagesController`, `app/views/pages`, `app/assets/tailwind` |
 | The site after sign-in (cookie session, Turbo, Stimulus via import map) | `SiteController` and its children, `app/views/layouts/site.html.erb`, `app/javascript/controllers` |
 | Site sign-in and sign-out (`/login`, `DELETE /logout`) | `SessionsController`, `telegram_login_controller.js` |
@@ -49,7 +51,7 @@ applies"): done. The old web build is gone; its `/app/*` addresses answer
 | The old web build's `/app/*` → the site's pages (301) | `api/lib/app_addresses.rb`, `api/config/routes.rb` |
 | Universal links: the site's pages after sign-in and `/app/*` (`APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`) | `AppLinksController` (+ `intentFilters` in `mobile/app.json`), `mobile/lib/links.ts` |
 | Daily reminder, home-screen shortcuts (phone only) | `mobile/lib/reminder.ts`, `mobile/lib/quickActions.ts` |
-| Recurring jobs | `api/config/recurring.yml` (recurring transactions daily at 01:00 UTC) |
+| Recurring jobs | `api/config/recurring.yml` (recurring transactions daily at 01:00 UTC, pruning ended sign-ins at 02:00 UTC) |
 | Queue processes | `api/config/queue.yml`; run in Puma via `SOLID_QUEUE_IN_PUMA` |
 | Error tracking | `api/config/initializers/sentry.rb`, `mobile/lib/sentry.ts` |
 | App: screens, API client, session (Bearer token) | `mobile/app/`, `mobile/lib/client.ts`, `mobile/lib/session.ts` |
@@ -107,7 +109,8 @@ from Coolify's `SERVICE_*` magic variables.
 - A behaviour change comes with a spec; auth and ownership first.
 - Keep ru, kk and en translations in step.
 - Never put amounts, descriptions, emails or Telegram data in logs, Sentry or
-  fixtures. Both Sentry clients are configured to send no request data.
+  fixtures. Logged parameters are an allowlist (a new field is hidden until
+  added there on purpose); both Sentry clients send no request data.
 - Ask first: a migration that drops or rewrites data, a new gem or npm package,
   anything in auth or the Telegram sign-in chain, a force push.
 - Dependabot opens grouped weekly PRs; Ruby minor and Node major move on purpose
