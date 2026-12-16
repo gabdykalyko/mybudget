@@ -8,6 +8,8 @@ module Api
       class SessionsController < Devise::SessionsController
         respond_to :json
         skip_before_action :verify_signed_out_user, only: :destroy
+        rate_limit to: 30, within: 1.minute, only: :destroy,
+                   with: -> { render json: { error: "Too many requests" }, status: :too_many_requests }
 
         def destroy
           # The phone's token goes on the denylist, once its signature is

@@ -14,10 +14,14 @@ module Api
       # gets the httpOnly session cookie instead, so no token is ever handed to
       # a script on the page.
       class TelegramController < ApplicationController
-        rate_limit to: 10, within: 3.minutes, only: :create,
+        # Each limit counts on its own (name:): without one they shared a
+        # counter, so a client's own polls used up its sign-in starts.
+        rate_limit to: 10, within: 3.minutes, only: :create, name: "start",
                    with: -> { render json: { errors: [ "Слишком много попыток. Попробуйте через пару минут." ] }, status: :too_many_requests }
-        rate_limit to: 120, within: 1.minute, only: %i[show session_poll],
+        rate_limit to: 120, within: 1.minute, only: %i[show session_poll], name: "poll",
                    with: -> { render json: { status: "pending" }, status: :too_many_requests }
+        rate_limit to: 60, within: 1.minute, only: %i[status_info csrf], name: "info",
+                   with: -> { render json: { error: "Too many requests" }, status: :too_many_requests }
 
         # Starting a sign-in changes nothing anyone is signed in as, and the
         # token poll answers only the client that holds the secret: the phone,

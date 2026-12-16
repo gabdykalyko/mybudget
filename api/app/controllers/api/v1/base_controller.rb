@@ -3,6 +3,11 @@
 module Api
   module V1
     class BaseController < ApplicationController
+      # Every API call of one address together (scope "api"), before
+      # anything else: the app makes a handful a screen, so this only stops a
+      # flood or a script.
+      rate_limit to: 300, within: 1.minute, scope: "api",
+                 with: -> { render json: { error: "Too many requests" }, status: :too_many_requests }
       before_action :authenticate_api_v1_user!
 
       rescue_from ActiveRecord::RecordNotFound, with: :not_found

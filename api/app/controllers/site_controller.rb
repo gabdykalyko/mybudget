@@ -12,6 +12,10 @@ class SiteController < ActionController::Base
   include Localized
 
   layout "site"
+  # Every page and form of one address together (scope "site"); a person
+  # clicking around never comes near it.
+  rate_limit to: 300, within: 1.minute, scope: "site",
+             with: -> { render plain: t("site.too_many_requests"), status: :too_many_requests }
   before_action :require_sign_in
   after_action :keep_out_of_search
 

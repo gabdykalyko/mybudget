@@ -18,7 +18,7 @@ class TelegramLogin < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
 
   scope :live, -> { where("expires_at > ?", Time.current) }
-  # Kept a day after they end, then deleted (CleanupJob).
+  # Kept a day after they end, then deleted (PruneSignInsJob).
   scope :stale, -> { where(expires_at: ...1.day.ago) }
 
   def self.start!(token:, secret:, client_info: nil)

@@ -144,7 +144,11 @@ jobs:
             budget:ci
           for i in $(seq 1 60); do curl -fs http://localhost:3000/up >/dev/null && break; sleep 2; done
           curl -fsS http://localhost:3000/up >/dev/null
-          https=(-H "X-Forwarded-Proto: https")
+          # As the proxy sends it: https, and the site's own host (production
+          # answers no other, config.hosts; /up is exempt for the health check).
+          https=(-H "X-Forwarded-Proto: https" -H "Host: budget.hokage.dev")
+          [ "$(curl -sS -o /dev/null -w '%{http_code}' -H 'X-Forwarded-Proto: https' -H 'Host: evil.example' http://localhost:3000/)" = 403 ] \
+            || { echo "::error::a request for another host is answered"; exit 1; }
           # The web build is gone (ADR 0002): each /app address is a 301 to the
           # site's page for the same screen, its language and query kept.
           check_moved() {

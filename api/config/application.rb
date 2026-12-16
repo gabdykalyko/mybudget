@@ -60,6 +60,9 @@ module Api
     # button_to): two pieces of the full Rails stack this API-only app adds.
     config.middleware.use ActionDispatch::Flash
     config.middleware.insert_after ActionDispatch::Session::CookieStore, Rack::MethodOverride
+    # And the header that carries their Content-Security-Policy
+    # (config/initializers/content_security_policy.rb).
+    config.middleware.use ActionDispatch::ContentSecurityPolicy::Middleware
 
     # Use Solid Queue for background job processing
     config.active_job.queue_adapter = :solid_queue
