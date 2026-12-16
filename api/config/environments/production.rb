@@ -46,7 +46,7 @@ Rails.application.configure do
   # to Postgres per request; a deploy starts the counts afresh, which only
   # forgives a minute or two. With Puma workers each would count on its own:
   # move to Solid Cache then.
-  config.cache_store = :memory_store, { size: 16.megabytes }
+  config.cache_store = :memory_store, { size: 16 * 1024 * 1024 } # 16 MB
 
   # Replace the default in-process and non-durable queuing backend for Active Job.
   # config.active_job.queue_adapter = :resque
