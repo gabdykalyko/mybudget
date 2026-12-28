@@ -28,7 +28,7 @@ gem "bootsnap", require: false
 # stylesheet; tailwindcss-rails is a standalone binary, no Node at build or run
 # time.
 gem "propshaft"
-gem "tailwindcss-rails", "~> 4.0"
+gem "tailwindcss-rails", "~> 4.7"
 
 # The site after sign-in (ADR 0002, STANDARDS §8): Turbo Drive, Frames and
 # Streams, Stimulus for the little JS it has, loaded through an import map, so
@@ -65,7 +65,7 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 
   # Testing
-  gem "rspec-rails", "~> 8.0"
+  gem "rspec-rails", "~> 8.1"
   # The API's contract (swagger/openapi.yaml) is generated from the request
   # specs in spec/openapi; the app's types are generated from it (ADR 0001,
   # docs/decisions.md "The API's contract is OpenAPI").
