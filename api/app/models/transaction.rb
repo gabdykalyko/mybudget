@@ -5,6 +5,7 @@ class Transaction < ApplicationRecord
   belongs_to :account, optional: true
   belongs_to :category
 
+  include BalanceRowLock
   include OwnedReferences
   validates_owned :account
 
@@ -32,6 +33,7 @@ class Transaction < ApplicationRecord
   before_save :convert_amount
   before_save :store_previous_values
   after_save :update_account_balance
+  before_destroy :store_previous_values
   after_destroy :revert_account_balance
 
   private
@@ -50,21 +52,21 @@ class Transaction < ApplicationRecord
   end
 
   def store_previous_values
-    @previous_amount = amount_was
-    @previous_transaction_type = transaction_type_was
-    @previous_account_id = account_id_was
+    @previous = (lock_stored_row if persisted?)
   end
 
+  # Both sides come from the database: this object holds only what its request
+  # read and changed.
   def update_account_balance
     changes = Hash.new(0)
-    # Revert old account balance if this is an update
-    changes[@previous_account_id] -= balance_effect(@previous_amount, @previous_transaction_type) if @previous_amount
-    changes[account_id] += balance_effect(amount, transaction_type)
+    changes[@previous.account_id] -= balance_effect(@previous.amount, @previous.transaction_type) if @previous
+    current = self.class.find(id)
+    changes[current.account_id] += balance_effect(current.amount, current.transaction_type)
     Account.move_balances!(changes)
   end
 
   def revert_account_balance
-    Account.move_balances!(account_id => -balance_effect(amount, transaction_type))
+    Account.move_balances!(@previous.account_id => -balance_effect(@previous.amount, @previous.transaction_type))
   end
 
   # What an operation does to its account's balance.

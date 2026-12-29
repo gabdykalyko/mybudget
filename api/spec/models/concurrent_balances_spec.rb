@@ -64,6 +64,33 @@ RSpec.describe "Balances under concurrent operations" do # rubocop:disable RSpec
 
       expect(balance(card)).to eq 960
     end
+
+    it "gives the money back once when one operation is deleted twice" do
+      operation = expense(100)
+
+      at_once(prepare: ->(_) { Transaction.find(operation.id) }) { |_, held| held.destroy! }
+
+      expect(balance(card)).to eq 1_000
+    end
+
+    it "keeps the balance true to the row when one operation is edited twice at once" do
+      operation = expense(100)
+
+      changes = [ { amount: 300 }, { account_id: cash.id } ]
+      at_once(2, prepare: ->(_) { Transaction.find(operation.id) }) { |i, held| held.update!(changes[i]) }
+
+      expect([ balance(card), balance(cash) ]).to eq [ 1_000, 700 ]
+    end
+
+    it "does not take the old amount out twice when edited and deleted at once" do
+      operation = expense(100)
+
+      at_once(2, prepare: ->(_) { Transaction.find(operation.id) }) do |i, held|
+        i.zero? ? held.update!(amount: 500) : held.destroy!
+      end
+
+      expect(balance(card)).to eq 1_000
+    end
   end
 
   describe "transfers" do
