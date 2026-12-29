@@ -9,7 +9,7 @@ en:
       label: "Language and app"
       language: "English"
       language_code: "EN"
-      open_app: "Open the app"
+      open_app: "Open Budget"
     home:
       headline: "See where your money goes in a minute"
       sub: "Income and expenses in tenge: accounts, transactions, categories and analytics. On your phone and in the browser."
