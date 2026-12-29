@@ -50,6 +50,11 @@ Rails.application.routes.draw do
         end
       end
 
+      # Adding expenses with an IntegrationToken, for programs, not for the clients.
+      get "import", to: "imports#show"
+      post "import/expenses", to: "imports#create"
+      delete "import/expenses/:key", to: "imports#destroy"
+
       # Analytics
       get "analytics/dashboard", to: "analytics#dashboard"
       get "analytics/by_category", to: "analytics#by_category"

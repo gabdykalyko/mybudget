@@ -50,7 +50,10 @@ RSpec.configure do |config|
           bearer: { type: :http, scheme: :bearer, bearerFormat: "JWT" },
           # The web (the site's sign-in, ADR 0002): the session cookie from
           # POST /auth/telegram/{token}/session, with X-CSRF-Token on every change.
-          cookie: { type: :apiKey, in: :cookie, name: "_budget_session" }
+          cookie: { type: :apiKey, in: :cookie, name: "_budget_session" },
+          # A program that adds expenses for one person (IntegrationToken);
+          # opens /import only.
+          integration: { type: :http, scheme: :bearer }
         },
         schemas: {
           Error: {

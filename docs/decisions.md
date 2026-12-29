@@ -473,6 +473,29 @@ leaves to the project or a deviation from it, with the reason.
   Android SDK; `expo prebuild` writes the intent filter and associated domains
   as expected.
 
+### A key of its own for adding expenses by voice
+- **Decided 2026-12-29** (`IntegrationToken`, `Api::V1::ImportsController`).
+  The owner's watch hears "coffee 1500", the voice server on the owner's
+  computer understands it, and the expense has to reach Budget without a
+  person signing in through Telegram each time.
+- **Picked**: a key for one program and one person. It opens `/api/v1/import`
+  only: names of accounts and expense categories, the sum of today's expenses,
+  adding an expense, taking back one it added within 10 minutes. No balances,
+  history, income or account settings. It is made on the owner's computer; the
+  database has its SHA-256, so neither a dump nor a log holds a usable key.
+- **Safe to retry**: each expense carries a key of its own
+  (`transactions.import_key`, unique per person), so a lost answer never ends
+  in a second expense.
+- **Turned down**: a JWT for the server (a full session: reads and deletes
+  everything, and dies in 7 days); a shared secret in Coolify (names nobody,
+  revoked only by a deploy); writing to the database directly.
+- **Signing out everywhere does not stop the key**: it is no session, and the
+  watch would go silent without a word. `bin/rails integration_tokens:list`
+  and `integration_tokens:revoke[id]` do. A page in Settings comes when a
+  second person needs a key.
+- **Tenge only**, as everywhere here: another currency is converted by the
+  sender, which keeps the original sum in the description.
+
 ## Deploy
 
 ### One image from GitHub Actions, run by Coolify; Render is gone
