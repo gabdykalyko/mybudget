@@ -78,14 +78,7 @@ class User < ApplicationRecord
 
   # Whether a token was issued since the last revoke_sessions!.
   def jwt_current?(payload)
-    version = payload["sv"]
-    return ActiveSupport::SecurityUtils.secure_compare(version.to_s, session_version) if version
-
-    # TODO(after 2026-12-24): drop this branch. Tokens issued before
-    # session_token existed carry no "sv"; they live 7 days and stay good
-    # until the person first ends all sessions (the migration gave everyone
-    # Devise's old salt, which no revocation ever gives back).
-    session_token == encrypted_password.to_s.first(29)
+    ActiveSupport::SecurityUtils.secure_compare(payload["sv"].to_s, session_version)
   end
 
   def self.new_session_token
