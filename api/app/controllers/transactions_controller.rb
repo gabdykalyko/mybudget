@@ -26,7 +26,7 @@ class TransactionsController < SiteController
   def new
     @transaction = current_user.transactions.build(
       transaction_type: enum_param(params[:type], TransactionFilter::TYPES, "expense"),
-      transaction_date: Date.current, currency: "KZT"
+      transaction_date: Date.current, currency: "KZT", account_id: default_account&.id
     )
   end
 
@@ -78,6 +78,19 @@ class TransactionsController < SiteController
   def set_choices
     @categories = current_user.categories.top_level.includes(:subcategories).order(:name).group_by(&:category_type)
     @accounts = current_user.accounts.order(:name)
+  end
+
+  # What a new operation starts on, so that it moves a balance unless the
+  # person says otherwise: the account of their latest operation that had one,
+  # else their only account, else cash (someone new has three). Only the
+  # form's choice: what is sent decides, "no account" included, and the API
+  # and the recurring ones take exactly what they are given.
+  def default_account
+    last = current_user.transactions.where.not(account_id: nil).order(created_at: :desc, id: :desc).first
+    return last.account if last
+
+    accounts = current_user.accounts.order(:id).to_a
+    accounts.one? ? accounts.first : accounts.find(&:cash?)
   end
 
   # The type is set apart (create only: an operation keeps its type, as in
