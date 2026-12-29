@@ -498,6 +498,21 @@ leaves to the project or a deviation from it, with the reason.
 - **Tenge only**, as everywhere here: another currency is converted by the
   sender, which keeps the original sum in the description.
 
+## Defaults for a new operation and a new person
+
+### A new operation on the site starts on an account
+- **Decided 2026-12-30** (site audit: "no account" by default left balances
+  unchanged without a word).
+- **Picked**: the account of the latest operation that had one, else the only
+  account, else cash. "No account" stays as the last choice. Only the site's
+  form: the API takes what it is sent, old operations are left as they are.
+
+### Default categories and accounts are in the person's language
+- **Decided 2026-12-30**.
+- **Picked**: the language of the sign-in page (`telegram_logins.locale`, sent
+  by the site), else Telegram's `language_code`, else Russian. Applied once, at
+  creation; what exists is not renamed.
+
 ## Deploy
 
 ### One image from GitHub Actions, run by Coolify; Render is gone
