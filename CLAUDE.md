@@ -40,6 +40,7 @@ applies"): done. The old web build is gone; its `/app/*` addresses answer
 | A record may only point at the owner's account/category | `OwnedReferences` (`validates_owned`) |
 | Telegram sign-in (number matching: the client shows `TelegramLogin#code`, the person presses it in the bot) | `Api::V1::Auth::TelegramController`, `TelegramLogin`, bot webhook `TelegramWebhookController` → `Telegram::Bot` |
 | Ending every session (cookie salt and JWT `sv` claim), 30-day cookie limit | `User#revoke_sessions!`, `SessionRevocation`, `config/initializers/session_lifetime.rb` |
+| Adding expenses by voice: a key per program (`IntegrationToken`, only its SHA-256 is kept) that opens `/api/v1/import` and nothing else | `Api::V1::ImportsController`, `lib/tasks/integration_tokens.rake` |
 | What may be logged (an allowlist of parameters), CSP, rate limits | `config/initializers/filter_parameter_logging.rb`, `content_security_policy.rb`, `rate_limit` in `Api::V1::BaseController` and `SiteController` |
 | Public pages (landing, `/privacy`; ru, `/kk`, `/en`) | `PublicController`, `PagesController`, `app/views/pages`, `app/assets/tailwind` |
 | The site after sign-in (cookie session, Turbo, Stimulus via import map) | `SiteController` and its children, `app/views/layouts/site.html.erb`, `app/javascript/controllers` |

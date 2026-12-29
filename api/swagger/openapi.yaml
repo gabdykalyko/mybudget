@@ -18,6 +18,9 @@ components:
       type: apiKey
       in: cookie
       name: _budget_session
+    integration:
+      type: http
+      scheme: bearer
   schemas:
     Error:
       type: object
@@ -1649,6 +1652,200 @@ paths:
                   exclusiveMinimum: true
               required:
               - amount
+  "/import":
+    get:
+      summary: What an expense may point at, and today's sum
+      tags:
+      - Import
+      operationId: importCatalog
+      security:
+      - integration: []
+      responses:
+        '200':
+          description: names only, no balances
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  currency:
+                    type: string
+                    enum:
+                    - KZT
+                  accounts:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        account_type:
+                          type: string
+                          enum:
+                          - cash
+                          - card
+                          - savings
+                          - investment
+                      required:
+                      - id
+                      - name
+                      - account_type
+                  categories:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        parent_id:
+                          type: integer
+                          nullable: true
+                      required:
+                      - id
+                      - name
+                      - parent_id
+                  today:
+                    type: number
+                required:
+                - currency
+                - accounts
+                - categories
+                - today
+        '401':
+          description: no key, or a revoked one
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/import/expenses":
+    post:
+      summary: Add an expense; the same key again adds nothing
+      tags:
+      - Import
+      operationId: importExpense
+      security:
+      - integration: []
+      parameters: []
+      responses:
+        '201':
+          description: added
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  id:
+                    type: integer
+                  today:
+                    type: number
+                    description: Today's expenses, tenge
+                required:
+                - id
+                - today
+        '200':
+          description: added earlier with this key
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  id:
+                    type: integer
+                  today:
+                    type: number
+                    description: Today's expenses, tenge
+                required:
+                - id
+                - today
+        '422':
+          description: invalid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - expense
+              properties:
+                expense:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    key:
+                      type: string
+                      pattern: "^[0-9A-Za-z_-]{16,64}$"
+                    amount:
+                      type: string
+                      description: Tenge
+                    category_id:
+                      type: integer
+                    account_id:
+                      type: integer
+                      nullable: true
+                    description:
+                      type: string
+                      nullable: true
+                    date:
+                      type: string
+                      format: date
+                  required:
+                  - key
+                  - amount
+                  - category_id
+                  - date
+  "/import/expenses/{key}":
+    delete:
+      summary: Take back an expense added in the last 10 minutes
+      tags:
+      - Import
+      operationId: undoImportedExpense
+      security:
+      - integration: []
+      parameters:
+      - name: key
+        in: path
+        schema:
+          type: string
+        required: true
+      responses:
+        '200':
+          description: taken back
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  today:
+                    type: number
+                required:
+                - today
+        '404':
+          description: nothing with this key
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '409':
+          description: added too long ago
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   "/recurring_transactions":
     get:
       summary: Recurring operations, the next one first

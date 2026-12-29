@@ -16,6 +16,7 @@ class User < ApplicationRecord
   has_many :transfers, dependent: :destroy
 
   has_many :telegram_logins, dependent: :delete_all
+  has_many :integration_tokens, dependent: :delete_all
 
   # Telegram-only accounts have no real email: Devise needs a unique one, so they get a
   # placeholder on the reserved .invalid TLD, which can never receive mail.
@@ -51,6 +52,7 @@ class User < ApplicationRecord
       categories.update_all(parent_id: nil)
       categories.delete_all
       telegram_logins.delete_all
+      integration_tokens.delete_all
       self.class.where(id: id).delete_all
     end
   end

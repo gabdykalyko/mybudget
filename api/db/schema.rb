@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -79,6 +79,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_goals_on_user_id"
+  end
+
+  create_table "integration_tokens", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.string "token_digest", null: false
+    t.datetime "last_used_at"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_integration_tokens_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_integration_tokens_on_user_id"
   end
 
   create_table "jwt_denylists", force: :cascade do |t|
@@ -285,10 +297,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.decimal "cashback_amount", precision: 15, scale: 2
+    t.string "import_key"
     t.index ["account_id"], name: "index_transactions_on_account_id"
     t.index ["category_id"], name: "index_transactions_on_category_id"
     t.index ["user_id", "category_id", "transaction_date"], name: "idx_transactions_user_category_date"
     t.index ["user_id", "category_id"], name: "index_transactions_on_user_id_and_category_id"
+    t.index ["user_id", "import_key"], name: "index_transactions_on_user_id_and_import_key", unique: true, where: "(import_key IS NOT NULL)"
     t.index ["user_id", "transaction_date", "transaction_type"], name: "idx_transactions_user_date_type"
     t.index ["user_id", "transaction_date"], name: "index_transactions_on_user_id_and_transaction_date"
     t.index ["user_id"], name: "index_transactions_on_user_id"
@@ -334,6 +348,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
   add_foreign_key "categories", "categories", column: "parent_id"
   add_foreign_key "categories", "users"
   add_foreign_key "goals", "users"
+  add_foreign_key "integration_tokens", "users", on_delete: :cascade
   add_foreign_key "recurring_transactions", "accounts"
   add_foreign_key "recurring_transactions", "categories"
   add_foreign_key "recurring_transactions", "users"
