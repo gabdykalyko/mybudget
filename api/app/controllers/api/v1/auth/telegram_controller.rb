@@ -101,7 +101,7 @@ module Api
           return render(json: { errors: [ "Telegram не настроен" ] }, status: :service_unavailable) unless Telegram::Client.configured?
 
           login = TelegramLogin.start!(token: params.require(:token), secret: params.require(:secret),
-                                       client_info: device_summary)
+                                       client_info: device_summary, locale: params[:locale])
           # `code`: the client shows it, the person presses it in the bot.
           render json: { url: "https://t.me/#{Telegram::Client.bot_username}?start=login_#{login.token}",
                          code: login.code, expires_in: TelegramLogin::TTL.to_i }, status: :created

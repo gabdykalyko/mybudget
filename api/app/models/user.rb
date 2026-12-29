@@ -30,7 +30,10 @@ class User < ApplicationRecord
   # Defaults
   after_initialize :set_defaults, if: :new_record?
 
-  def self.from_telegram!(from)
+  # `locale` is the language of the page they are signing in from, if it said.
+  # It and Telegram's own only matter for someone new: it names what they start
+  # with (starting_locale).
+  def self.from_telegram!(from, locale = nil)
     find_by(telegram_id: from["id"]) || create!(
       telegram_id: from["id"],
       telegram_username: from["username"],
@@ -38,10 +41,17 @@ class User < ApplicationRecord
       email: "tg#{from['id']}@#{PLACEHOLDER_EMAIL_DOMAIN}",
       password: Devise.friendly_token(32)
     ).tap do |user|
-      Category.create_defaults_for_user(user)
-      Account.create_defaults_for_user(user)
+      language = starting_locale(locale, from)
+      Category.create_defaults_for_user(user, locale: language)
+      Account.create_defaults_for_user(user, locale: language)
     end
   end
+
+  # The sign-in page's language, else Telegram's, else Russian.
+  def self.starting_locale(page, from)
+    [ page, from["language_code"].to_s.first(2) ].find { |code| Localized::LOCALES.map(&:to_s).include?(code) } || "ru"
+  end
+  private_class_method :starting_locale
 
   # "Удалить аккаунт": everything the person ever entered, gone at once. Plain deletes in
   # dependency order: the model callbacks would recompute balances of accounts that are

@@ -1,0 +1,31 @@
+# The categories and accounts a new person starts with (Category, Account),
+# created once in their language.
+en:
+  defaults:
+    categories:
+      expense:
+        food: "Food and restaurants"
+        groceries: "Groceries"
+        transport: "Transport"
+        housing: "Home and utilities"
+        connectivity: "Phone and internet"
+        entertainment: "Entertainment"
+        clothing: "Clothing"
+        health: "Health"
+        education: "Education"
+        delivery: "Food delivery"
+        electronics: "Electronics"
+        travel: "Travel"
+        gifts: "Gifts"
+        other: "Other"
+      income:
+        salary: "Salary"
+        freelance: "Freelance"
+        investments: "Investments"
+        gifts: "Gifts"
+        refund: "Refunds"
+        other: "Other"
+    accounts:
+      cash: "Cash"
+      kaspi: "Kaspi Gold"
+      savings: "Savings"

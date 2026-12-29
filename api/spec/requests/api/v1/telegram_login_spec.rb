@@ -79,6 +79,43 @@ RSpec.describe 'Telegram login', type: :request do
     expect(response).to have_http_status(:gone)
   end
 
+  describe "what someone new starts with" do
+    def sign_up(locale: nil, language_code: nil)
+      post '/api/v1/auth/telegram', params: { token: token, secret: secret, locale: locale }.compact.to_json,
+                                    headers: { 'CONTENT_TYPE' => 'application/json' }
+      press('ok', from: tg_user.merge('language_code' => language_code).compact)
+      User.find_by!(telegram_id: tg_user['id'])
+    end
+
+    it "is named in the language of the sign-in page, whatever Telegram's is" do
+      user = sign_up(locale: 'kk', language_code: 'ru')
+
+      expect(user.accounts.pluck(:name)).to contain_exactly('Қолма-қол', 'Kaspi Gold', 'Жинақ')
+      expect(user.categories.expenses.pluck(:name)).to include('Азық-түлік', 'Тамақ жеткізу')
+      expect(user.categories.incomes.pluck(:name)).to include('Жалақы')
+    end
+
+    it "is named in Telegram's language when the client does not say its own" do
+      user = sign_up(language_code: 'en')
+
+      expect(user.accounts.pluck(:name)).to include('Cash', 'Savings')
+      expect(user.categories.expenses.pluck(:name)).to include('Groceries')
+    end
+
+    it "is Russian for a language the site does not speak" do
+      user = sign_up(locale: 'de', language_code: 'uz')
+
+      expect(user.accounts.pluck(:name)).to include('Наличные')
+      expect(user.categories.expenses.pluck(:name)).to include('Продукты')
+    end
+
+    it "leaves what someone already has alone" do
+      user = User.from_telegram!(tg_user)
+
+      expect { sign_up(locale: 'en') }.not_to(change { [ user.accounts.order(:id).pluck(:name), user.categories.order(:id).pluck(:name) ] })
+    end
+  end
+
   describe 'number matching' do
     it 'cancels the sign-in when another code is pressed' do
       start_login

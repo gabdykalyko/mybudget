@@ -73,40 +73,40 @@ class Category < ApplicationRecord
     end
   end
 
-  # Default categories data
+  # Default categories data. The names are in config/locales/defaults.*.yml:
+  # they are created once, in the person's language, and are theirs from then on.
   DEFAULT_EXPENSE_CATEGORIES = [
-    { name: "Еда и рестораны", icon: "utensils", color: "#ef4444" },
-    { name: "Продукты", icon: "shopping-cart", color: "#f97316" },
-    { name: "Транспорт", icon: "car", color: "#eab308" },
-    { name: "Жильё и ЖКХ", icon: "home", color: "#84cc16" },
-    { name: "Связь и интернет", icon: "smartphone", color: "#22c55e" },
-    { name: "Развлечения", icon: "gamepad-2", color: "#14b8a6" },
-    { name: "Одежда", icon: "shirt", color: "#06b6d4" },
-    { name: "Здоровье", icon: "heart-pulse", color: "#0ea5e9" },
-    { name: "Образование", icon: "graduation-cap", color: "#6366f1" },
-    { name: "Доставка еды", icon: "bike", color: "#8b5cf6" },
-    { name: "Техника", icon: "laptop", color: "#a855f7" },
-    { name: "Путешествия", icon: "plane", color: "#d946ef" },
-    { name: "Подарки", icon: "gift", color: "#ec4899" },
-    { name: "Другое", icon: "circle", color: "#6b7280" }
+    { key: :food, icon: "utensils", color: "#ef4444" },
+    { key: :groceries, icon: "shopping-cart", color: "#f97316" },
+    { key: :transport, icon: "car", color: "#eab308" },
+    { key: :housing, icon: "home", color: "#84cc16" },
+    { key: :connectivity, icon: "smartphone", color: "#22c55e" },
+    { key: :entertainment, icon: "gamepad-2", color: "#14b8a6" },
+    { key: :clothing, icon: "shirt", color: "#06b6d4" },
+    { key: :health, icon: "heart-pulse", color: "#0ea5e9" },
+    { key: :education, icon: "graduation-cap", color: "#6366f1" },
+    { key: :delivery, icon: "bike", color: "#8b5cf6" },
+    { key: :electronics, icon: "laptop", color: "#a855f7" },
+    { key: :travel, icon: "plane", color: "#d946ef" },
+    { key: :gifts, icon: "gift", color: "#ec4899" },
+    { key: :other, icon: "circle", color: "#6b7280" }
   ].freeze
 
   DEFAULT_INCOME_CATEGORIES = [
-    { name: "Зарплата", icon: "banknote", color: "#22c55e" },
-    { name: "Фриланс", icon: "laptop", color: "#14b8a6" },
-    { name: "Инвестиции", icon: "trending-up", color: "#0ea5e9" },
-    { name: "Подарки", icon: "gift", color: "#ec4899" },
-    { name: "Возврат", icon: "rotate-ccw", color: "#8b5cf6" },
-    { name: "Другое", icon: "circle", color: "#6b7280" }
+    { key: :salary, icon: "banknote", color: "#22c55e" },
+    { key: :freelance, icon: "laptop", color: "#14b8a6" },
+    { key: :investments, icon: "trending-up", color: "#0ea5e9" },
+    { key: :gifts, icon: "gift", color: "#ec4899" },
+    { key: :refund, icon: "rotate-ccw", color: "#8b5cf6" },
+    { key: :other, icon: "circle", color: "#6b7280" }
   ].freeze
 
-  def self.create_defaults_for_user(user)
-    DEFAULT_EXPENSE_CATEGORIES.each do |cat|
-      user.categories.create!(cat.merge(category_type: :expense, is_default: false))
-    end
-
-    DEFAULT_INCOME_CATEGORIES.each do |cat|
-      user.categories.create!(cat.merge(category_type: :income, is_default: false))
+  def self.create_defaults_for_user(user, locale: :ru)
+    { expense: DEFAULT_EXPENSE_CATEGORIES, income: DEFAULT_INCOME_CATEGORIES }.each do |type, defaults|
+      defaults.each do |category|
+        name = I18n.t("defaults.categories.#{type}.#{category[:key]}", locale: locale)
+        user.categories.create!(category.except(:key).merge(name: name, category_type: type, is_default: false))
+      end
     end
   end
 end

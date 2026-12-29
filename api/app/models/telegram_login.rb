@@ -21,11 +21,12 @@ class TelegramLogin < ApplicationRecord
   # Kept a day after they end, then deleted (PruneSignInsJob).
   scope :stale, -> { where(expires_at: ...1.day.ago) }
 
-  def self.start!(token:, secret:, client_info: nil)
+  def self.start!(token:, secret:, client_info: nil, locale: nil)
     raise ArgumentError, "secret too short" if secret.to_s.length < 32
 
     create!(token: token, poll_secret_digest: digest(secret),
-            client_info: client_info.to_s.first(200), expires_at: TTL.from_now)
+            client_info: client_info.to_s.first(200), expires_at: TTL.from_now,
+            locale: locale.presence_in(Localized::LOCALES.map(&:to_s)))
   end
 
   def self.digest(secret)

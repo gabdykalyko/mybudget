@@ -90,7 +90,7 @@ module Telegram
         return "🚫 Регистрация новых пользователей сейчас закрыта."
       end
 
-      login.update!(user: User.from_telegram!(from), status: "confirmed")
+      login.update!(user: User.from_telegram!(from, login.locale), status: "confirmed")
       [ "✅ Вход подтверждён. Вернитесь на сайт.\n\nЕсли это были не вы — завершите все сессии.",
         { inline_keyboard: [ [ { text: "🚪 Выйти на всех устройствах", callback_data: "revoke" } ] ] } ]
     end

@@ -1,0 +1,31 @@
+# The categories and accounts a new person starts with (Category, Account),
+# created once in their language.
+kk:
+  defaults:
+    categories:
+      expense:
+        food: "Тамақ және мейрамханалар"
+        groceries: "Азық-түлік"
+        transport: "Көлік"
+        housing: "Үй және коммуналдық төлемдер"
+        connectivity: "Байланыс және интернет"
+        entertainment: "Ойын-сауық"
+        clothing: "Киім"
+        health: "Денсаулық"
+        education: "Білім"
+        delivery: "Тамақ жеткізу"
+        electronics: "Техника"
+        travel: "Саяхат"
+        gifts: "Сыйлықтар"
+        other: "Басқа"
+      income:
+        salary: "Жалақы"
+        freelance: "Фриланс"
+        investments: "Инвестициялар"
+        gifts: "Сыйлықтар"
+        refund: "Қайтарым"
+        other: "Басқа"
+    accounts:
+      cash: "Қолма-қол"
+      kaspi: "Kaspi Gold"
+      savings: "Жинақ"
