@@ -10,6 +10,7 @@ RSpec.describe "Import", type: :request do
   let!(:category) { create(:category, user: user, name: "Кафе") }
   let(:added) { create(:transaction, user: user, category: category, import_key: SecureRandom.hex(16)) }
 
+  before { added }
   before { create(:integration_token, user: user, token: token) }
 
   added_schema = {
@@ -36,9 +37,13 @@ RSpec.describe "Import", type: :request do
                  currency: { type: :string, enum: %w[KZT] },
                  accounts: { type: :array, items: named.call(account_type: { type: :string, enum: %w[cash card savings investment] }) },
                  categories: { type: :array, items: named.call(parent_id: { type: :integer, nullable: true }) },
-                 today: { type: :number }
+                 today: { type: :number },
+                 recent: { type: :array, description: "Expenses added here in the last 30 days, the newest first",
+                           items: { type: :object, additionalProperties: false,
+                                    properties: { key: { type: :string }, category_id: { type: :integer } },
+                                    required: %w[key category_id] } }
                },
-               required: %w[currency accounts categories today]
+               required: %w[currency accounts categories today recent]
         run_test!
       end
 

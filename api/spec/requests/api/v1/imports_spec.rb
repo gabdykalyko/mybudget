@@ -80,8 +80,26 @@ RSpec.describe "Api::V1::Imports", type: :request do
         "currency" => "KZT",
         "accounts" => [ { "id" => account.id, "name" => "Kaspi Gold", "account_type" => "card" } ],
         "categories" => [ { "id" => category.id, "name" => "Кафе", "parent_id" => nil } ],
-        "today" => 700.0
+        "today" => 700.0,
+        "recent" => []
       )
+    end
+
+    it "tells which category its own latest expenses have now, and nothing about the others" do
+      add
+      add(key: "b" * 32)
+      corrected = create(:category, user: user, name: "Продукты", category_type: :expense)
+      user.transactions.find_by(import_key: key).update!(category: corrected)
+      create(:transaction, user: user, category: category)
+      other = create(:user)
+      create(:transaction, user: other, category: create(:category, user: other), import_key: "c" * 32)
+
+      get "/api/v1/import", headers: headers
+      expect(json_response["recent"]).to eq([ { "key" => "b" * 32, "category_id" => category.id },
+                                              { "key" => key, "category_id" => corrected.id } ])
+
+      travel(31.days) { get "/api/v1/import", headers: headers }
+      expect(json_response["recent"]).to eq([])
     end
   end
 

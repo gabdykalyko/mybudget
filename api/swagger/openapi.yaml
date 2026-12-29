@@ -1713,11 +1713,27 @@ paths:
                       - parent_id
                   today:
                     type: number
+                  recent:
+                    type: array
+                    description: Expenses added here in the last 30 days, the newest
+                      first
+                    items:
+                      type: object
+                      additionalProperties: false
+                      properties:
+                        key:
+                          type: string
+                        category_id:
+                          type: integer
+                      required:
+                      - key
+                      - category_id
                 required:
                 - currency
                 - accounts
                 - categories
                 - today
+                - recent
         '401':
           description: no key, or a revoked one
           content:

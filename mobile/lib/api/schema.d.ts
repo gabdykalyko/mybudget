@@ -1703,6 +1703,11 @@ export interface operations {
                             parent_id: number | null;
                         }[];
                         today: number;
+                        /** @description Expenses added here in the last 30 days, the newest first */
+                        recent: {
+                            key: string;
+                            category_id: number;
+                        }[];
                     };
                 };
             };
