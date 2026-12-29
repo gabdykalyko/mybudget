@@ -508,3 +508,14 @@ leaves to the project or a deviation from it, with the reason.
 - **Removed 2026-12-15**: `api/render.yaml` (the Render account is deleted) and
   `api/Dockerfile`, the unused Rails template; the root `Dockerfile` is the
   only image.
+
+## Balances under concurrent operations
+- **Decided 2026-12-30**: operations arriving at once lost balance changes.
+- **Picked**: the database adds (`Account.move_balances!`, in account id
+  order); an edit or delete locks its row and undoes what the row says; a
+  transfer holds both accounts while it checks the money; the recurring job
+  holds its row. `spec/models/concurrent_balances_spec.rb` runs it on real
+  parallel connections.
+- **Not done**: existing balances are not recalculated. A balance includes what
+  was typed in by hand, which is not recorded, so the data cannot say which one
+  drifted.
