@@ -481,7 +481,9 @@ leaves to the project or a deviation from it, with the reason.
 - **Picked**: a key for one program and one person. It opens `/api/v1/import`
   only: names of accounts and expense categories, the sum of today's expenses,
   adding an expense, taking back one it added within 10 minutes. No balances,
-  history, income or account settings. It is made on the owner's computer; the
+  other history, income or account settings. For its own expenses of the last 30
+  days it also sees the category they have now (no sums), so that a correction
+  made on the site teaches the watch. It is made on the owner's computer; the
   database has its SHA-256, so neither a dump nor a log holds a usable key.
 - **Safe to retry**: each expense carries a key of its own
   (`transactions.import_key`, unique per person), so a lost answer never ends

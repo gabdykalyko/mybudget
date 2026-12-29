@@ -4,8 +4,9 @@ module Api
   module V1
     # What a program with an IntegrationToken may do, and all of it: see the
     # names of the person's accounts and expense categories, the sum of today's
-    # expenses, add an expense, and take back one it added a moment ago. No
-    # balances, no history, no income, no changes to anything else.
+    # expenses, which category its own latest expenses have now, add an expense,
+    # and take back one it added a moment ago. No balances, no other history, no
+    # income, no changes to anything else.
     #
     # Not BaseController: no session, cookie or JWT signs anyone in here, so
     # there is nothing for a foreign page to forge.
@@ -15,6 +16,7 @@ module Api
       KEY = /\A[0-9A-Za-z_-]{16,64}\z/
       UNDO_FOR = 10.minutes
       MAX_AGE = 1.year
+      RECENT = 50
 
       rate_limit to: 60, within: 1.minute, scope: "import",
                  with: -> { render json: { error: "Too many requests" }, status: :too_many_requests }
@@ -34,7 +36,8 @@ module Api
           currency: "KZT",
           accounts: @user.accounts.order(:name).map { |a| { id: a.id, name: a.name, account_type: a.account_type } },
           categories: @user.categories.expenses.order(:name).map { |c| { id: c.id, name: c.name, parent_id: c.parent_id } },
-          today: today
+          today: today,
+          recent: recent
         }
       end
 
@@ -116,6 +119,14 @@ module Api
 
       def result(expense)
         { id: expense.id, today: today }
+      end
+
+      # A category the person has corrected on the site: the program learns from
+      # it. Only expenses that came through here, without sums or descriptions.
+      def recent
+        @user.transactions.expenses.where.not(import_key: nil).where(created_at: 30.days.ago..)
+             .order(id: :desc).limit(RECENT).pluck(:import_key, :category_id)
+             .map { |key, category_id| { key: key, category_id: category_id } }
       end
 
       def today
