@@ -135,5 +135,15 @@ RSpec.describe "Balances under concurrent operations" do # rubocop:disable RSpec
     end
   end
 
-  describe "recurring operations" do  end
+  describe "recurring operations" do
+    it "adds a due one once when the job runs twice at once" do
+      recurring = create(:recurring_transaction, :due, user: user, category: food, account: card, amount: 100)
+
+      at_once(prepare: ->(_) { RecurringTransaction.find(recurring.id) }) { |_, held| held.create_transaction! }
+
+      expect(user.transactions.count).to eq 1
+      expect(balance(card)).to eq 900
+      expect(RecurringTransaction.find(recurring.id).next_date).to eq Date.current + 1.month
+    end
+  end
 end

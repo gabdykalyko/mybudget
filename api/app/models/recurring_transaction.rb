@@ -22,19 +22,28 @@ class RecurringTransaction < ApplicationRecord
   scope :active, -> { where(is_active: true) }
   scope :due, -> { active.where("next_date <= ?", Date.current) }
 
+  # Adds the operation that is due on next_date and moves next_date on, both or
+  # neither. Holding the row: when another run got there first (or it was
+  # paused or rescheduled since it was read), nothing is added and nil returned.
   def create_transaction!
-    transaction = user.transactions.create!(
-      account: account,
-      category: category,
-      transaction_type: transaction_type,
-      amount: amount,
-      currency: currency,
-      description: description,
-      transaction_date: next_date
-    )
+    due = [ next_date, is_active ]
 
-    update!(next_date: calculate_next_date)
-    transaction
+    with_lock do
+      next unless [ next_date, is_active ] == due
+
+      transaction = user.transactions.create!(
+        account: account,
+        category: category,
+        transaction_type: transaction_type,
+        amount: amount,
+        currency: currency,
+        description: description,
+        transaction_date: next_date
+      )
+
+      update!(next_date: calculate_next_date)
+      transaction
+    end
   end
 
   private

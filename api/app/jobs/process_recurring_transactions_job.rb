@@ -29,6 +29,7 @@ class ProcessRecurringTransactionsJob < ApplicationJob
     Rails.logger.info "[RecurringTransactions] Processing recurring transaction #{recurring.id}"
 
     transaction = recurring.create_transaction!
+    return unless transaction # another run has added it
 
     Rails.logger.info "[RecurringTransactions] Created transaction #{transaction.id} from recurring #{recurring.id}"
   end
