@@ -1,7 +1,7 @@
 <% content_for :title, "#{t("pages.privacy.title")} · Budget" %>
 <% contact = link_to("@gabdykalyk", "https://t.me/gabdykalyk", class: "text-accent") %>
 <article class="mx-auto max-w-2xl py-6 leading-relaxed">
-  <h1 class="m-0 text-3xl font-bold"><%= t("pages.privacy.title") %></h1>
+  <h1 class="m-0 text-3xl font-bold break-words hyphens-auto"><%= t("pages.privacy.title") %></h1>
   <p class="mt-2 mb-0 text-sm text-muted"><%= t("pages.privacy.updated") %></p>
   <% if t("pages.privacy.note").present? %>
     <p class="mt-2 mb-0 text-sm text-muted italic"><%= t("pages.privacy.note") %></p>

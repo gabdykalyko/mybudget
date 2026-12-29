@@ -16,7 +16,7 @@
     <% @goals.each do |goal| %>
       <li id="<%= dom_id(goal) %>" class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
         <%= render "goals/card", goal: goal %>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <% unless goal.completed? %>
             <a href="<%= edit_goal_path(goal, anchor: "top-up") %>" class="<%= FormsHelper::BUTTON_PRIMARY %> min-h-10 flex-1 text-sm"><%= icon("plus", size: 16) %><%= t("app.goals.topUp") %></a>
           <% end %>

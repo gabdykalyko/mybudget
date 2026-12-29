@@ -104,7 +104,8 @@
     </div>
     <%= bars_chart(@months, label: t("app.analytics.monthlyTrends"), class: "hidden h-auto w-full sm:block") %>
     <%= bars_chart(@months, label: t("app.analytics.monthlyTrends"), width: 360, class: "h-auto w-full sm:hidden", "aria-hidden": true) %>
-    <table class="sr-only">
+    <%# A table does not shrink to sr-only's one pixel; its wrapper does. %>
+    <div class="sr-only"><table>
       <caption><%= t("app.analytics.monthlyTrends") %></caption>
       <thead><tr><th scope="col"></th><th scope="col"><%= t("app.analytics.income") %></th><th scope="col"><%= t("app.analytics.expenses") %></th></tr></thead>
       <tbody>
@@ -112,7 +113,7 @@
           <tr><th scope="row"><%= month_name(month[:period], long: true) %></th><td><%= money(month[:income]) %></td><td><%= money(month[:expense]) %></td></tr>
         <% end %>
       </tbody>
-    </table>
+    </table></div>
   </section>
 
   <section class="rounded-lg border border-line bg-surface p-4" aria-labelledby="averages-title">
