@@ -100,6 +100,13 @@ RSpec.describe "Balances under concurrent operations" do # rubocop:disable RSpec
       expect([ balance(card), balance(cash) ]).to eq [ 960, 1_040 ]
     end
 
+    it "does not let two at once spend the same money" do
+      made = at_once { transfer(600) && :made rescue :refused } # rubocop:disable Style/RescueModifier
+
+      expect(made.count(:made)).to eq 1
+      expect([ balance(card), balance(cash) ]).to eq [ 400, 1_600 ]
+    end
+
     it "undoes a transfer once when it is deleted twice" do
       moved = transfer(100)
 

@@ -48,10 +48,16 @@ class Transfer < ApplicationRecord
 
   # Only against the person's own account: someone else's balance is not
   # compared with anything (the answer would tell it).
+  # Both rows are held until the transfer is saved (validation runs in the
+  # save's transaction), so another cannot spend the same money meanwhile; in
+  # id order, as move_balances!. NO KEY: an operation being added at the same
+  # moment only refers to the account and need not wait.
   def sufficient_balance
     return unless from_account_id.present? && amount.present? && from_account&.user_id == user_id
 
-    if from_account && from_account.balance < amount
+    held = Account.where(id: [ from_account_id, to_account_id ], user_id: user_id).order(:id).lock("FOR NO KEY UPDATE").to_a
+    from = held.find { |account| account.id == from_account_id }
+    if from && from.balance < amount
       errors.add(:amount, :exceeds_balance)
     end
   end
