@@ -36,7 +36,7 @@
           <a href="<%= budgets_path %>" data-turbo-frame="_top" class="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-accent no-underline"><%= t("app.nav.budgets") %><%= icon("chevron-right", size: 16) %></a>
         </div>
       </div>
-      <div class="grid gap-4 lg:grid-cols-2 lg:gap-x-8">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-x-8">
         <% @budgets.each do |budget| %>
           <%= render "budgets/progress", budget: budget %>
         <% end %>

@@ -12,7 +12,7 @@
     <%= render "shared/empty", glyph: "target", title: t("app.goals.noGoals"), hint: t("app.goals.addFirst"), action_path: new_goal_path, action_label: t("app.common.add") %>
   </section>
 <% else %>
-  <ul class="m-0 grid list-none gap-3 p-0 lg:grid-cols-2">
+  <ul class="m-0 grid grid-cols-1 list-none gap-3 p-0 lg:grid-cols-2">
     <% @goals.each do |goal| %>
       <li id="<%= dom_id(goal) %>" class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
         <%= render "goals/card", goal: goal %>
