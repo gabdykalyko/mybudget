@@ -70,6 +70,8 @@ module Api
 
         expense.destroy!
         render json: { today: today }
+      rescue ActiveRecord::RecordNotFound # taken back by a request a moment before
+        render json: { error: "Record not found" }, status: :not_found
       end
 
       private

@@ -93,6 +93,48 @@ RSpec.describe "Balances under concurrent operations" do # rubocop:disable RSpec
     end
   end
 
+  describe "the import key" do
+    let(:token) { "#{IntegrationToken::PREFIX}#{SecureRandom.hex(32)}" }
+    let(:key) { SecureRandom.hex(16) }
+
+    before { create(:integration_token, user: user, token: token) }
+
+    # Each thread its own client, as separate requests arrive.
+    def post_expense(client, key)
+      client.post "/api/v1/import/expenses", as: :json, headers: { "Authorization" => "Bearer #{token}" },
+                                             params: { expense: { key: key, account_id: card.id, category_id: food.id,
+                                                                  amount: "10", date: Date.current.iso8601 } }
+      client.response.status
+    end
+
+    def client = ActionDispatch::Integration::Session.new(Rails.application)
+
+    it "counts every expense it adds at once, and a repeated key once" do
+      clients = Array.new(THREADS) { client }
+      keys = [ key, key, SecureRandom.hex(16), SecureRandom.hex(16) ]
+
+      statuses = at_once { |i| post_expense(clients[i], keys[i]) }
+
+      expect(statuses).to all(be_between(200, 201))
+      expect(user.transactions.count).to eq 3
+      expect(balance(card)).to eq 970
+    end
+
+    it "takes an expense back once when asked twice at once" do
+      post_expense(client, key)
+      clients = Array.new(2) { client }
+
+      statuses = at_once(2) do |i|
+        clients[i].delete "/api/v1/import/expenses/#{key}", headers: { "Authorization" => "Bearer #{token}" }
+        clients[i].response.status
+      end
+
+      expect(statuses).to include(200)
+      expect(statuses - [ 200, 404 ]).to be_empty
+      expect(balance(card)).to eq 1_000
+    end
+  end
+
   describe "transfers" do
     it "moves every transfer made at once, in both directions, without a deadlock" do
       at_once { |i| 10.times { i.even? ? transfer(3) : transfer(1, from: cash, to: card) } }
