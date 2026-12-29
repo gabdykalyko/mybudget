@@ -46,6 +46,14 @@ class Budget < ApplicationRecord
     [ (spent_amount / amount * 100).round(1), 100 ].min
   end
 
+  # What the site says next to the sums: over the limit it is over 100.
+  # progress_percentage stays capped, as the API has always answered.
+  def used_percentage
+    return 0 if amount.zero?
+
+    (spent_amount / amount * 100).round
+  end
+
   def exceeded?
     spent_amount > amount
   end
