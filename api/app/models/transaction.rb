@@ -56,42 +56,19 @@ class Transaction < ApplicationRecord
   end
 
   def update_account_balance
+    changes = Hash.new(0)
     # Revert old account balance if this is an update
-    if @previous_amount.present? && persisted?
-      revert_balance_for_account(@previous_account_id, @previous_amount, @previous_transaction_type)
-    end
-
-    # Apply new balance
-    apply_balance_for_account(account_id, amount, transaction_type)
+    changes[@previous_account_id] -= balance_effect(@previous_amount, @previous_transaction_type) if @previous_amount
+    changes[account_id] += balance_effect(amount, transaction_type)
+    Account.move_balances!(changes)
   end
 
   def revert_account_balance
-    revert_balance_for_account(account_id, amount, transaction_type)
+    Account.move_balances!(account_id => -balance_effect(amount, transaction_type))
   end
 
-  def apply_balance_for_account(acc_id, amt, type)
-    return unless acc_id.present?
-
-    acc = Account.find_by(id: acc_id)
-    return unless acc
-
-    if type == "income"
-      acc.update_balance!(amt, :add)
-    else
-      acc.update_balance!(amt, :subtract)
-    end
-  end
-
-  def revert_balance_for_account(acc_id, amt, type)
-    return unless acc_id.present? && amt.present?
-
-    acc = Account.find_by(id: acc_id)
-    return unless acc
-
-    if type == "income"
-      acc.update_balance!(amt, :subtract)
-    else
-      acc.update_balance!(amt, :add)
-    end
+  # What an operation does to its account's balance.
+  def balance_effect(amt, type)
+    type == "income" ? amt : -amt
   end
 end

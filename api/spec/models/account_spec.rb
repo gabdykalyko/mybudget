@@ -26,17 +26,14 @@ RSpec.describe Account, type: :model do
     it { should define_enum_for(:account_type).with_values(cash: 0, card: 1, savings: 2, investment: 3) }
   end
 
-  describe '#update_balance!' do
-    let(:account) { create(:account, balance: 10_000) }
+  describe '.move_balances!' do
+    let(:card) { create(:account, balance: 10_000) }
+    let(:cash) { create(:account, balance: 10_000) }
 
-    it 'adds amount when operation is :add' do
-      account.update_balance!(5_000, :add)
-      expect(account.reload.balance).to eq(15_000)
-    end
+    it 'adds what each account is given' do
+      Account.move_balances!(card.id => 5_000, cash.id => -3_000, nil => 100)
 
-    it 'subtracts amount when operation is :subtract' do
-      account.update_balance!(3_000, :subtract)
-      expect(account.reload.balance).to eq(7_000)
+      expect([ card.reload.balance, cash.reload.balance ]).to eq [ 15_000, 7_000 ]
     end
   end
 

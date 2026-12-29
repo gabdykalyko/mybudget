@@ -33,12 +33,14 @@ class Account < ApplicationRecord
     end
   end
 
-  def update_balance!(amount, operation)
-    case operation
-    when :add
-      update!(balance: balance + amount)
-    when :subtract
-      update!(balance: balance - amount)
+  # The one way an operation changes a balance: { account id => what to add }.
+  # Postgres adds in place, so two operations at once both count (reading the
+  # balance and writing the sum back lost one of them). In id order, so that two
+  # that touch the same accounts cannot deadlock. An id that is nil or gone
+  # changes nothing.
+  def self.move_balances!(changes)
+    changes.reject { |id, delta| id.nil? || delta.zero? }.sort.each do |id, delta|
+      where(id: id).update_counters(balance: delta, touch: true)
     end
   end
 end

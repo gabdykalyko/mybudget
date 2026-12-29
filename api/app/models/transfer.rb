@@ -60,31 +60,24 @@ class Transfer < ApplicationRecord
   end
 
   def update_account_balances_on_create
-    from_account.update_balance!(amount, :subtract)
-    to_account.update_balance!(amount, :add)
+    Account.move_balances!(balance_effects(from_account_id, to_account_id, amount))
   end
 
   def update_account_balances_on_update
+    changes = Hash.new(0)
     # Revert old balances
     if @previous_amount.present?
-      old_from_account = Account.find_by(id: @previous_from_account_id)
-      old_to_account = Account.find_by(id: @previous_to_account_id)
-
-      old_from_account&.update_balance!(@previous_amount, :add)
-      old_to_account&.update_balance!(@previous_amount, :subtract)
+      balance_effects(@previous_from_account_id, @previous_to_account_id, @previous_amount).each { |id, delta| changes[id] -= delta }
     end
-
-    # Reload associations to get fresh balances
-    from_account.reload
-    to_account.reload
-
-    # Apply new balances
-    from_account.update_balance!(amount, :subtract)
-    to_account.update_balance!(amount, :add)
+    balance_effects(from_account_id, to_account_id, amount).each { |id, delta| changes[id] += delta }
+    Account.move_balances!(changes)
   end
 
   def revert_account_balances
-    from_account.update_balance!(amount, :add)
-    to_account.update_balance!(amount, :subtract)
+    Account.move_balances!(balance_effects(from_account_id, to_account_id, amount).transform_values(&:-@))
+  end
+
+  def balance_effects(from_id, to_id, amt)
+    { from_id => -amt, to_id => amt }
   end
 end
