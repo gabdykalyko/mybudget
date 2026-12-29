@@ -125,7 +125,15 @@ RSpec.describe "Balances under concurrent operations" do # rubocop:disable RSpec
     end
   end
 
-  describe "goals" do  end
+  describe "goals" do
+    it "counts every top-up made at once" do
+      goal = create(:goal, user: user, current_amount: 0)
+
+      at_once(prepare: ->(_) { Goal.find(goal.id) }) { |_, held| held.add_amount!(10) }
+
+      expect(Goal.find(goal.id).current_amount).to eq 40
+    end
+  end
 
   describe "recurring operations" do  end
 end

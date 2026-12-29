@@ -15,8 +15,10 @@ class Goal < ApplicationRecord
   scope :completed, -> { where("current_amount >= target_amount") }
   scope :with_deadline, -> { where.not(deadline: nil) }
 
+  # Added in the database, so two top-ups at once both count.
   def add_amount!(amount)
-    update!(current_amount: current_amount + amount)
+    self.class.where(id: id).update_counters(current_amount: amount, touch: true)
+    reload
   end
 
   def progress_percentage
