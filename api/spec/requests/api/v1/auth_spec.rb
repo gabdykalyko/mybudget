@@ -63,18 +63,13 @@ RSpec.describe 'Api::V1::Auth', type: :request do
       expect(response).to have_http_status(:ok)
     end
 
-    # Tokens from before session_token existed carry no "sv" (User#jwt_current?).
-    it 'keeps an older token without the session claim until the first revocation' do
+    it 'refuses a token without the session claim, whatever the person holds' do
       legacy = create(:user)
       legacy.update_columns(session_token: legacy.encrypted_password.first(29))
       payload = { 'sub' => legacy.id.to_s, 'scp' => 'api_v1_user', 'jti' => SecureRandom.uuid,
                   'iat' => Time.current.to_i, 'exp' => 1.day.from_now.to_i }
       headers = { 'Authorization' => "Bearer #{JWT.encode(payload, Warden::JWTAuth.config.secret, 'HS256')}" }
 
-      get '/api/v1/user', headers: headers
-      expect(response).to have_http_status(:ok)
-
-      legacy.revoke_sessions!
       get '/api/v1/user', headers: headers
       expect(response).to have_http_status(:unauthorized)
     end
