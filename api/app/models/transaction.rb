@@ -5,6 +5,7 @@ class Transaction < ApplicationRecord
   belongs_to :account, optional: true
   belongs_to :category
 
+  include BalanceRowLock
   include OwnedReferences
   validates_owned :account
 
@@ -32,6 +33,7 @@ class Transaction < ApplicationRecord
   before_save :convert_amount
   before_save :store_previous_values
   after_save :update_account_balance
+  before_destroy :store_previous_values
   after_destroy :revert_account_balance
 
   private
@@ -50,48 +52,25 @@ class Transaction < ApplicationRecord
   end
 
   def store_previous_values
-    @previous_amount = amount_was
-    @previous_transaction_type = transaction_type_was
-    @previous_account_id = account_id_was
+    @previous = (lock_stored_row if persisted?)
   end
 
+  # Both sides come from the database: this object holds only what its request
+  # read and changed.
   def update_account_balance
-    # Revert old account balance if this is an update
-    if @previous_amount.present? && persisted?
-      revert_balance_for_account(@previous_account_id, @previous_amount, @previous_transaction_type)
-    end
-
-    # Apply new balance
-    apply_balance_for_account(account_id, amount, transaction_type)
+    changes = Hash.new(0)
+    changes[@previous.account_id] -= balance_effect(@previous.amount, @previous.transaction_type) if @previous
+    current = self.class.find(id)
+    changes[current.account_id] += balance_effect(current.amount, current.transaction_type)
+    Account.move_balances!(changes)
   end
 
   def revert_account_balance
-    revert_balance_for_account(account_id, amount, transaction_type)
+    Account.move_balances!(@previous.account_id => -balance_effect(@previous.amount, @previous.transaction_type))
   end
 
-  def apply_balance_for_account(acc_id, amt, type)
-    return unless acc_id.present?
-
-    acc = Account.find_by(id: acc_id)
-    return unless acc
-
-    if type == "income"
-      acc.update_balance!(amt, :add)
-    else
-      acc.update_balance!(amt, :subtract)
-    end
-  end
-
-  def revert_balance_for_account(acc_id, amt, type)
-    return unless acc_id.present? && amt.present?
-
-    acc = Account.find_by(id: acc_id)
-    return unless acc
-
-    if type == "income"
-      acc.update_balance!(amt, :subtract)
-    else
-      acc.update_balance!(amt, :add)
-    end
+  # What an operation does to its account's balance.
+  def balance_effect(amt, type)
+    type == "income" ? amt : -amt
   end
 end

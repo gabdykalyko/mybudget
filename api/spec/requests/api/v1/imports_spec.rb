@@ -192,6 +192,19 @@ RSpec.describe "Api::V1::Imports", type: :request do
       expect(Transaction.count).to eq(2)
     end
 
+    it "says the same for one taken back by another request a moment before" do
+      add
+      allow_any_instance_of(Transaction).to receive(:destroy!).and_wrap_original do |destroy|
+        Transaction.where(id: destroy.receiver.id).delete_all
+        destroy.call
+      end
+
+      delete "/api/v1/import/expenses/#{key}", headers: headers
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body).to eq("error" => "Record not found")
+    end
+
     def described_undo = Api::V1::ImportsController::UNDO_FOR
   end
 

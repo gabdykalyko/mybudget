@@ -5,6 +5,8 @@ class Transfer < ApplicationRecord
   belongs_to :from_account, class_name: "Account"
   belongs_to :to_account, class_name: "Account"
 
+  include BalanceRowLock
+
   # Validations
   validates :amount, presence: true, numericality: { greater_than: 0 }
   validates :currency, presence: true, inclusion: { in: %w[KZT] }
@@ -21,6 +23,7 @@ class Transfer < ApplicationRecord
   before_save :store_previous_values
   after_create :update_account_balances_on_create
   after_update :update_account_balances_on_update
+  before_destroy :store_previous_values
   after_destroy :revert_account_balances
 
   private
@@ -45,46 +48,41 @@ class Transfer < ApplicationRecord
 
   # Only against the person's own account: someone else's balance is not
   # compared with anything (the answer would tell it).
+  # Both rows are held until the transfer is saved (validation runs in the
+  # save's transaction), so another cannot spend the same money meanwhile; in
+  # id order, as move_balances!. NO KEY: an operation being added at the same
+  # moment only refers to the account and need not wait.
   def sufficient_balance
     return unless from_account_id.present? && amount.present? && from_account&.user_id == user_id
 
-    if from_account && from_account.balance < amount
+    held = Account.where(id: [ from_account_id, to_account_id ], user_id: user_id).order(:id).lock("FOR NO KEY UPDATE").to_a
+    from = held.find { |account| account.id == from_account_id }
+    if from && from.balance < amount
       errors.add(:amount, :exceeds_balance)
     end
   end
 
   def store_previous_values
-    @previous_amount = amount_was
-    @previous_from_account_id = from_account_id_was
-    @previous_to_account_id = to_account_id_was
+    @previous = (lock_stored_row if persisted?)
   end
 
   def update_account_balances_on_create
-    from_account.update_balance!(amount, :subtract)
-    to_account.update_balance!(amount, :add)
+    Account.move_balances!(balance_effects(self))
   end
 
+  # Both sides come from the database, as in Transaction.
   def update_account_balances_on_update
-    # Revert old balances
-    if @previous_amount.present?
-      old_from_account = Account.find_by(id: @previous_from_account_id)
-      old_to_account = Account.find_by(id: @previous_to_account_id)
-
-      old_from_account&.update_balance!(@previous_amount, :add)
-      old_to_account&.update_balance!(@previous_amount, :subtract)
-    end
-
-    # Reload associations to get fresh balances
-    from_account.reload
-    to_account.reload
-
-    # Apply new balances
-    from_account.update_balance!(amount, :subtract)
-    to_account.update_balance!(amount, :add)
+    changes = Hash.new(0)
+    balance_effects(@previous).each { |id, delta| changes[id] -= delta }
+    balance_effects(self.class.find(id)).each { |id, delta| changes[id] += delta }
+    Account.move_balances!(changes)
   end
 
   def revert_account_balances
-    from_account.update_balance!(amount, :add)
-    to_account.update_balance!(amount, :subtract)
+    Account.move_balances!(balance_effects(@previous).transform_values(&:-@))
+  end
+
+  def balance_effects(transfer)
+    { transfer.from_account_id => -transfer.amount, transfer.to_account_id => transfer.amount }
   end
 end
