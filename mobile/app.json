@@ -224,8 +224,22 @@
           }
         }
       ],
-      "expo-secure-store",
-      "expo-localization",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "ru",
+            "kk",
+            "en"
+          ]
+        }
+      ],
       "@react-native-community/datetimepicker",
       [
         "@sentry/react-native/expo",
