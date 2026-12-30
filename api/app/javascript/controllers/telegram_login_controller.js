@@ -42,7 +42,8 @@ export default class extends Controller {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ token, secret }),
+        // The page's language names what someone new starts with.
+        body: JSON.stringify({ token, secret, locale: document.documentElement.lang }),
       })
     } catch {
       response = null

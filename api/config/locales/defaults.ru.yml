@@ -1,0 +1,31 @@
+# The categories and accounts a new person starts with (Category, Account),
+# created once in their language.
+ru:
+  defaults:
+    categories:
+      expense:
+        food: "Еда и рестораны"
+        groceries: "Продукты"
+        transport: "Транспорт"
+        housing: "Жильё и ЖКХ"
+        connectivity: "Связь и интернет"
+        entertainment: "Развлечения"
+        clothing: "Одежда"
+        health: "Здоровье"
+        education: "Образование"
+        delivery: "Доставка еды"
+        electronics: "Техника"
+        travel: "Путешествия"
+        gifts: "Подарки"
+        other: "Другое"
+      income:
+        salary: "Зарплата"
+        freelance: "Фриланс"
+        investments: "Инвестиции"
+        gifts: "Подарки"
+        refund: "Возврат"
+        other: "Другое"
+    accounts:
+      cash: "Наличные"
+      kaspi: "Kaspi Gold"
+      savings: "Накопления"

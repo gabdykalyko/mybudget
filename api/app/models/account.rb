@@ -20,16 +20,17 @@ class Account < ApplicationRecord
   # Scopes
   scope :by_currency, ->(currency) { where(currency: currency) }
 
-  # Default accounts data
+  # Default accounts data; names as in Category's defaults.
   DEFAULT_ACCOUNTS = [
-    { name: "Наличные", account_type: :cash, icon: "wallet", color: "#22c55e" },
-    { name: "Kaspi Gold", account_type: :card, icon: "credit-card", color: "#ef4444" },
-    { name: "Накопления", account_type: :savings, icon: "piggy-bank", color: "#6366f1" }
+    { key: :cash, account_type: :cash, icon: "wallet", color: "#22c55e" },
+    { key: :kaspi, account_type: :card, icon: "credit-card", color: "#ef4444" },
+    { key: :savings, account_type: :savings, icon: "piggy-bank", color: "#6366f1" }
   ].freeze
 
-  def self.create_defaults_for_user(user)
-    DEFAULT_ACCOUNTS.each do |acc|
-      user.accounts.create!(acc.merge(balance: 0, currency: "KZT"))
+  def self.create_defaults_for_user(user, locale: :ru)
+    DEFAULT_ACCOUNTS.each do |account|
+      name = I18n.t("defaults.accounts.#{account[:key]}", locale: locale)
+      user.accounts.create!(account.except(:key).merge(name: name, balance: 0, currency: "KZT"))
     end
   end
 

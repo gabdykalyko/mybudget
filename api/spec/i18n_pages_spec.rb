@@ -19,7 +19,7 @@ RSpec.describe "Site translations" do # rubocop:disable RSpec/DescribeClass
     flatten.call(YAML.load_file(Rails.root.join("config/locales/#{file}.#{locale}.yml")).fetch(locale), nil)
   end
 
-  %w[pages site].each do |file|
+  %w[pages site defaults].each do |file|
     %w[kk en].each do |locale|
       it "has the same #{file} keys, lists and list lengths in #{locale} as in Russian" do
         expect(keys(file, locale)).to match_array(keys(file, "ru"))

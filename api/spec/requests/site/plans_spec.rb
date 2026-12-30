@@ -33,6 +33,16 @@ RSpec.describe "Site budgets, goals and recurring operations", type: :request do
       expect(Budget.exists?(budget.id)).to be false
     end
 
+    it "says how far over an exceeded budget is, with the bar full" do
+      budget = create(:budget, user: user, category: food, amount: 30_000, start_date: Date.current.beginning_of_month)
+      create(:transaction, user: user, account: card, category: food, amount: 33_191, transaction_date: Date.current)
+
+      get "/budgets"
+
+      expect(response.body).to include("111% использовано", 'aria-valuenow="100"')
+      expect(budget.progress_percentage).to eq 100
+    end
+
     it "offers only categories without a budget, and refuses a second one or someone else's" do
       create(:budget, user: user, category: food)
       other = create(:category, user: user, name: "Транспорт")

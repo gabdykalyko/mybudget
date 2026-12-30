@@ -159,6 +159,61 @@ RSpec.describe "Site operations", type: :request do
     end
   end
 
+  describe "the account a new operation starts on" do
+    def chosen
+      get "/transactions/new"
+      Nokogiri::HTML5(response.body).at_css("#transaction_account_id option[selected]")&.[]("value")
+    end
+
+    it "is the one the latest operation with an account went to" do
+      operation(account: cash, created_at: 2.days.ago)
+      operation(account: card, created_at: 1.day.ago)
+      operation(account: nil)
+
+      expect(chosen).to eq card.id.to_s
+    end
+
+    it "is the only account of someone who has one" do
+      card
+
+      expect(chosen).to eq card.id.to_s
+    end
+
+    it "is cash before there is any operation" do
+      card
+      wallet = create(:account, :cash, user: user)
+
+      expect(chosen).to eq wallet.id.to_s
+    end
+
+    it "is none when nothing tells which" do
+      card
+      cash
+
+      expect(chosen).to eq ""
+    end
+
+    it "keeps \"no account\" as the last choice, and takes it as said" do
+      card
+      get "/transactions/new"
+      expect(Nokogiri::HTML5(response.body).css("#transaction_account_id option").last).to have_attributes(text: "Без счёта")
+
+      post "/transactions", params: { transaction: { transaction_type: "expense", amount: "100", category_id: food.id, account_id: "", transaction_date: "2026-12-10" } }
+
+      expect(user.transactions.sole.account_id).to be_nil
+      expect(card.reload.balance).to eq 0
+    end
+
+    it "does not give an account to an old operation that has none" do
+      old = operation(account: nil)
+      card
+
+      get "/transactions/#{old.id}/edit"
+
+      expect(Nokogiri::HTML5(response.body).at_css("#transaction_account_id option[selected]")["value"]).to eq ""
+    end
+  end
+
   describe "edit, update and destroy" do
     let!(:transaction) { operation(amount: 1_000, description: "Было") }
 

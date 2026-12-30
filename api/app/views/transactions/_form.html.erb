@@ -28,7 +28,9 @@
 
   <div class="grid gap-5 sm:grid-cols-2">
     <%= field(transaction, :account_id, label: t("app.transactions.account")) do |invalid| %>
-      <%= f.select :account_id, account_choices(@accounts), { include_blank: t("app.transactions.noAccount") }, class: FormsHelper::INPUT, "aria-invalid": invalid %>
+      <%# "No account" comes last, and is selected by value: an operation without one
+          must not turn into the first account on the list when edited. %>
+      <%= f.select :account_id, [ *account_choices(@accounts), [ t("app.transactions.noAccount"), "" ] ], { selected: transaction.account_id.to_s }, class: FormsHelper::INPUT, "aria-invalid": invalid %>
     <% end %>
     <%= field(transaction, :transaction_date, label: t("app.transactions.date")) do |invalid| %>
       <%= f.date_field :transaction_date, required: true, class: FormsHelper::INPUT, "aria-invalid": invalid %>
