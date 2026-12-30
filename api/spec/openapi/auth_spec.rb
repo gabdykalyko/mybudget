@@ -41,7 +41,8 @@ RSpec.describe "Auth", type: :request do
         type: :object, additionalProperties: false,
         properties: {
           token: { type: :string, pattern: "^[A-Za-z0-9_-]{32}$" },
-          secret: { type: :string, minLength: 32 }
+          secret: { type: :string, minLength: 32 },
+          locale: { type: :string, enum: %w[ru kk en], description: "the client's language: a new account starts in it" }
         },
         required: %w[token secret]
       }

@@ -3,6 +3,8 @@ import type { ReactNode } from "react"
 import { AppState, Linking } from "react-native"
 
 import { fetchClient, queryClient, whenUnauthorized } from "./client"
+import i18n from "./i18n"
+import { signInBody } from "./signIn"
 import type { User } from "./client"
 import { forgetSession, mayBeSignedIn, pollSignIn } from "./session"
 import { reserveTelegramWindow } from "./telegramWindow"
@@ -118,7 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // except to prove, when polling, that this device started the sign-in.
       const token = randomToken(32)
       const secret = randomToken(43)
-      const { data, response } = await fetchClient.POST("/auth/telegram", { body: { token, secret } })
+      const { data, response } = await fetchClient.POST("/auth/telegram", { body: signInBody(token, secret, i18n.resolvedLanguage) })
       if (!data) {
         tab.close()
         return response.status === 503 ? "unavailable" : "failed"

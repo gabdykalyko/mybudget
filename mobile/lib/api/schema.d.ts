@@ -1150,6 +1150,11 @@ export interface operations {
                 "application/json": {
                     token: string;
                     secret: string;
+                    /**
+                     * @description the client's language: a new account starts in it
+                     * @enum {string}
+                     */
+                    locale?: "ru" | "kk" | "en";
                 };
             };
         };
