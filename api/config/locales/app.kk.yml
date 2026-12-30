@@ -30,6 +30,7 @@ kk:
       goals: "Мақсаттар"
       recurring: "Тұрақты"
       more: "Тағы"
+      tabLabel: "%{name}, қойынды, %{count_tabs} ішінен %{index}"
       newTransaction: "Операция"
     dashboard:
       title: "Басты бет"
