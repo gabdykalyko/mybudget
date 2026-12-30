@@ -23,8 +23,8 @@ function arc(cx: number, cy: number, r: number, inner: number, a0: number, a1: n
 
 /** web/'s pie by category, as a ring with the total in the middle. */
 export function Donut({
-  slices, size = 200, center, label,
-}: { slices: Slice[]; size?: number; center?: string; label: string }) {
+  slices, size = 200, center, label, selected,
+}: { slices: Slice[]; size?: number; center?: string; label: string; selected?: string | null }) {
   const colors = usePalette()
   const total = slices.reduce((sum, s) => sum + Math.max(0, s.value), 0)
   const r = size / 2
@@ -49,7 +49,10 @@ export function Donut({
           <G>
             {arcs.map(({ slice, a0, sweep }) => {
               if (sweep <= gap) return null
-              return <Path key={slice.key} d={arc(r, r, r, inner, a0 + gap / 2, a0 + sweep - gap / 2)} fill={slice.color} />
+              // A chosen slice stays solid, the rest fade: it is found by
+              // place, not by telling one colour from another.
+              const opacity = selected && selected !== slice.key ? 0.2 : 1
+              return <Path key={slice.key} d={arc(r, r, r, inner, a0 + gap / 2, a0 + sweep - gap / 2)} fill={slice.color} fillOpacity={opacity} />
             })}
           </G>
         )}

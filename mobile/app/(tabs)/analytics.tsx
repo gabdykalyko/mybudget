@@ -36,6 +36,7 @@ export default function Analytics() {
   const [type, setType] = useState<Kind>("expense")
   const [range, setRange] = useState<Range | null>(null)
   const [accountId, setAccountId] = useState(0)
+  const [picked, setPicked] = useState<string | null>(null)
   const account = accountId ? { account_id: accountId } : {}
 
   const accounts = $api.useQuery("get", "/accounts")
@@ -52,6 +53,8 @@ export default function Analytics() {
   const rate = savingsRate(s)
   const total = Number(byCategory.data?.total ?? 0)
   const groups = groupCategories(byCategory.data?.data ?? [], total)
+  // The slice tapped in the legend, while it is still among those shown.
+  const chosen = groups.find((g) => g.id === picked)
   const periods = byPeriod.data ?? []
   const averages = monthlyAverages(periods)
   const monthly = (budgets.data ?? []).filter((b) => b.period === "monthly")
@@ -152,18 +155,26 @@ export default function Analytics() {
                 <View style={styles.donutWrap}>
                   <Donut
                     label={t("analytics.byCategory")}
-                    center={formatMoney(total)}
+                    center={formatMoney(chosen?.amount ?? total)}
+                    selected={chosen?.id}
                     slices={groups.map((g) => ({ key: g.id, value: g.amount, color: g.color }))}
                   />
                   <View style={styles.legend}>
-                    {groups.slice(0, 6).map((g) => (
-                      <View key={g.id} style={styles.between}>
+                    {groups.map((g) => (
+                      <Pressable
+                        key={g.id}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${g.name}, ${g.percentage.toLocaleString("ru-RU")}%, ${formatMoney(g.amount)}`}
+                        accessibilityState={{ selected: chosen?.id === g.id }}
+                        onPress={() => setPicked(chosen?.id === g.id ? null : g.id)}
+                        style={[styles.between, styles.legendRow, chosen?.id === g.id && { backgroundColor: colors.accentSoft }]}
+                      >
                         <View style={styles.inline}>
-                          <View style={[styles.swatch, { backgroundColor: g.color }]} />
+                          <DataIcon name={g.icon} color={g.color} size={24} />
                           <Text variant="small" numberOfLines={large ? undefined : 1} style={styles.shrink}>{g.name}</Text>
                         </View>
                         <Text variant="small" tone="muted">{g.percentage.toLocaleString("ru-RU")}%</Text>
-                      </View>
+                      </Pressable>
                     ))}
                     <View style={[styles.between, styles.totalRow, { borderTopColor: colors.line }]}>
                       <Text variant="small" weight="600">{t("common.total")}</Text>
@@ -302,6 +313,7 @@ const styles = StyleSheet.create({
   half: { flex: 1 },
   donutWrap: { alignItems: "center", gap: space[4] },
   legend: { alignSelf: "stretch", gap: space[2] },
+  legendRow: { minHeight: 36, borderRadius: radius.sm, paddingHorizontal: space[1] },
   totalRow: { borderTopWidth: 1, paddingTop: space[2] },
   breakdown: { paddingVertical: space[2] },
   groupRow: { flexDirection: "row", alignItems: "center", gap: space[3], paddingHorizontal: space[4], paddingVertical: space[2] },
