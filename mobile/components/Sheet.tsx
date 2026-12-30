@@ -1,4 +1,4 @@
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native"
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
@@ -11,13 +11,15 @@ import { Text } from "./Text"
 /** A form or a choice over the screen: a sheet from the bottom on a phone,
  *  a dialog in the middle on a wide screen. A tap outside closes it. */
 export function Sheet({
-  visible, onClose, title, children, footer,
+  visible, onClose, title, children, footer, problem,
 }: {
   visible: boolean
   onClose: () => void
   title: string
   children: ReactNode
   footer?: ReactNode
+  /** Why the form was not sent (useFormProblem). */
+  problem?: string | null
 }) {
   const { t } = useTranslation()
   const colors = usePalette()
@@ -26,7 +28,7 @@ export function Sheet({
   return (
     <Modal visible={visible} transparent animationType={wide ? "fade" : "slide"} onRequestClose={onClose}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
         style={[styles.backdrop, wide ? styles.center : styles.bottom]}
       >
         <Pressable
@@ -47,10 +49,16 @@ export function Sheet({
             <Text variant="h2" style={styles.title} accessibilityRole="header">{title}</Text>
             <IconButton icon="x" label={t("common.close")} onPress={onClose} />
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+          <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.body}>
             {children}
           </ScrollView>
-          {footer ? <View style={styles.footer}>{footer}</View> : null}
+          {/* Outside the scroll: the buttons stay above the keyboard. */}
+          {footer || problem ? (
+            <View style={styles.footer}>
+              {problem ? <Text variant="small" tone="expense" accessibilityRole="alert">{problem}</Text> : null}
+              {footer}
+            </View>
+          ) : null}
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -61,7 +69,8 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1 },
   bottom: { justifyContent: "flex-end" },
   center: { justifyContent: "center", alignItems: "center", padding: space[6] },
-  panel: { maxHeight: "92%" },
+  // Shrinks into what the keyboard leaves, so its head and buttons stay on screen.
+  panel: { maxHeight: "92%", flexShrink: 1 },
   sheet: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
   dialog: { width: "100%", maxWidth: 480, borderRadius: radius.xl },
   head: {

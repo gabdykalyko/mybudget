@@ -209,6 +209,7 @@ en:
       period: "Period"
       apply: "Apply"
     errors:
+      offline: "No connection. It could not be sent; what you typed is still here. Try again when you are back online."
       amount: "Enter an amount"
       required: "This field is required"
       generic: "Something went wrong"

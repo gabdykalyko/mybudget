@@ -16,9 +16,10 @@ import { Sheet } from "../components/Sheet"
 import { Empty, Failed, Loading } from "../components/States"
 import { Text } from "../components/Text"
 import { useToast } from "../components/Toast"
-import { $api, errorMessage, invalidateMoney, queryClient, type Category, type Kind, type Subcategory } from "../lib/client"
+import { $api, invalidateMoney, queryClient, type Category, type Kind, type Subcategory } from "../lib/client"
 import { confirm } from "../lib/confirm"
 import { space, swatches, usePalette } from "../lib/theme"
+import { useFormProblem } from "../components/FormProblem"
 
 /** What the sheet is doing: changing a category, or adding one (under a parent). */
 type Editing = { category: Category | Subcategory; parent: Category | null } | { create: true; parentId: number | null }
@@ -107,6 +108,7 @@ function CategorySheet({
   const { t } = useTranslation()
   const colors = usePalette()
   const toast = useToast()
+  const { problem, say, failed, failedWith, clear } = useFormProblem()
   const existing = "category" in editing ? editing.category : null
   const parentOfNew = "create" in editing ? parents.find((p) => p.id === editing.parentId) ?? null : null
   const [name, setName] = useState(existing?.name ?? "")
@@ -124,11 +126,11 @@ function CategorySheet({
     // Names and colours show in operations and reports too.
     invalidateMoney()
   }
-  const failed = (error: unknown) => toast(errorMessage(error) ?? t("errors.generic"), "error")
 
   function save() {
+    clear()
     if (!name.trim()) {
-      toast(t("errors.required"), "error")
+      say(t("errors.required"))
       return
     }
     if (existing) {
@@ -145,6 +147,7 @@ function CategorySheet({
   }
 
   async function destroy() {
+    clear()
     if (!existing) return
     const yes = await confirm(t("common.delete"), t("categories.deleteConfirm"), t("common.delete"), t("common.cancel"))
     if (!yes) return
@@ -153,7 +156,7 @@ function CategorySheet({
       {
         onSuccess: () => { refresh(); toast(t("categories.deleted")); onClose() },
         // The API's one refusal here: the category still has operations.
-        onError: () => toast(t("categories.hasTransactions"), "error"),
+        onError: (error) => failedWith(error, t("categories.hasTransactions")),
       },
     )
   }
@@ -167,6 +170,7 @@ function CategorySheet({
       visible
       onClose={onClose}
       title={title}
+      problem={problem}
       footer={
         <>
           {locked ? null : (

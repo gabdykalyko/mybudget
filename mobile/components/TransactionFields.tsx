@@ -2,6 +2,7 @@ import { View, StyleSheet } from "react-native"
 import { useTranslation } from "react-i18next"
 
 import { $api, type Kind, type Transaction } from "../lib/client"
+import { failureText } from "../lib/failure"
 import { today } from "../lib/format"
 import { accountOptions, categoryOptions } from "../lib/pickers"
 import { space } from "../lib/theme"
@@ -82,6 +83,8 @@ export function TransactionFields({
   const categories = $api.useQuery("get", "/categories", { params: { query: { type: draft.type } } })
   const accounts = $api.useQuery("get", "/accounts")
   const missing = missingFields(draft)
+  // With no connection and nothing read before, say why the list is empty.
+  const unread = categories.isError && !categories.data
   const set = (patch: Partial<TransactionDraft>) => onChange({ ...draft, ...patch })
 
   return (
@@ -114,7 +117,9 @@ export function TransactionFields({
         options={categoryOptions(categories.data)}
         onChange={(categoryId) => set({ categoryId })}
         placeholder={t("transactions.selectCategory")}
-        error={showMissing && missing.category ? t("transactions.selectCategory") : undefined}
+        error={unread
+          ? failureText(categories.error, t("errors.offline"), t("errors.generic"))
+          : showMissing && missing.category ? t("transactions.selectCategory") : undefined}
       />
       {editing ? null : (
         <Select

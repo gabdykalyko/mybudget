@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { $api, errorMessage, invalidateMoney, type Account } from "../lib/client"
+import { $api, invalidateMoney, type Account } from "../lib/client"
 import { formatMoney, today } from "../lib/format"
 import { accountOptions } from "../lib/pickers"
 import { Button } from "./Button"
@@ -10,6 +10,7 @@ import { Field, cleanAmount } from "./Field"
 import { Select } from "./Select"
 import { Sheet } from "./Sheet"
 import { useToast } from "./Toast"
+import { useFormProblem } from "./FormProblem"
 
 /** Moving money between two of one's accounts: what web/'s transfer dialog
  *  checked before sending (both picked, different, a positive amount, no
@@ -27,6 +28,7 @@ export function transferProblem(
 export function TransferSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const toast = useToast()
+  const { problem: failure, say, failedWith, clear } = useFormProblem()
   const accounts = $api.useQuery("get", "/accounts")
   const create = $api.useMutation("post", "/transfers")
   const [fromId, setFromId] = useState<number | null>(null)
@@ -40,9 +42,10 @@ export function TransferSheet({ visible, onClose }: { visible: boolean; onClose:
   const to = list.find((a) => a.id === toId)
 
   function submit() {
+    clear()
     const problem = transferProblem(from, to, Number(amount))
     if (problem) {
-      toast(t(`transfer.${problem}`), "error")
+      say(t(`transfer.${problem}`))
       return
     }
     create.mutate(
@@ -66,7 +69,7 @@ export function TransferSheet({ visible, onClose }: { visible: boolean; onClose:
           setDescription("")
           onClose()
         },
-        onError: (error) => toast(errorMessage(error) ?? t("transfer.error"), "error"),
+        onError: (error) => failedWith(error, t("transfer.error")),
       },
     )
   }
@@ -76,6 +79,7 @@ export function TransferSheet({ visible, onClose }: { visible: boolean; onClose:
       visible={visible}
       onClose={onClose}
       title={t("transfer.title")}
+      problem={failure}
       footer={<Button icon="repeat" title={t("transfer.submit")} onPress={submit} loading={create.isPending} />}
     >
       <Select
