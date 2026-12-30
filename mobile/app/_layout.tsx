@@ -13,6 +13,10 @@ import "../lib/i18n"
 import { withSentry } from "../lib/sentry"
 import { useIsDark, usePalette } from "../lib/theme"
 
+// A screen opened by a link still has the tabs under it, so the system's back
+// button is there on every one.
+export const unstable_settings = { initialRouteName: "(tabs)" }
+
 // Signed out → the sign-in screen; signed in → the tabs. Offline on launch
 // keeps the session and shows <Unreachable /> instead.
 function AuthGate() {
@@ -54,6 +58,8 @@ function RootLayout() {
   // operations, a new operation): a header in the page's colours.
   const header = {
     headerShown: true,
+    // The chevron alone: the previous screen's name was the group's, "(tabs)".
+    headerBackButtonDisplayMode: "minimal" as const,
     headerStyle: { backgroundColor: colors.bg },
     headerShadowVisible: false,
     headerTintColor: colors.text,
@@ -70,7 +76,8 @@ function RootLayout() {
             <StatusBar style="auto" />
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="(auth)" />
-              <Stack.Screen name="(tabs)" />
+              {/* The title is what VoiceOver reads on the back button. */}
+              <Stack.Screen name="(tabs)" options={{ title: t("common.back") }} />
               <Stack.Screen name="categories" options={{ ...header, title: t("nav.categories") }} />
               <Stack.Screen name="budgets" options={{ ...header, title: t("budgets.title") }} />
               <Stack.Screen name="goals" options={{ ...header, title: t("goals.title") }} />
