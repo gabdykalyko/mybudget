@@ -18,6 +18,7 @@ import { useToast } from "../components/Toast"
 import { $api, errorMessage, invalidateList, type Kind, type RecurringTransaction } from "../lib/client"
 import { confirm } from "../lib/confirm"
 import { formatDay, formatMoney, today } from "../lib/format"
+import { useLargeText } from "../lib/layout"
 import { accountOptions, categoryOptions } from "../lib/pickers"
 import { space, usePalette } from "../lib/theme"
 
@@ -30,6 +31,7 @@ const FREQUENCIES: Frequency[] = ["daily", "weekly", "monthly", "yearly"]
 export default function Recurring() {
   const { t } = useTranslation()
   const colors = usePalette()
+  const large = useLargeText()
   const toast = useToast()
   const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/recurring_transactions")
   const toggle = $api.useMutation("post", "/recurring_transactions/{id}/toggle")
@@ -80,22 +82,24 @@ export default function Recurring() {
                 ]}
               >
                 <DataIcon name={item.category.icon} color={item.category.color} size={40} />
-                <View style={styles.grow}>
-                  <Text weight="500" numberOfLines={1}>{title}</Text>
-                  <Text variant="small" tone="muted" numberOfLines={1}>
-                    {t(`recurring.frequencies.${item.frequency}`)}
-                    {paused ? ` · ${t("recurring.paused")}` : ""}
-                  </Text>
-                </View>
-                <View style={styles.end}>
-                  <Text weight="600" tone={item.transaction_type === "income" ? "income" : "text"}>
-                    {formatMoney(item.transaction_type === "income" ? item.amount : -item.amount, { sign: true })}
-                  </Text>
-                  {paused ? null : (
-                    <Text variant="caption" tone="muted" accessibilityLabel={`${t("recurring.nextDate")}: ${formatDay(item.next_date)}`}>
-                      {formatDay(item.next_date)}
+                <View style={[styles.body, large && styles.bodyStacked]}>
+                  <View style={large ? undefined : styles.grow}>
+                    <Text weight="500" numberOfLines={large ? undefined : 1}>{title}</Text>
+                    <Text variant="small" tone="muted" numberOfLines={large ? undefined : 1}>
+                      {t(`recurring.frequencies.${item.frequency}`)}
+                      {paused ? ` · ${t("recurring.paused")}` : ""}
                     </Text>
-                  )}
+                  </View>
+                  <View style={large ? undefined : styles.end}>
+                    <Text weight="600" tone={item.transaction_type === "income" ? "income" : "text"}>
+                      {formatMoney(item.transaction_type === "income" ? item.amount : -item.amount, { sign: true })}
+                    </Text>
+                    {paused ? null : (
+                      <Text variant="caption" tone="muted" accessibilityLabel={`${t("recurring.nextDate")}: ${formatDay(item.next_date)}`}>
+                        {formatDay(item.next_date)}
+                      </Text>
+                    )}
+                  </View>
                 </View>
               </Pressable>
             )
@@ -232,6 +236,8 @@ function RecurringSheet({
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space[3], paddingVertical: space[3], paddingHorizontal: space[4], minHeight: 64 },
   paused: { opacity: 0.6 },
+  body: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: space[3] },
+  bodyStacked: { flexDirection: "column", alignItems: "stretch", gap: space[1] },
   grow: { flex: 1, minWidth: 0 },
   end: { alignItems: "flex-end" },
 })

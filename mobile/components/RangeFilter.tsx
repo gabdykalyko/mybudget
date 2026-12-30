@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import { PRESETS, presetOf, presetRange, rangeLabel, type Range } from "../lib/dates"
 import { today } from "../lib/format"
+import { useLargeText } from "../lib/layout"
 import { radius, space, usePalette } from "../lib/theme"
 import { Button } from "./Button"
 import { DateField } from "./DateField"
@@ -17,6 +18,7 @@ export function RangeFilter({
 }: { value: Range | null; onChange: (range: Range | null) => void; allowAll?: boolean }) {
   const { t } = useTranslation()
   const colors = usePalette()
+  const large = useLargeText()
   const [open, setOpen] = useState(false)
   const [from, setFrom] = useState(value?.start_date ?? presetRange("thisMonth").start_date)
   const [to, setTo] = useState(value?.end_date ?? today())
@@ -53,9 +55,9 @@ export function RangeFilter({
           ))}
         </View>
         <Text variant="small" weight="600" tone="muted">{t("dates.custom")}</Text>
-        <View style={styles.row}>
-          <View style={styles.grow}><DateField label={t("dates.from")} value={from} onChange={setFrom} /></View>
-          <View style={styles.grow}><DateField label={t("dates.to")} value={to} onChange={setTo} /></View>
+        <View style={[styles.row, large && styles.stacked]}>
+          <View style={large ? undefined : styles.grow}><DateField label={t("dates.from")} value={from} onChange={setFrom} /></View>
+          <View style={large ? undefined : styles.grow}><DateField label={t("dates.to")} value={to} onChange={setTo} /></View>
         </View>
         <Button
           title={t("dates.apply")}
@@ -89,5 +91,6 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space[2] },
   chip: { minHeight: 40, paddingHorizontal: space[3], borderRadius: radius.pill, borderWidth: 1, justifyContent: "center" },
   row: { flexDirection: "row", gap: space[3] },
+  stacked: { flexDirection: "column" },
   grow: { flex: 1 },
 })

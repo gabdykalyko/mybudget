@@ -19,6 +19,7 @@ import { useToast } from "../components/Toast"
 import { $api, errorMessage, invalidateList, type Budget } from "../lib/client"
 import { confirm } from "../lib/confirm"
 import { formatMoney, today } from "../lib/format"
+import { useLargeText } from "../lib/layout"
 import { categoryOptions } from "../lib/pickers"
 import { freeCategories, monthStart, usedPercent } from "../lib/plans"
 import { space, usePalette } from "../lib/theme"
@@ -32,6 +33,7 @@ const PERIODS: Period[] = ["monthly", "weekly", "yearly"]
 export default function Budgets() {
   const { t } = useTranslation()
   const colors = usePalette()
+  const large = useLargeText()
   const toast = useToast()
   const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/budgets")
   const categories = $api.useQuery("get", "/categories", { params: { query: { type: "expense" } } })
@@ -72,13 +74,13 @@ export default function Budgets() {
                   pressed && { backgroundColor: colors.surface2 },
                 ]}
               >
-                <View style={styles.head}>
+                <View style={[styles.head, large && styles.headStacked]}>
                   <DataIcon name={budget.category.icon} color={budget.category.color} size={36} />
                   <View style={styles.grow}>
-                    <Text weight="500" numberOfLines={1}>{budget.category.name}</Text>
+                    <Text weight="500" numberOfLines={large ? undefined : 1}>{budget.category.name}</Text>
                     <Text variant="small" tone="muted">{t(`budgets.periods.${budget.period}`)}</Text>
                   </View>
-                  <View style={styles.amounts}>
+                  <View style={large ? styles.amountsStacked : styles.amounts}>
                     <Text weight="600" tone={budget.exceeded ? "expense" : "text"}>{formatMoney(Number(budget.spent_amount))}</Text>
                     <Text variant="small" tone="muted">/ {formatMoney(Number(budget.amount))}</Text>
                   </View>
@@ -187,6 +189,8 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: space[3] },
   grow: { flex: 1, minWidth: 0 },
   amounts: { alignItems: "flex-end" },
-  foot: { flexDirection: "row", justifyContent: "space-between", gap: space[2] },
+  headStacked: { flexWrap: "wrap" },
+  amountsStacked: { flexBasis: "100%" },
+  foot: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: space[2] },
   field: { gap: space[1] },
 })

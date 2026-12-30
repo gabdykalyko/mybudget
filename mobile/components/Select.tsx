@@ -2,6 +2,7 @@ import Feather from "@expo/vector-icons/Feather"
 import { useState, type ReactNode } from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 
+import { useLargeText } from "../lib/layout"
 import { radius, space, usePalette } from "../lib/theme"
 import { Sheet } from "./Sheet"
 import { Text } from "./Text"
@@ -27,6 +28,7 @@ export function Select<T extends string | number>({
 }) {
   const colors = usePalette()
   const [open, setOpen] = useState(false)
+  const large = useLargeText()
   const current = options.find((o) => o.value === value)
   return (
     <View style={styles.wrap}>
@@ -39,7 +41,7 @@ export function Select<T extends string | number>({
         style={[styles.field, { backgroundColor: colors.surface, borderColor: colors.line }]}
       >
         {current?.icon}
-        <Text style={styles.grow} tone={current ? "text" : "muted"} numberOfLines={1}>
+        <Text style={styles.grow} tone={current ? "text" : "muted"} numberOfLines={large ? undefined : 1}>
           {current?.label ?? placeholder ?? ""}
         </Text>
         <Feather name="chevron-down" size={18} color={colors.muted} />

@@ -20,6 +20,7 @@ import { useToast } from "../components/Toast"
 import { $api, errorMessage, invalidateList, type Goal } from "../lib/client"
 import { confirm } from "../lib/confirm"
 import { formatDay, formatMoney, today } from "../lib/format"
+import { useLargeText } from "../lib/layout"
 import { goalTime } from "../lib/plans"
 import { space, swatches, usePalette } from "../lib/theme"
 
@@ -28,6 +29,7 @@ import { space, swatches, usePalette } from "../lib/theme"
 export default function Goals() {
   const { t } = useTranslation()
   const colors = usePalette()
+  const large = useLargeText()
   const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/goals")
   const [editing, setEditing] = useState<Goal | "new" | null>(null)
   const [topping, setTopping] = useState<Goal | null>(null)
@@ -57,7 +59,7 @@ export default function Goals() {
               <View style={styles.head}>
                 <DataIcon name={goal.icon ?? "target"} color={goal.color} size={40} />
                 <View style={styles.grow}>
-                  <Text weight="600" numberOfLines={1}>{goal.name}</Text>
+                  <Text weight="600" numberOfLines={large ? undefined : 1}>{goal.name}</Text>
                   <Deadline goal={goal} />
                 </View>
                 <Text weight="600">{Math.round(goal.progress_percentage)}%</Text>
@@ -92,11 +94,12 @@ export default function Goals() {
 /** "Достигнута", "Осталось 12 дней", "Срок прошёл" or the plain date. */
 function Deadline({ goal }: { goal: Goal }) {
   const { t } = useTranslation()
+  const large = useLargeText()
   const time = goalTime(goal)
   if (time.kind === "completed") return <Text variant="small" tone="income">{t("goals.completed")}</Text>
   if (time.kind === "open") return <Text variant="small" tone="muted">{t("goals.noDeadline")}</Text>
   return (
-    <Text variant="small" tone={time.kind === "overdue" ? "expense" : "muted"} numberOfLines={1}>
+    <Text variant="small" tone={time.kind === "overdue" ? "expense" : "muted"} numberOfLines={large ? undefined : 1}>
       {formatDay(time.deadline, { year: true })} · {time.kind === "overdue" ? t("goals.overdue") : t("goals.daysLeft", { count: time.days })}
     </Text>
   )

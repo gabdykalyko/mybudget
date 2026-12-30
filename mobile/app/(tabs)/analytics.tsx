@@ -20,7 +20,7 @@ import { $api, type Kind } from "../../lib/client"
 import type { Range } from "../../lib/dates"
 import { formatMoney, formatMonth } from "../../lib/format"
 import { usedPercent } from "../../lib/plans"
-import { useWide } from "../../lib/layout"
+import { useLargeText, useWide } from "../../lib/layout"
 import { accountOptions } from "../../lib/pickers"
 import { radius, space, usePalette, type Palette } from "../../lib/theme"
 
@@ -32,6 +32,7 @@ export default function Analytics() {
   const { t } = useTranslation()
   const colors = usePalette()
   const wide = useWide()
+  const large = useLargeText()
   const [type, setType] = useState<Kind>("expense")
   const [range, setRange] = useState<Range | null>(null)
   const [accountId, setAccountId] = useState(0)
@@ -115,7 +116,7 @@ export default function Analytics() {
                       <View style={styles.between}>
                         <View style={styles.inline}>
                           <View style={[styles.swatch, { backgroundColor: budget.category.color }]} />
-                          <Text weight="500" numberOfLines={1}>{budget.category.name}</Text>
+                          <Text weight="500" numberOfLines={large ? undefined : 1}>{budget.category.name}</Text>
                         </View>
                         <Text variant="small">
                           <Text variant="small" weight="600" tone={budget.exceeded ? "expense" : "text"}>{formatMoney(Number(budget.spent_amount))}</Text>
@@ -159,7 +160,7 @@ export default function Analytics() {
                       <View key={g.id} style={styles.between}>
                         <View style={styles.inline}>
                           <View style={[styles.swatch, { backgroundColor: g.color }]} />
-                          <Text variant="small" numberOfLines={1} style={styles.shrink}>{g.name}</Text>
+                          <Text variant="small" numberOfLines={large ? undefined : 1} style={styles.shrink}>{g.name}</Text>
                         </View>
                         <Text variant="small" tone="muted">{g.percentage.toLocaleString("ru-RU")}%</Text>
                       </View>
@@ -182,20 +183,20 @@ export default function Analytics() {
                         <DataIcon name={g.icon} color={g.color} size={32} />
                         <View style={styles.grow}>
                           <View style={styles.between}>
-                            <Text weight="500" numberOfLines={1} style={styles.shrink}>{g.name}</Text>
+                            <Text weight="500" numberOfLines={large ? undefined : 1} style={styles.shrink}>{g.name}</Text>
                             <Text weight="600">{formatMoney(g.amount)}</Text>
                           </View>
                           <View style={[styles.track, styles.thin, { backgroundColor: colors.surface2 }]}>
                             <View style={[styles.fill, { width: `${Math.min(100, g.percentage)}%`, backgroundColor: g.color }]} />
                           </View>
                         </View>
-                        <Text variant="caption" tone="muted" style={styles.pct}>{g.percentage.toLocaleString("ru-RU")}%</Text>
+                        <Text variant="caption" tone="muted" style={large ? undefined : styles.pct}>{g.percentage.toLocaleString("ru-RU")}%</Text>
                       </View>
                       {g.subcategories.map((sub) => (
-                        <View key={sub.category_id} style={[styles.between, styles.subRow]}>
+                        <View key={sub.category_id} style={[styles.between, styles.subRow, large && styles.subRowLarge]}>
                           <View style={styles.inline}>
                             <View style={[styles.swatchSmall, { backgroundColor: sub.category_color }]} />
-                            <Text variant="small" tone="muted" numberOfLines={1} style={styles.shrink}>{sub.category_name}</Text>
+                            <Text variant="small" tone="muted" numberOfLines={large ? undefined : 1} style={styles.shrink}>{sub.category_name}</Text>
                           </View>
                           <Text variant="small" tone="muted">{formatMoney(Number(sub.amount))}</Text>
                         </View>
@@ -239,9 +240,10 @@ function Stat({
   label, hint, value, tone, extra, wide,
 }: { label: string; hint: string; value: string; tone: keyof Palette; extra?: string; wide: boolean }) {
   const colors = usePalette()
+  const large = useLargeText()
   const [open, setOpen] = useState(false)
   return (
-    <Card style={[styles.stat, wide ? styles.statWide : styles.statPhone]}>
+    <Card style={[styles.stat, wide ? styles.statWide : large ? styles.statFull : styles.statPhone]}>
       <View style={styles.between}>
         <Text variant="small" tone="muted" weight="500" style={styles.shrink}>{label}</Text>
         {/* web/ showed these as tooltips on hover; a tap works everywhere. */}
@@ -280,8 +282,9 @@ const styles = StyleSheet.create({
   stats: { flexDirection: "row", flexWrap: "wrap", gap: space[3] },
   stat: { gap: space[1] },
   statPhone: { flexBasis: "47%", flexGrow: 1 },
+  statFull: { flexBasis: "100%" },
   statWide: { flexBasis: "22%", flexGrow: 1 },
-  between: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space[2] },
+  between: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: space[2] },
   inline: { flexDirection: "row", alignItems: "center", gap: space[2], flexShrink: 1 },
   shrink: { flexShrink: 1 },
   grow: { flex: 1, minWidth: 0, gap: space[1] },
@@ -304,6 +307,7 @@ const styles = StyleSheet.create({
   groupRow: { flexDirection: "row", alignItems: "center", gap: space[3], paddingHorizontal: space[4], paddingVertical: space[2] },
   pct: { width: 44, textAlign: "right" },
   subRow: { paddingLeft: space[4] + 32 + space[3], paddingRight: space[4] + 44 + space[3], paddingVertical: 2 },
+  subRowLarge: { paddingRight: space[4] },
   averages: { gap: space[3] },
   averagesWide: { flexDirection: "row" },
   average: { flex: 1, gap: 2 },

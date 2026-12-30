@@ -17,6 +17,7 @@ import { TransferSheet } from "../../components/TransferSheet"
 import { $api, errorMessage, invalidateMoney, type Account } from "../../lib/client"
 import { confirm } from "../../lib/confirm"
 import { formatMoney } from "../../lib/format"
+import { useLargeText } from "../../lib/layout"
 import { space, swatches, usePalette } from "../../lib/theme"
 
 type AccountType = Account["account_type"]
@@ -27,6 +28,7 @@ const TYPES: AccountType[] = ["cash", "card", "savings", "investment"]
 export default function Accounts() {
   const { t } = useTranslation()
   const colors = usePalette()
+  const large = useLargeText()
   const navigation = useNavigation()
   const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/accounts")
   const [editing, setEditing] = useState<Account | "new" | null>(null)
@@ -54,7 +56,7 @@ export default function Accounts() {
             <Text variant="display" style={{ color: colors.primaryInk }} numberOfLines={1} adjustsFontSizeToFit>
               {formatMoney(total)}
             </Text>
-            <View style={styles.totalFoot}>
+            <View style={[styles.totalFoot, large && styles.totalFootStacked]}>
               <Text variant="small" style={{ color: colors.primaryInk, opacity: 0.75 }}>
                 {t("accounts.accountsCount", { count: accounts.length })}
               </Text>
@@ -84,13 +86,15 @@ export default function Accounts() {
                     style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]}
                   >
                     <DataIcon icon={accountTypeIcon(account.account_type)} color={account.color} />
-                    <View style={styles.grow}>
-                      <Text weight="500" numberOfLines={1}>{account.name}</Text>
-                      <Text variant="small" tone="muted">{t(`accounts.types.${account.account_type}`)}</Text>
+                    <View style={[styles.body, large && styles.bodyStacked]}>
+                      <View style={large ? undefined : styles.grow}>
+                        <Text weight="500" numberOfLines={large ? undefined : 1}>{account.name}</Text>
+                        <Text variant="small" tone="muted">{t(`accounts.types.${account.account_type}`)}</Text>
+                      </View>
+                      <Text weight="600" tone={Number(account.balance) < 0 ? "expense" : "text"}>
+                        {formatMoney(Number(account.balance))}
+                      </Text>
                     </View>
-                    <Text weight="600" tone={Number(account.balance) < 0 ? "expense" : "text"}>
-                      {formatMoney(Number(account.balance))}
-                    </Text>
                   </Pressable>
                 ))}
               </View>
@@ -194,6 +198,9 @@ const styles = StyleSheet.create({
   totalFoot: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: space[2] },
   list: { paddingVertical: space[2] },
   row: { flexDirection: "row", alignItems: "center", gap: space[3], paddingVertical: space[3], paddingHorizontal: space[4], minHeight: 56 },
+  body: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: space[3] },
+  bodyStacked: { flexDirection: "column", alignItems: "stretch", gap: space[1] },
+  totalFootStacked: { flexDirection: "column", alignItems: "flex-start", gap: space[2] },
   grow: { flex: 1, minWidth: 0 },
   typeWrap: { gap: space[2] },
   types: { flexDirection: "row", flexWrap: "wrap", gap: space[2] },
