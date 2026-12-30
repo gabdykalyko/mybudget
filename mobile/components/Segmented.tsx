@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from "react-native"
 
+import { tick } from "../lib/haptics"
 import { useLargeText } from "../lib/layout"
 import { radius, space, usePalette } from "../lib/theme"
 import { Text } from "./Text"
@@ -28,7 +29,7 @@ export function Segmented<T extends string>({
             key={option.value}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            onPress={() => onChange(option.value)}
+            onPress={() => { if (!on) tick(); onChange(option.value) }}
             style={[styles.item, stretch && !large && styles.itemStretch, on && { backgroundColor: colors.surface, borderColor: colors.line }]}
           >
             <Text variant="small" weight={on ? "600" : "500"} tone={on ? "text" : "muted"}>{option.label}</Text>
