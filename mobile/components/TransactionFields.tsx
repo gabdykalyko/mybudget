@@ -39,7 +39,13 @@ export function draftOf(item: Transaction): TransactionDraft {
 
 /** What the form can send: a positive amount and a category, as web/ asked. */
 export function isComplete(draft: TransactionDraft): boolean {
-  return Number(draft.amount) > 0 && draft.categoryId !== null
+  const missing = missingFields(draft)
+  return !missing.amount && !missing.category
+}
+
+/** Which of the two required fields still keeps the form from being sent. */
+export function missingFields(draft: TransactionDraft) {
+  return { amount: !(Number(draft.amount) > 0), category: draft.categoryId === null }
 }
 
 /** The API's body for a draft. Cashback belongs to expenses only; an
@@ -59,11 +65,18 @@ export function bodyOf(draft: TransactionDraft, { withType }: { withType: boolea
 /** The fields web/ had for a new operation (type, amount, category, account,
  *  date, description, cashback on an expense); editing hides the type. */
 export function TransactionFields({
-  draft, onChange, editing = false,
-}: { draft: TransactionDraft; onChange: (draft: TransactionDraft) => void; editing?: boolean }) {
+  draft, onChange, editing = false, showMissing = false,
+}: {
+  draft: TransactionDraft
+  onChange: (draft: TransactionDraft) => void
+  editing?: boolean
+  /** After a press on "save": say under each required field what it lacks. */
+  showMissing?: boolean
+}) {
   const { t } = useTranslation()
   const categories = $api.useQuery("get", "/categories", { params: { query: { type: draft.type } } })
   const accounts = $api.useQuery("get", "/accounts")
+  const missing = missingFields(draft)
   const set = (patch: Partial<TransactionDraft>) => onChange({ ...draft, ...patch })
 
   return (
@@ -88,6 +101,7 @@ export function TransactionFields({
         keyboardType="decimal-pad"
         placeholder="0"
         autoFocus={!editing}
+        error={showMissing && missing.amount ? t("errors.amount") : undefined}
       />
       <Select
         label={t("transactions.category")}
@@ -95,6 +109,7 @@ export function TransactionFields({
         options={categoryOptions(categories.data)}
         onChange={(categoryId) => set({ categoryId })}
         placeholder={t("transactions.selectCategory")}
+        error={showMissing && missing.category ? t("transactions.selectCategory") : undefined}
       />
       {editing ? null : (
         <Select

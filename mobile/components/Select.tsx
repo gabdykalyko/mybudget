@@ -18,13 +18,14 @@ export interface Option<T extends string | number> {
 
 /** A labelled field that opens a list to pick one value from. */
 export function Select<T extends string | number>({
-  label, value, options, onChange, placeholder,
+  label, value, options, onChange, placeholder, error,
 }: {
   label: string
   value: T | null | undefined
   options: Option<T>[]
   onChange: (value: T) => void
   placeholder?: string
+  error?: string
 }) {
   const colors = usePalette()
   const [open, setOpen] = useState(false)
@@ -36,9 +37,10 @@ export function Select<T extends string | number>({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityHint={error}
         accessibilityValue={{ text: current?.label ?? placeholder ?? "" }}
         onPress={() => setOpen(true)}
-        style={[styles.field, { backgroundColor: colors.surface, borderColor: colors.line }]}
+        style={[styles.field, { backgroundColor: colors.surface, borderColor: error ? colors.expense : colors.line }]}
       >
         {current?.icon}
         <Text style={styles.grow} tone={current ? "text" : "muted"} numberOfLines={large ? undefined : 1}>
@@ -46,6 +48,7 @@ export function Select<T extends string | number>({
         </Text>
         <Feather name="chevron-down" size={18} color={colors.muted} />
       </Pressable>
+      {error ? <Text variant="caption" tone="expense">{error}</Text> : null}
       <Sheet visible={open} onClose={() => setOpen(false)} title={label}>
         <View>
           {options.map((option) => {

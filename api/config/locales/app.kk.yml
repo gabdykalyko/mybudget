@@ -209,6 +209,7 @@ kk:
       period: "Кезең"
       apply: "Қолдану"
     errors:
+      amount: "Соманы енгізіңіз"
       required: "Бұл өріс міндетті"
       generic: "Бірдеңе дұрыс болмады"
       networkError: "Желі қатесі"

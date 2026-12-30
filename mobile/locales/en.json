@@ -217,6 +217,7 @@
     "apply": "Apply"
   },
   "errors": {
+    "amount": "Enter an amount",
     "required": "This field is required",
     "generic": "Something went wrong",
     "networkError": "Network error",

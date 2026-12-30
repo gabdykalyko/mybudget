@@ -1,12 +1,13 @@
 import { router, Stack, useLocalSearchParams } from "expo-router"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { AccessibilityInfo } from "react-native"
 
 import { Button, IconButton } from "../../components/Button"
 import { Card } from "../../components/Card"
 import { Screen } from "../../components/Screen"
 import { useToast } from "../../components/Toast"
-import { TransactionFields, bodyOf, emptyDraft, isComplete } from "../../components/TransactionFields"
+import { TransactionFields, bodyOf, emptyDraft, isComplete, missingFields } from "../../components/TransactionFields"
 import { $api, errorMessage, invalidateMoney, type Kind } from "../../lib/client"
 
 // A new operation, opened from the home screen's "+ income" / "+ expense",
@@ -16,6 +17,7 @@ export default function NewTransaction() {
   const toast = useToast()
   const params = useLocalSearchParams<{ type?: string }>()
   const [draft, setDraft] = useState(() => emptyDraft(params.type === "income" ? "income" : "expense" as Kind))
+  const [tried, setTried] = useState(false)
   const create = $api.useMutation("post", "/transactions")
 
   // Back where it was opened from; a link straight to this page has nowhere
@@ -24,7 +26,12 @@ export default function NewTransaction() {
 
   function save() {
     if (!isComplete(draft)) {
-      toast(t("errors.required"), "error")
+      // Each field says what it lacks; VoiceOver is told at once.
+      setTried(true)
+      const missing = missingFields(draft)
+      AccessibilityInfo.announceForAccessibility(
+        [missing.amount && t("errors.amount"), missing.category && t("transactions.selectCategory")].filter(Boolean).join(". "),
+      )
       return
     }
     create.mutate(
@@ -44,9 +51,9 @@ export default function NewTransaction() {
     <Screen>
       <Stack.Screen options={{ headerLeft: () => <IconButton icon="x" label={t("common.close")} onPress={close} /> }} />
       <Card>
-        <TransactionFields draft={draft} onChange={setDraft} />
+        <TransactionFields draft={draft} onChange={setDraft} showMissing={tried} />
       </Card>
-      <Button title={t("common.save")} onPress={save} loading={create.isPending} disabled={!isComplete(draft)} />
+      <Button title={t("common.save")} onPress={save} loading={create.isPending} />
     </Screen>
   )
 }

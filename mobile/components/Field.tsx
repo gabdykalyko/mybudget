@@ -5,7 +5,7 @@ import { radius, space, usePalette } from "../lib/theme"
 import { Text } from "./Text"
 
 /** A labelled text input in the theme, 44 px tall. */
-export function Field({ label, hint, style, big, ...props }: TextInputProps & { label: string; hint?: string; big?: boolean }) {
+export function Field({ label, hint, error, style, big, ...props }: TextInputProps & { label: string; hint?: string; error?: string; big?: boolean }) {
   const colors = usePalette()
   const { i18n } = useTranslation()
   // An amount is kept with a point; Russian and Kazakh write it with a comma.
@@ -17,17 +17,19 @@ export function Field({ label, hint, style, big, ...props }: TextInputProps & { 
       <Text variant="small" tone="muted" weight="500">{label}</Text>
       <TextInput
         accessibilityLabel={label}
+        accessibilityHint={error}
         placeholderTextColor={colors.muted}
         {...props}
         value={value}
         style={[
           styles.input,
           big && styles.big,
-          { color: colors.text, backgroundColor: colors.surface, borderColor: colors.line },
+          { color: colors.text, backgroundColor: colors.surface, borderColor: error ? colors.expense : colors.line },
           style,
         ]}
       />
       {hint ? <Text variant="caption" tone="muted">{hint}</Text> : null}
+      {error ? <Text variant="caption" tone="expense">{error}</Text> : null}
     </View>
   )
 }

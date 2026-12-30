@@ -104,11 +104,16 @@ function EditSheet({ item, onClose }: { item: Transaction; onClose: () => void }
   const { t } = useTranslation()
   const toast = useToast()
   const [draft, setDraft] = useState<TransactionDraft>(() => draftOf(item))
+  const [tried, setTried] = useState(false)
   const update = $api.useMutation("patch", "/transactions/{id}")
   const remove = $api.useMutation("delete", "/transactions/{id}")
   const path = { id: item.id }
 
   function save() {
+    if (!isComplete(draft)) {
+      setTried(true)
+      return
+    }
     update.mutate(
       { params: { path }, body: { transaction: bodyOf(draft, { withType: false }) } },
       {
@@ -137,12 +142,12 @@ function EditSheet({ item, onClose }: { item: Transaction; onClose: () => void }
       title={t("transactions.editTransaction")}
       footer={
         <>
-          <Button title={t("transactions.saveChanges")} onPress={save} loading={update.isPending} disabled={!isComplete(draft)} />
+          <Button title={t("transactions.saveChanges")} onPress={save} loading={update.isPending} />
           <Button variant="ghost" icon="trash-2" title={t("common.delete")} onPress={destroy} loading={remove.isPending} />
         </>
       }
     >
-      <TransactionFields editing draft={draft} onChange={setDraft} />
+      <TransactionFields editing draft={draft} onChange={setDraft} showMissing={tried} />
     </Sheet>
   )
 }
