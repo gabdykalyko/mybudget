@@ -10,19 +10,24 @@ import { Field, cleanAmount } from "./Field"
 import { Segmented } from "./Segmented"
 import { Select } from "./Select"
 
+/** The picker's "no account" line; no account has this id. */
+const NO_ACCOUNT = 0
+
 /** An operation as it is being typed: text in the fields, ids from pickers. */
 export interface TransactionDraft {
   type: Kind
   amount: string
   categoryId: number | null
-  accountId: number | null
+  /** `undefined`: not chosen yet, a new operation takes the default one;
+   *  `null`: no account, chosen. */
+  accountId: number | null | undefined
   date: string
   description: string
   cashback: string
 }
 
 export function emptyDraft(type: Kind = "expense"): TransactionDraft {
-  return { type, amount: "", categoryId: null, accountId: null, date: today(), description: "", cashback: "" }
+  return { type, amount: "", categoryId: null, accountId: undefined, date: today(), description: "", cashback: "" }
 }
 
 export function draftOf(item: Transaction): TransactionDraft {
@@ -55,7 +60,7 @@ export function bodyOf(draft: TransactionDraft, { withType }: { withType: boolea
     ...(withType ? { transaction_type: draft.type, currency: "KZT" as const } : {}),
     amount: Number(draft.amount),
     category_id: draft.categoryId ?? undefined,
-    account_id: draft.accountId,
+    account_id: draft.accountId ?? null,
     transaction_date: draft.date,
     description: draft.description.trim() || null,
     cashback_amount: draft.type === "expense" && Number(draft.cashback) > 0 ? Number(draft.cashback) : null,
@@ -114,9 +119,9 @@ export function TransactionFields({
       {editing ? null : (
         <Select
           label={t("transactions.account")}
-          value={draft.accountId}
-          options={accountOptions(accounts.data)}
-          onChange={(accountId) => set({ accountId })}
+          value={draft.accountId === null ? NO_ACCOUNT : draft.accountId}
+          options={[...accountOptions(accounts.data), { value: NO_ACCOUNT, label: t("transactions.noAccount") }]}
+          onChange={(accountId) => set({ accountId: accountId === NO_ACCOUNT ? null : accountId })}
           placeholder={t("transactions.noAccount")}
         />
       )}

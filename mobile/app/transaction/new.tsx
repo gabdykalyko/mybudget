@@ -9,6 +9,7 @@ import { Screen } from "../../components/Screen"
 import { useToast } from "../../components/Toast"
 import { TransactionFields, bodyOf, emptyDraft, isComplete, missingFields } from "../../components/TransactionFields"
 import { $api, errorMessage, invalidateMoney, type Kind } from "../../lib/client"
+import { defaultAccountId } from "../../lib/defaultAccount"
 
 // A new operation, opened from the home screen's "+ income" / "+ expense",
 // the operations list's "+", and (on a phone) the home-screen shortcut.
@@ -16,8 +17,15 @@ export default function NewTransaction() {
   const { t } = useTranslation()
   const toast = useToast()
   const params = useLocalSearchParams<{ type?: string }>()
-  const [draft, setDraft] = useState(() => emptyDraft(params.type === "income" ? "income" : "expense" as Kind))
+  const [typed, setDraft] = useState(() => emptyDraft(params.type === "income" ? "income" : "expense" as Kind))
   const [tried, setTried] = useState(false)
+  const accounts = $api.useQuery("get", "/accounts")
+  const recent = $api.useQuery("get", "/transactions", { params: { query: { per_page: 100 } } })
+  const choosing = typed.accountId === undefined && (accounts.isLoading || recent.isLoading)
+  // Until an account is picked by hand, the one the site would pick.
+  const draft = typed.accountId === undefined && !choosing
+    ? { ...typed, accountId: defaultAccountId(recent.data, accounts.data) }
+    : typed
   const create = $api.useMutation("post", "/transactions")
 
   // Back where it was opened from; a link straight to this page has nowhere
@@ -53,7 +61,7 @@ export default function NewTransaction() {
       <Card>
         <TransactionFields draft={draft} onChange={setDraft} showMissing={tried} />
       </Card>
-      <Button title={t("common.save")} onPress={save} loading={create.isPending} />
+      <Button title={t("common.save")} onPress={save} loading={create.isPending || choosing} />
     </Screen>
   )
 }
