@@ -54,7 +54,7 @@ export default function Recurring() {
   return (
     <Screen refreshing={isRefetching} onRefresh={refetch}>
       <PushedHeader addLabel={t("recurring.new")} onAdd={() => setEditing("new")} />
-      {isLoading ? <Loading /> : isError ? <Failed onRetry={refetch} /> : items.length === 0 ? (
+      {isLoading ? <Loading /> : isError && !data ? <Failed onRetry={refetch} /> : items.length === 0 ? (
         <Card>
           <Empty
             icon="repeat"

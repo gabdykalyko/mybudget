@@ -20,11 +20,11 @@ export default function Dashboard() {
   const { t } = useTranslation()
   const wide = useWide()
   const large = useLargeText()
-  const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/analytics/dashboard")
+  const { data, isLoading, refetch, isRefetching } = $api.useQuery("get", "/analytics/dashboard")
 
   return (
     <Screen wide refreshing={isRefetching} onRefresh={refetch}>
-      {isLoading ? <Loading /> : isError || !data ? <Failed onRetry={refetch} /> : (
+      {isLoading ? <Loading /> : !data ? <Failed onRetry={refetch} /> : (
         <>
           <View style={[styles.stats, wide && styles.statsWide]}>
             <Stat label={t("dashboard.totalBalance")} value={data.balance.balance} icon="credit-card" tone="text" />

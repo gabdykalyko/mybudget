@@ -79,7 +79,7 @@ export default function Transactions() {
       </View>
 
       <Card padded={false}>
-        {list.isLoading ? <Loading /> : list.isError ? <Failed onRetry={list.refetch} /> : (list.data ?? []).length === 0 ? (
+        {list.isLoading ? <Loading /> : list.isError && !list.data ? <Failed onRetry={list.refetch} /> : (list.data ?? []).length === 0 ? (
           <Empty
             icon="list"
             title={t("transactions.noTransactions")}

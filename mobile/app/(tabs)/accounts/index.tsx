@@ -49,7 +49,7 @@ export default function Accounts() {
 
   return (
     <Screen refreshing={isRefetching} onRefresh={refetch}>
-      {isLoading ? <Loading /> : isError ? <Failed onRetry={refetch} /> : (
+      {isLoading ? <Loading /> : isError && !data ? <Failed onRetry={refetch} /> : (
         <>
           <Card style={{ backgroundColor: colors.primary, borderColor: colors.primary }}>
             <Text variant="small" style={{ color: colors.primaryInk, opacity: 0.75 }}>{t("accounts.totalBalance")}</Text>

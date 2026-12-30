@@ -66,7 +66,7 @@ export default function Categories() {
         ]}
       />
       <Card padded={false}>
-        {isLoading ? <Loading /> : isError ? <Failed onRetry={refetch} /> : categories.length === 0 ? (
+        {isLoading ? <Loading /> : isError && !data ? <Failed onRetry={refetch} /> : categories.length === 0 ? (
           <Empty icon="tag" title={t("categories.noCategories")} />
         ) : (
           <View style={styles.list}>

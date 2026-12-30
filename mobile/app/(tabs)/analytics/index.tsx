@@ -47,7 +47,7 @@ export default function Analytics() {
 
   const refetch = () => Promise.all([summary.refetch(), byCategory.refetch(), byPeriod.refetch(), budgets.refetch()])
   const loading = summary.isLoading || byCategory.isLoading || byPeriod.isLoading
-  const failed = summary.isError || byCategory.isError || byPeriod.isError
+  const failed = [summary, byCategory, byPeriod].some((q) => q.isError && !q.data)
 
   const s = summary.data
   const rate = savingsRate(s)

@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import type { ReactNode } from "react"
 
 import { space, usePalette } from "../lib/theme"
+import { OfflineBanner } from "./OfflineBanner"
 
 /** A screen's scrolling page: the theme's background, room for the tab bar,
  *  and a readable column on a wide screen (1280 px) instead of lines that
@@ -24,6 +25,7 @@ export function Screen({
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
     >
       <View style={[styles.column, { maxWidth: wide ? 1100 : 720 }]}>
+        <OfflineBanner />
         {header}
         {children}
       </View>

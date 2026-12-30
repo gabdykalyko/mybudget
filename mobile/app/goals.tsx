@@ -38,7 +38,7 @@ export default function Goals() {
   return (
     <Screen refreshing={isRefetching} onRefresh={refetch}>
       <PushedHeader addLabel={t("goals.new")} onAdd={() => setEditing("new")} />
-      {isLoading ? <Loading /> : isError ? <Failed onRetry={refetch} /> : goals.length === 0 ? (
+      {isLoading ? <Loading /> : isError && !data ? <Failed onRetry={refetch} /> : goals.length === 0 ? (
         <Card>
           <Empty
             icon="target"

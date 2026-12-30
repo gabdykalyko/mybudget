@@ -49,7 +49,8 @@ export const $api = createQueryClient(fetchClient)
 // back into view; after a change the screens invalidate what it touched.
 export const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { staleTime: 30_000, retry: 1 },
+    // Kept while the app runs: the offline copy is made of what is here.
+    queries: { staleTime: 30_000, retry: 1, gcTime: Infinity },
   },
 })
 

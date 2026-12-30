@@ -48,7 +48,7 @@ export default function Budgets() {
   return (
     <Screen refreshing={isRefetching} onRefresh={refetch}>
       <PushedHeader addLabel={t("budgets.new")} onAdd={add} canAdd={!categories.isLoading} />
-      {isLoading ? <Loading /> : isError ? <Failed onRetry={refetch} /> : budgets.length === 0 ? (
+      {isLoading ? <Loading /> : isError && !data ? <Failed onRetry={refetch} /> : budgets.length === 0 ? (
         <Card>
           <Empty
             icon="pie-chart"

@@ -2,6 +2,7 @@
 en:
   app:
     common:
+      offline: "No connection. Showing saved data."
       save: "Save"
       cancel: "Cancel"
       delete: "Delete"
