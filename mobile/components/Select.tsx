@@ -2,6 +2,7 @@ import Feather from "@expo/vector-icons/Feather"
 import { useState, type ReactNode } from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 
+import { useLargeText } from "../lib/layout"
 import { radius, space, usePalette } from "../lib/theme"
 import { Sheet } from "./Sheet"
 import { Text } from "./Text"
@@ -17,16 +18,18 @@ export interface Option<T extends string | number> {
 
 /** A labelled field that opens a list to pick one value from. */
 export function Select<T extends string | number>({
-  label, value, options, onChange, placeholder,
+  label, value, options, onChange, placeholder, error,
 }: {
   label: string
   value: T | null | undefined
   options: Option<T>[]
   onChange: (value: T) => void
   placeholder?: string
+  error?: string
 }) {
   const colors = usePalette()
   const [open, setOpen] = useState(false)
+  const large = useLargeText()
   const current = options.find((o) => o.value === value)
   return (
     <View style={styles.wrap}>
@@ -34,16 +37,18 @@ export function Select<T extends string | number>({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityHint={error}
         accessibilityValue={{ text: current?.label ?? placeholder ?? "" }}
         onPress={() => setOpen(true)}
-        style={[styles.field, { backgroundColor: colors.surface, borderColor: colors.line }]}
+        style={[styles.field, { backgroundColor: colors.surface, borderColor: error ? colors.expense : colors.line }]}
       >
         {current?.icon}
-        <Text style={styles.grow} tone={current ? "text" : "muted"} numberOfLines={1}>
+        <Text style={styles.grow} tone={current ? "text" : "muted"} numberOfLines={large ? undefined : 1}>
           {current?.label ?? placeholder ?? ""}
         </Text>
         <Feather name="chevron-down" size={18} color={colors.muted} />
       </Pressable>
+      {error ? <Text variant="caption" tone="expense">{error}</Text> : null}
       <Sheet visible={open} onClose={() => setOpen(false)} title={label}>
         <View>
           {options.map((option) => {

@@ -30,6 +30,7 @@ kk:
       goals: "Мақсаттар"
       recurring: "Тұрақты"
       more: "Тағы"
+      tabLabel: "%{name}, қойынды, %{count_tabs} ішінен %{index}"
       newTransaction: "Операция"
     dashboard:
       title: "Басты бет"
@@ -208,6 +209,8 @@ kk:
       period: "Кезең"
       apply: "Қолдану"
     errors:
+      offline: "Байланыс жоқ. Жіберу мүмкін болмады, енгізгеніңіз орнында. Байланыс пайда болғанда қайталаңыз."
+      amount: "Соманы енгізіңіз"
       required: "Бұл өріс міндетті"
       generic: "Бірдеңе дұрыс болмады"
       networkError: "Желі қатесі"

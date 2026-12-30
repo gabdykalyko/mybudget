@@ -15,11 +15,13 @@ import { Sheet } from "../components/Sheet"
 import { Empty, Failed, Loading } from "../components/States"
 import { Text } from "../components/Text"
 import { useToast } from "../components/Toast"
-import { $api, errorMessage, invalidateList, type Kind, type RecurringTransaction } from "../lib/client"
+import { $api, invalidateList, type Kind, type RecurringTransaction } from "../lib/client"
 import { confirm } from "../lib/confirm"
 import { formatDay, formatMoney, today } from "../lib/format"
+import { useLargeText } from "../lib/layout"
 import { accountOptions, categoryOptions } from "../lib/pickers"
 import { space, usePalette } from "../lib/theme"
+import { useFormProblem } from "../components/FormProblem"
 
 type Frequency = RecurringTransaction["frequency"]
 const FREQUENCIES: Frequency[] = ["daily", "weekly", "monthly", "yearly"]
@@ -30,13 +32,14 @@ const FREQUENCIES: Frequency[] = ["daily", "weekly", "monthly", "yearly"]
 export default function Recurring() {
   const { t } = useTranslation()
   const colors = usePalette()
+  const large = useLargeText()
   const toast = useToast()
   const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/recurring_transactions")
   const toggle = $api.useMutation("post", "/recurring_transactions/{id}/toggle")
   const [editing, setEditing] = useState<RecurringTransaction | "new" | null>(null)
   const items = data ?? []
 
-  const flip = (item: RecurringTransaction) =>
+  const flip = (item: RecurringTransaction, failed: (error: unknown) => void) =>
     toggle.mutate(
       { params: { path: { id: item.id } } },
       {
@@ -45,7 +48,7 @@ export default function Recurring() {
           toast(updated.is_active ? t("recurring.resumedNotice") : t("recurring.pausedNotice"))
           setEditing(null)
         },
-        onError: (error) => toast(errorMessage(error) ?? t("errors.generic"), "error"),
+        onError: failed,
       },
     )
 
@@ -80,22 +83,24 @@ export default function Recurring() {
                 ]}
               >
                 <DataIcon name={item.category.icon} color={item.category.color} size={40} />
-                <View style={styles.grow}>
-                  <Text weight="500" numberOfLines={1}>{title}</Text>
-                  <Text variant="small" tone="muted" numberOfLines={1}>
-                    {t(`recurring.frequencies.${item.frequency}`)}
-                    {paused ? ` · ${t("recurring.paused")}` : ""}
-                  </Text>
-                </View>
-                <View style={styles.end}>
-                  <Text weight="600" tone={item.transaction_type === "income" ? "income" : "text"}>
-                    {formatMoney(item.transaction_type === "income" ? item.amount : -item.amount, { sign: true })}
-                  </Text>
-                  {paused ? null : (
-                    <Text variant="caption" tone="muted" accessibilityLabel={`${t("recurring.nextDate")}: ${formatDay(item.next_date)}`}>
-                      {formatDay(item.next_date)}
+                <View style={[styles.body, large && styles.bodyStacked]}>
+                  <View style={large ? undefined : styles.grow}>
+                    <Text weight="500" numberOfLines={large ? undefined : 1}>{title}</Text>
+                    <Text variant="small" tone="muted" numberOfLines={large ? undefined : 1}>
+                      {t(`recurring.frequencies.${item.frequency}`)}
+                      {paused ? ` · ${t("recurring.paused")}` : ""}
                     </Text>
-                  )}
+                  </View>
+                  <View style={large ? undefined : styles.end}>
+                    <Text weight="600" tone={item.transaction_type === "income" ? "income" : "text"}>
+                      {formatMoney(item.transaction_type === "income" ? item.amount : -item.amount, { sign: true })}
+                    </Text>
+                    {paused ? null : (
+                      <Text variant="caption" tone="muted" accessibilityLabel={`${t("recurring.nextDate")}: ${formatDay(item.next_date)}`}>
+                        {formatDay(item.next_date)}
+                      </Text>
+                    )}
+                  </View>
                 </View>
               </Pressable>
             )
@@ -117,9 +122,10 @@ export default function Recurring() {
 
 function RecurringSheet({
   item, onClose, onToggle, toggling,
-}: { item: RecurringTransaction | null; onClose: () => void; onToggle: (item: RecurringTransaction) => void; toggling: boolean }) {
+}: { item: RecurringTransaction | null; onClose: () => void; onToggle: (item: RecurringTransaction, failed: (error: unknown) => void) => void; toggling: boolean }) {
   const { t } = useTranslation()
   const toast = useToast()
+  const { problem, failed, clear } = useFormProblem()
   const [type, setType] = useState<Kind>(item?.transaction_type ?? "expense")
   const [amount, setAmount] = useState(item ? String(item.amount) : "")
   const [categoryId, setCategoryId] = useState<number | null>(item?.category.id ?? null)
@@ -139,9 +145,9 @@ function RecurringSheet({
     toast(message)
     onClose()
   }
-  const failed = (error: unknown) => toast(errorMessage(error) ?? t("errors.generic"), "error")
 
   function save() {
+    clear()
     if (!ready) return
     const body = {
       recurring_transaction: {
@@ -157,6 +163,7 @@ function RecurringSheet({
   }
 
   async function destroy() {
+    clear()
     if (!item) return
     if (!(await confirm(t("common.delete"), t("recurring.deleteConfirm"), t("common.delete"), t("common.cancel")))) return
     remove.mutate({ params: { path: { id: item.id } } }, { onSuccess: () => done(t("recurring.deleted")), onError: failed })
@@ -169,6 +176,7 @@ function RecurringSheet({
       visible
       onClose={onClose}
       title={item ? t("recurring.edit") : t("recurring.new")}
+      problem={problem}
       footer={
         <>
           <Button title={t("common.save")} onPress={save} loading={create.isPending || update.isPending} disabled={!ready} />
@@ -177,7 +185,7 @@ function RecurringSheet({
               variant="outline"
               icon={paused ? "play" : "pause"}
               title={paused ? t("recurring.resume") : t("recurring.pause")}
-              onPress={() => onToggle(item)}
+              onPress={() => { clear(); onToggle(item, failed) }}
               loading={toggling}
             />
           ) : null}
@@ -232,6 +240,8 @@ function RecurringSheet({
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space[3], paddingVertical: space[3], paddingHorizontal: space[4], minHeight: 64 },
   paused: { opacity: 0.6 },
+  body: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: space[3] },
+  bodyStacked: { flexDirection: "column", alignItems: "stretch", gap: space[1] },
   grow: { flex: 1, minWidth: 0 },
   end: { alignItems: "flex-end" },
 })

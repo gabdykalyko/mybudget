@@ -1,6 +1,9 @@
 import i18n from "i18next"
 import { initReactI18next } from "react-i18next"
 
+// Before i18next looks for it.
+import "./plurals"
+
 import en from "../locales/en.json"
 import kk from "../locales/kk.json"
 import ru from "../locales/ru.json"

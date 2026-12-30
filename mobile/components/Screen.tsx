@@ -18,6 +18,7 @@ export function Screen({
       style={{ backgroundColor: colors.bg }}
       contentContainerStyle={[styles.content, { paddingBottom: space[8] + insets.bottom }]}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
     >
       <View style={[styles.column, { maxWidth: wide ? 1100 : 720 }]}>

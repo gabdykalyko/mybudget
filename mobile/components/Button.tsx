@@ -53,7 +53,7 @@ export function Button({
       {loading ? <ActivityIndicator color={c.fg} /> : (
         <View style={styles.row}>
           {icon ? <Feather name={icon} size={small ? 16 : 18} color={c.fg} /> : null}
-          {title ? <Text weight="600" style={{ color: c.fg }} variant={small ? "small" : "body"}>{title}</Text> : null}
+          {title ? <Text weight="600" style={[styles.title, { color: c.fg }]} variant={small ? "small" : "body"}>{title}</Text> : null}
           {children}
           {iconRight ? <Feather name={iconRight} size={small ? 16 : 18} color={c.fg} /> : null}
         </View>
@@ -98,5 +98,6 @@ const styles = StyleSheet.create({
   },
   small: { minHeight: 36, paddingHorizontal: space[3] },
   row: { flexDirection: "row", alignItems: "center", gap: space[2] },
+  title: { flexShrink: 1, textAlign: "center" },
   icon: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: radius.pill },
 })

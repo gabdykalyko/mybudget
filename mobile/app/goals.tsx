@@ -17,17 +17,20 @@ import { Sheet } from "../components/Sheet"
 import { Empty, Failed, Loading } from "../components/States"
 import { Text } from "../components/Text"
 import { useToast } from "../components/Toast"
-import { $api, errorMessage, invalidateList, type Goal } from "../lib/client"
+import { $api, invalidateList, type Goal } from "../lib/client"
 import { confirm } from "../lib/confirm"
 import { formatDay, formatMoney, today } from "../lib/format"
+import { useLargeText } from "../lib/layout"
 import { goalTime } from "../lib/plans"
 import { space, swatches, usePalette } from "../lib/theme"
+import { useFormProblem } from "../components/FormProblem"
 
 // The site's goals page (/goals): what a person saves towards, how far along
 // each is, by when; adding, changing, deleting a goal and topping one up.
 export default function Goals() {
   const { t } = useTranslation()
   const colors = usePalette()
+  const large = useLargeText()
   const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/goals")
   const [editing, setEditing] = useState<Goal | "new" | null>(null)
   const [topping, setTopping] = useState<Goal | null>(null)
@@ -57,7 +60,7 @@ export default function Goals() {
               <View style={styles.head}>
                 <DataIcon name={goal.icon ?? "target"} color={goal.color} size={40} />
                 <View style={styles.grow}>
-                  <Text weight="600" numberOfLines={1}>{goal.name}</Text>
+                  <Text weight="600" numberOfLines={large ? undefined : 1}>{goal.name}</Text>
                   <Deadline goal={goal} />
                 </View>
                 <Text weight="600">{Math.round(goal.progress_percentage)}%</Text>
@@ -92,11 +95,12 @@ export default function Goals() {
 /** "Достигнута", "Осталось 12 дней", "Срок прошёл" or the plain date. */
 function Deadline({ goal }: { goal: Goal }) {
   const { t } = useTranslation()
+  const large = useLargeText()
   const time = goalTime(goal)
   if (time.kind === "completed") return <Text variant="small" tone="income">{t("goals.completed")}</Text>
   if (time.kind === "open") return <Text variant="small" tone="muted">{t("goals.noDeadline")}</Text>
   return (
-    <Text variant="small" tone={time.kind === "overdue" ? "expense" : "muted"} numberOfLines={1}>
+    <Text variant="small" tone={time.kind === "overdue" ? "expense" : "muted"} numberOfLines={large ? undefined : 1}>
       {formatDay(time.deadline, { year: true })} · {time.kind === "overdue" ? t("goals.overdue") : t("goals.daysLeft", { count: time.days })}
     </Text>
   )
@@ -106,6 +110,7 @@ function GoalSheet({ goal, onClose }: { goal: Goal | null; onClose: () => void }
   const { t } = useTranslation()
   const colors = usePalette()
   const toast = useToast()
+  const { problem, failed, clear } = useFormProblem()
   const [name, setName] = useState(goal?.name ?? "")
   const [target, setTarget] = useState(goal ? String(goal.target_amount) : "")
   const [current, setCurrent] = useState(goal ? String(goal.current_amount) : "")
@@ -122,9 +127,9 @@ function GoalSheet({ goal, onClose }: { goal: Goal | null; onClose: () => void }
     toast(message)
     onClose()
   }
-  const failed = (error: unknown) => toast(errorMessage(error) ?? t("errors.generic"), "error")
 
   function save() {
+    clear()
     if (!ready) return
     const body = {
       goal: {
@@ -140,6 +145,7 @@ function GoalSheet({ goal, onClose }: { goal: Goal | null; onClose: () => void }
   }
 
   async function destroy() {
+    clear()
     if (!goal) return
     if (!(await confirm(t("common.delete"), t("goals.deleteConfirm"), t("common.delete"), t("common.cancel")))) return
     remove.mutate({ params: { path: { id: goal.id } } }, { onSuccess: () => done(t("goals.deleted")), onError: failed })
@@ -150,6 +156,7 @@ function GoalSheet({ goal, onClose }: { goal: Goal | null; onClose: () => void }
       visible
       onClose={onClose}
       title={goal ? t("goals.edit") : t("goals.new")}
+      problem={problem}
       footer={
         <>
           <Button title={t("common.save")} onPress={save} loading={create.isPending || update.isPending} disabled={!ready} />
@@ -195,17 +202,19 @@ function GoalSheet({ goal, onClose }: { goal: Goal | null; onClose: () => void }
 function TopUpSheet({ goal, onClose }: { goal: Goal; onClose: () => void }) {
   const { t } = useTranslation()
   const toast = useToast()
+  const { problem, failedWith, clear } = useFormProblem()
   const [amount, setAmount] = useState("")
   const topUp = $api.useMutation("post", "/goals/{id}/add_amount")
   const ready = Number(amount) > 0
 
   function save() {
     if (!ready) return
+    clear()
     topUp.mutate(
       { params: { path: { id: goal.id } }, body: { amount: Number(amount) } },
       {
         onSuccess: () => { invalidateList("/goals"); toast(t("goals.toppedUp")); onClose() },
-        onError: () => toast(t("transfer.invalidAmount"), "error"),
+        onError: (error) => failedWith(error, t("transfer.invalidAmount")),
       },
     )
   }
@@ -215,6 +224,7 @@ function TopUpSheet({ goal, onClose }: { goal: Goal; onClose: () => void }) {
       visible
       onClose={onClose}
       title={goal.name}
+      problem={problem}
       footer={<Button icon="plus" title={t("goals.topUp")} onPress={save} loading={topUp.isPending} disabled={!ready} />}
     >
       <Field

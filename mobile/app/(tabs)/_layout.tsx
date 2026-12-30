@@ -16,6 +16,14 @@ const icon = (name: Icon) => function TabIcon({ color }: { color: ColorValue }) 
   return <Feather name={name} size={22} color={color as string} />
 }
 
+const TABS = [
+  { name: "index", title: "nav.dashboard", icon: "home" },
+  { name: "transactions", title: "nav.transactions", icon: "list" },
+  { name: "accounts", title: "nav.accounts", icon: "credit-card" },
+  { name: "analytics", title: "nav.analytics", icon: "pie-chart" },
+  { name: "settings", title: "nav.settings", icon: "settings" },
+] as const
+
 // The sections web/ had, in its order: a bar at the bottom of a phone, a rail
 // on the left of a wide screen (web/ had a sidebar there).
 export default function TabsLayout() {
@@ -52,11 +60,18 @@ export default function TabsLayout() {
         headerTitleAlign: "left",
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t("nav.dashboard"), tabBarIcon: icon("home") }} />
-      <Tabs.Screen name="transactions" options={{ title: t("nav.transactions"), tabBarIcon: icon("list") }} />
-      <Tabs.Screen name="accounts" options={{ title: t("nav.accounts"), tabBarIcon: icon("credit-card") }} />
-      <Tabs.Screen name="analytics" options={{ title: t("nav.analytics"), tabBarIcon: icon("pie-chart") }} />
-      <Tabs.Screen name="settings" options={{ title: t("nav.settings"), tabBarIcon: icon("settings") }} />
+      {TABS.map((tab, index) => (
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            title: t(tab.title),
+            tabBarIcon: icon(tab.icon),
+            // Without it VoiceOver said "tab, 1 of 5" in English.
+            tabBarAccessibilityLabel: t("nav.tabLabel", { name: t(tab.title), index: index + 1, count_tabs: TABS.length }),
+          }}
+        />
+      ))}
     </Tabs>
   )
 }

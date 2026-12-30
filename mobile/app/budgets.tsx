@@ -16,12 +16,14 @@ import { Sheet } from "../components/Sheet"
 import { Empty, Failed, Loading } from "../components/States"
 import { Text } from "../components/Text"
 import { useToast } from "../components/Toast"
-import { $api, errorMessage, invalidateList, type Budget } from "../lib/client"
+import { $api, invalidateList, type Budget } from "../lib/client"
 import { confirm } from "../lib/confirm"
 import { formatMoney, today } from "../lib/format"
+import { useLargeText } from "../lib/layout"
 import { categoryOptions } from "../lib/pickers"
-import { freeCategories, monthStart } from "../lib/plans"
+import { freeCategories, monthStart, usedPercent } from "../lib/plans"
 import { space, usePalette } from "../lib/theme"
+import { useFormProblem } from "../components/FormProblem"
 
 type Period = Budget["period"]
 const PERIODS: Period[] = ["monthly", "weekly", "yearly"]
@@ -32,6 +34,7 @@ const PERIODS: Period[] = ["monthly", "weekly", "yearly"]
 export default function Budgets() {
   const { t } = useTranslation()
   const colors = usePalette()
+  const large = useLargeText()
   const toast = useToast()
   const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/budgets")
   const categories = $api.useQuery("get", "/categories", { params: { query: { type: "expense" } } })
@@ -58,7 +61,7 @@ export default function Budgets() {
       ) : (
         <Card padded={false}>
           {budgets.map((budget, index) => {
-            const used = Number(budget.progress_percentage)
+            const used = usedPercent(budget)
             const over = Number(budget.spent_amount) - Number(budget.amount)
             return (
               <Pressable
@@ -72,24 +75,24 @@ export default function Budgets() {
                   pressed && { backgroundColor: colors.surface2 },
                 ]}
               >
-                <View style={styles.head}>
+                <View style={[styles.head, large && styles.headStacked]}>
                   <DataIcon name={budget.category.icon} color={budget.category.color} size={36} />
                   <View style={styles.grow}>
-                    <Text weight="500" numberOfLines={1}>{budget.category.name}</Text>
+                    <Text weight="500" numberOfLines={large ? undefined : 1}>{budget.category.name}</Text>
                     <Text variant="small" tone="muted">{t(`budgets.periods.${budget.period}`)}</Text>
                   </View>
-                  <View style={styles.amounts}>
+                  <View style={large ? styles.amountsStacked : styles.amounts}>
                     <Text weight="600" tone={budget.exceeded ? "expense" : "text"}>{formatMoney(Number(budget.spent_amount))}</Text>
                     <Text variant="small" tone="muted">/ {formatMoney(Number(budget.amount))}</Text>
                   </View>
                 </View>
                 <Progress
-                  percent={used}
+                  percent={Math.min(100, used)}
                   label={budget.category.name}
                   color={budget.exceeded ? colors.expense : used >= 80 ? colors.warning : colors.income}
                 />
                 <View style={styles.foot}>
-                  <Text variant="caption" tone="muted">{Math.round(used)}% {t("analytics.used")}</Text>
+                  <Text variant="caption" tone="muted">{used}% {t("analytics.used")}</Text>
                   {budget.exceeded ? (
                     <Text variant="caption" tone="expense">{t("analytics.exceededBy")} {formatMoney(over)}</Text>
                   ) : (
@@ -119,6 +122,7 @@ function BudgetSheet({
 }: { budget: Budget | null; choices: ReturnType<typeof categoryOptions>; onClose: () => void }) {
   const { t } = useTranslation()
   const toast = useToast()
+  const { problem, failed, clear } = useFormProblem()
   const [categoryId, setCategoryId] = useState<number | null>(budget?.category.id ?? choices[0]?.value ?? null)
   const [amount, setAmount] = useState(budget ? String(budget.amount) : "")
   const [period, setPeriod] = useState<Period>(budget?.period ?? "monthly")
@@ -133,9 +137,9 @@ function BudgetSheet({
     toast(message)
     onClose()
   }
-  const failed = (error: unknown) => toast(errorMessage(error) ?? t("errors.generic"), "error")
 
   function save() {
+    clear()
     if (!ready) return
     const body = { budget: { category_id: categoryId!, amount: Number(amount), period, start_date: startDate, currency: "KZT" as const } }
     if (budget) {
@@ -146,6 +150,7 @@ function BudgetSheet({
   }
 
   async function destroy() {
+    clear()
     if (!budget) return
     if (!(await confirm(t("common.delete"), t("budgets.deleteConfirm"), t("common.delete"), t("common.cancel")))) return
     remove.mutate({ params: { path: { id: budget.id } } }, { onSuccess: () => done(t("budgets.deleted")), onError: failed })
@@ -156,6 +161,7 @@ function BudgetSheet({
       visible
       onClose={onClose}
       title={budget ? t("budgets.edit") : t("budgets.new")}
+      problem={problem}
       footer={
         <>
           <Button title={t("common.save")} onPress={save} loading={create.isPending || update.isPending} disabled={!ready} />
@@ -187,6 +193,8 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: space[3] },
   grow: { flex: 1, minWidth: 0 },
   amounts: { alignItems: "flex-end" },
-  foot: { flexDirection: "row", justifyContent: "space-between", gap: space[2] },
+  headStacked: { flexWrap: "wrap" },
+  amountsStacked: { flexBasis: "100%" },
+  foot: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: space[2] },
   field: { gap: space[1] },
 })

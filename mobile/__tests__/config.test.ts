@@ -14,3 +14,10 @@ describe("privacyUrl", () => {
     expect(privacyUrl("de")).toBe("http://localhost:3000/privacy")
   })
 })
+
+it("tells the system which languages the app speaks, and asks for no Face ID", () => {
+  const { expo } = require("../app.json")
+  const options = (name: string) => expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === name)?.[1]
+  expect(options("expo-localization").supportedLocales).toEqual(["ru", "kk", "en"])
+  expect(options("expo-secure-store").faceIDPermission).toBe(false)
+})

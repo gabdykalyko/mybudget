@@ -30,6 +30,7 @@ ru:
       goals: "Цели"
       recurring: "Регулярные"
       more: "Ещё"
+      tabLabel: "%{name}, вкладка %{index} из %{count_tabs}"
       newTransaction: "Операция"
     dashboard:
       title: "Главная"
@@ -212,6 +213,8 @@ ru:
       period: "Период"
       apply: "Применить"
     errors:
+      offline: "Нет связи. Не получилось отправить, введённое на месте. Повторите, когда связь появится."
+      amount: "Введите сумму"
       required: "Это поле обязательно"
       generic: "Что-то пошло не так"
       networkError: "Ошибка сети"

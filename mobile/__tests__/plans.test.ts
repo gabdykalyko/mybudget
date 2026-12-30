@@ -1,5 +1,5 @@
 import type { Budget } from "../lib/client"
-import { freeCategories, goalTime, monthStart } from "../lib/plans"
+import { freeCategories, goalTime, monthStart, usedPercent } from "../lib/plans"
 
 const option = (value: number) => ({ value, label: `c${value}` })
 const budgetOn = (categoryId: number) =>
@@ -38,5 +38,13 @@ describe("goalTime", () => {
 describe("monthStart", () => {
   it("is the first of the month", () => {
     expect(monthStart("2026-12-15")).toBe("2026-12-01")
+  })
+})
+
+describe("usedPercent", () => {
+  it("goes over 100 when the budget is exceeded", () => {
+    expect(usedPercent({ amount: 30_000, spent_amount: 40_572 })).toBe(135)
+    expect(usedPercent({ amount: 30_000, spent_amount: 15_000 })).toBe(50)
+    expect(usedPercent({ amount: 0, spent_amount: 10 })).toBe(0)
   })
 })

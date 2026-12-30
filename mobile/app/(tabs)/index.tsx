@@ -11,7 +11,7 @@ import { Text } from "../../components/Text"
 import { TransactionRow } from "../../components/TransactionRow"
 import { $api } from "../../lib/client"
 import { formatMoney } from "../../lib/format"
-import { useWide } from "../../lib/layout"
+import { useLargeText, useWide } from "../../lib/layout"
 import { space, usePalette, type Palette } from "../../lib/theme"
 
 // The money at a glance, as web/ showed it: the balance across all accounts,
@@ -19,6 +19,7 @@ import { space, usePalette, type Palette } from "../../lib/theme"
 export default function Dashboard() {
   const { t } = useTranslation()
   const wide = useWide()
+  const large = useLargeText()
   const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/analytics/dashboard")
 
   return (
@@ -31,16 +32,16 @@ export default function Dashboard() {
             <Stat label={t("dashboard.expense")} hint={t("dashboard.thisMonth")} value={data.this_month.expense} icon="trending-down" tone="expense" />
           </View>
 
-          <View style={styles.actions}>
+          <View style={[styles.actions, large && styles.actionsStacked]}>
             <Button
-              style={styles.grow}
+              style={large ? undefined : styles.grow}
               variant="outline"
               icon="plus"
               title={t("dashboard.addIncome")}
               onPress={() => router.push({ pathname: "/transaction/new", params: { type: "income" } })}
             />
             <Button
-              style={styles.grow}
+              style={large ? undefined : styles.grow}
               icon="plus"
               title={t("dashboard.addExpense")}
               onPress={() => router.push({ pathname: "/transaction/new", params: { type: "expense" } })}
@@ -98,5 +99,6 @@ const styles = StyleSheet.create({
   statHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   list: { paddingBottom: space[2] },
   actions: { flexDirection: "row", gap: space[3] },
+  actionsStacked: { flexDirection: "column" },
   grow: { flex: 1 },
 })

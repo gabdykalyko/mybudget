@@ -1158,6 +1158,13 @@ paths:
                 secret:
                   type: string
                   minLength: 32
+                locale:
+                  type: string
+                  enum:
+                  - ru
+                  - kk
+                  - en
+                  description: 'the client''s language: a new account starts in it'
               required:
               - token
               - secret

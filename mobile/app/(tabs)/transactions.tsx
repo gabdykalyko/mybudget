@@ -14,11 +14,12 @@ import { Empty, Failed, Loading } from "../../components/States"
 import { useToast } from "../../components/Toast"
 import { TransactionFields, bodyOf, draftOf, isComplete, type TransactionDraft } from "../../components/TransactionFields"
 import { TransactionRow } from "../../components/TransactionRow"
-import { $api, errorMessage, invalidateMoney, type Kind, type Transaction } from "../../lib/client"
+import { $api, invalidateMoney, type Kind, type Transaction } from "../../lib/client"
 import { confirm } from "../../lib/confirm"
 import type { Range } from "../../lib/dates"
 import { accountOptions } from "../../lib/pickers"
 import { space } from "../../lib/theme"
+import { useFormProblem } from "../../components/FormProblem"
 
 type TypeFilter = "all" | Kind
 
@@ -103,17 +104,24 @@ export default function Transactions() {
 function EditSheet({ item, onClose }: { item: Transaction; onClose: () => void }) {
   const { t } = useTranslation()
   const toast = useToast()
+  const { problem, failed, clear } = useFormProblem()
   const [draft, setDraft] = useState<TransactionDraft>(() => draftOf(item))
+  const [tried, setTried] = useState(false)
   const update = $api.useMutation("patch", "/transactions/{id}")
   const remove = $api.useMutation("delete", "/transactions/{id}")
   const path = { id: item.id }
 
   function save() {
+    if (!isComplete(draft)) {
+      setTried(true)
+      return
+    }
+    clear()
     update.mutate(
       { params: { path }, body: { transaction: bodyOf(draft, { withType: false }) } },
       {
         onSuccess: () => { invalidateMoney(); toast(t("transactions.saved")); onClose() },
-        onError: (error) => toast(errorMessage(error) ?? t("errors.generic"), "error"),
+        onError: (error) => failed(error),
       },
     )
   }
@@ -121,11 +129,12 @@ function EditSheet({ item, onClose }: { item: Transaction; onClose: () => void }
   async function destroy() {
     const yes = await confirm(t("common.delete"), t("transactions.deleteConfirm"), t("common.delete"), t("common.cancel"))
     if (!yes) return
+    clear()
     remove.mutate(
       { params: { path } },
       {
         onSuccess: () => { invalidateMoney(); toast(t("transactions.deleted")); onClose() },
-        onError: () => toast(t("errors.generic"), "error"),
+        onError: (error) => failed(error),
       },
     )
   }
@@ -135,14 +144,15 @@ function EditSheet({ item, onClose }: { item: Transaction; onClose: () => void }
       visible
       onClose={onClose}
       title={t("transactions.editTransaction")}
+      problem={problem}
       footer={
         <>
-          <Button title={t("transactions.saveChanges")} onPress={save} loading={update.isPending} disabled={!isComplete(draft)} />
+          <Button title={t("transactions.saveChanges")} onPress={save} loading={update.isPending} />
           <Button variant="ghost" icon="trash-2" title={t("common.delete")} onPress={destroy} loading={remove.isPending} />
         </>
       }
     >
-      <TransactionFields editing draft={draft} onChange={setDraft} />
+      <TransactionFields editing draft={draft} onChange={setDraft} showMissing={tried} />
     </Sheet>
   )
 }
