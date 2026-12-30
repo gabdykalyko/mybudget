@@ -15,12 +15,13 @@ import { Sheet } from "../components/Sheet"
 import { Empty, Failed, Loading } from "../components/States"
 import { Text } from "../components/Text"
 import { useToast } from "../components/Toast"
-import { $api, errorMessage, invalidateList, type Kind, type RecurringTransaction } from "../lib/client"
+import { $api, invalidateList, type Kind, type RecurringTransaction } from "../lib/client"
 import { confirm } from "../lib/confirm"
 import { formatDay, formatMoney, today } from "../lib/format"
 import { useLargeText } from "../lib/layout"
 import { accountOptions, categoryOptions } from "../lib/pickers"
 import { space, usePalette } from "../lib/theme"
+import { useFormProblem } from "../components/FormProblem"
 
 type Frequency = RecurringTransaction["frequency"]
 const FREQUENCIES: Frequency[] = ["daily", "weekly", "monthly", "yearly"]
@@ -38,7 +39,7 @@ export default function Recurring() {
   const [editing, setEditing] = useState<RecurringTransaction | "new" | null>(null)
   const items = data ?? []
 
-  const flip = (item: RecurringTransaction) =>
+  const flip = (item: RecurringTransaction, failed: (error: unknown) => void) =>
     toggle.mutate(
       { params: { path: { id: item.id } } },
       {
@@ -47,7 +48,7 @@ export default function Recurring() {
           toast(updated.is_active ? t("recurring.resumedNotice") : t("recurring.pausedNotice"))
           setEditing(null)
         },
-        onError: (error) => toast(errorMessage(error) ?? t("errors.generic"), "error"),
+        onError: failed,
       },
     )
 
@@ -121,9 +122,10 @@ export default function Recurring() {
 
 function RecurringSheet({
   item, onClose, onToggle, toggling,
-}: { item: RecurringTransaction | null; onClose: () => void; onToggle: (item: RecurringTransaction) => void; toggling: boolean }) {
+}: { item: RecurringTransaction | null; onClose: () => void; onToggle: (item: RecurringTransaction, failed: (error: unknown) => void) => void; toggling: boolean }) {
   const { t } = useTranslation()
   const toast = useToast()
+  const { problem, failed, clear } = useFormProblem()
   const [type, setType] = useState<Kind>(item?.transaction_type ?? "expense")
   const [amount, setAmount] = useState(item ? String(item.amount) : "")
   const [categoryId, setCategoryId] = useState<number | null>(item?.category.id ?? null)
@@ -143,9 +145,9 @@ function RecurringSheet({
     toast(message)
     onClose()
   }
-  const failed = (error: unknown) => toast(errorMessage(error) ?? t("errors.generic"), "error")
 
   function save() {
+    clear()
     if (!ready) return
     const body = {
       recurring_transaction: {
@@ -161,6 +163,7 @@ function RecurringSheet({
   }
 
   async function destroy() {
+    clear()
     if (!item) return
     if (!(await confirm(t("common.delete"), t("recurring.deleteConfirm"), t("common.delete"), t("common.cancel")))) return
     remove.mutate({ params: { path: { id: item.id } } }, { onSuccess: () => done(t("recurring.deleted")), onError: failed })
@@ -173,6 +176,7 @@ function RecurringSheet({
       visible
       onClose={onClose}
       title={item ? t("recurring.edit") : t("recurring.new")}
+      problem={problem}
       footer={
         <>
           <Button title={t("common.save")} onPress={save} loading={create.isPending || update.isPending} disabled={!ready} />
@@ -181,7 +185,7 @@ function RecurringSheet({
               variant="outline"
               icon={paused ? "play" : "pause"}
               title={paused ? t("recurring.resume") : t("recurring.pause")}
-              onPress={() => onToggle(item)}
+              onPress={() => { clear(); onToggle(item, failed) }}
               loading={toggling}
             />
           ) : null}

@@ -14,11 +14,12 @@ import { Empty, Failed, Loading } from "../../../components/States"
 import { Text } from "../../../components/Text"
 import { useToast } from "../../../components/Toast"
 import { TransferSheet } from "../../../components/TransferSheet"
-import { $api, errorMessage, invalidateMoney, type Account } from "../../../lib/client"
+import { $api, invalidateMoney, type Account } from "../../../lib/client"
 import { confirm } from "../../../lib/confirm"
 import { formatMoney } from "../../../lib/format"
 import { useLargeText } from "../../../lib/layout"
 import { space, swatches, usePalette } from "../../../lib/theme"
+import { useFormProblem } from "../../../components/FormProblem"
 
 type AccountType = Account["account_type"]
 const TYPES: AccountType[] = ["cash", "card", "savings", "investment"]
@@ -112,6 +113,7 @@ export default function Accounts() {
 function AccountSheet({ account, onClose }: { account: Account | null; onClose: () => void }) {
   const { t } = useTranslation()
   const toast = useToast()
+  const { problem, say, failed, clear } = useFormProblem()
   const [name, setName] = useState(account?.name ?? "")
   const [type, setType] = useState<AccountType>(account?.account_type ?? "card")
   const [balance, setBalance] = useState(account ? String(account.balance) : "")
@@ -121,11 +123,11 @@ function AccountSheet({ account, onClose }: { account: Account | null; onClose: 
   const remove = $api.useMutation("delete", "/accounts/{id}")
 
   const done = (message: string) => { invalidateMoney(); toast(message); onClose() }
-  const failed = (error: unknown) => toast(errorMessage(error) ?? t("errors.generic"), "error")
 
   function save() {
+    clear()
     if (!name.trim()) {
-      toast(t("errors.required"), "error")
+      say(t("errors.required"))
       return
     }
     const body = { account: { name: name.trim(), account_type: type, balance: Number(balance) || 0, color } }
@@ -137,6 +139,7 @@ function AccountSheet({ account, onClose }: { account: Account | null; onClose: 
   }
 
   async function destroy() {
+    clear()
     if (!account) return
     const yes = await confirm(t("common.delete"), t("accounts.deleteConfirm"), t("common.delete"), t("common.cancel"))
     if (!yes) return
@@ -148,6 +151,7 @@ function AccountSheet({ account, onClose }: { account: Account | null; onClose: 
       visible
       onClose={onClose}
       title={account ? t("accounts.editAccount") : t("accounts.newAccount")}
+      problem={problem}
       footer={
         <>
           <Button title={t("common.save")} onPress={save} loading={create.isPending || update.isPending} disabled={!name.trim()} />
@@ -180,12 +184,13 @@ function AccountSheet({ account, onClose }: { account: Account | null; onClose: 
 
 function TypeChip({ type, on, onPress, label }: { type: AccountType; on: boolean; onPress: () => void; label: string }) {
   const colors = usePalette()
+  const large = useLargeText()
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ checked: on }}
       onPress={onPress}
-      style={[styles.typeChip, { borderColor: on ? colors.accent : colors.line, backgroundColor: on ? colors.accentSoft : colors.surface }]}
+      style={[styles.typeChip, large && styles.typeChipLarge, { borderColor: on ? colors.accent : colors.line, backgroundColor: on ? colors.accentSoft : colors.surface }]}
     >
       <DataIcon icon={accountTypeIcon(type)} color={on ? colors.accent : colors.muted} size={28} />
       <Text variant="small" weight={on ? "600" : "500"}>{label}</Text>
@@ -208,4 +213,5 @@ const styles = StyleSheet.create({
     flexGrow: 1, flexBasis: "45%", flexDirection: "row", alignItems: "center", gap: space[2],
     minHeight: 48, paddingHorizontal: space[3], borderRadius: 10, borderWidth: 1,
   },
+  typeChipLarge: { flexBasis: "100%" },
 })

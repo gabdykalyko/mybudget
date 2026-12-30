@@ -6,16 +6,19 @@ import { AccessibilityInfo } from "react-native"
 import { Button, IconButton } from "../../components/Button"
 import { Card } from "../../components/Card"
 import { Screen } from "../../components/Screen"
+import { Text } from "../../components/Text"
 import { useToast } from "../../components/Toast"
 import { TransactionFields, bodyOf, emptyDraft, isComplete, missingFields } from "../../components/TransactionFields"
-import { $api, errorMessage, invalidateMoney, type Kind } from "../../lib/client"
+import { $api, invalidateMoney, type Kind } from "../../lib/client"
 import { defaultAccountId } from "../../lib/defaultAccount"
+import { useFormProblem } from "../../components/FormProblem"
 
 // A new operation, opened from the home screen's "+ income" / "+ expense",
 // the operations list's "+", and (on a phone) the home-screen shortcut.
 export default function NewTransaction() {
   const { t } = useTranslation()
   const toast = useToast()
+  const { problem, failed, clear } = useFormProblem()
   const params = useLocalSearchParams<{ type?: string }>()
   const [typed, setDraft] = useState(() => emptyDraft(params.type === "income" ? "income" : "expense" as Kind))
   const [tried, setTried] = useState(false)
@@ -42,6 +45,7 @@ export default function NewTransaction() {
       )
       return
     }
+    clear()
     create.mutate(
       { body: { transaction: bodyOf(draft, { withType: true }) } },
       {
@@ -50,18 +54,27 @@ export default function NewTransaction() {
           toast(t("transactions.saved"))
           close()
         },
-        onError: (error) => toast(errorMessage(error) ?? t("errors.generic"), "error"),
+        onError: (error) => failed(error),
       },
     )
   }
 
   return (
     <Screen>
-      <Stack.Screen options={{ headerLeft: () => <IconButton icon="x" label={t("common.close")} onPress={close} /> }} />
+      {/* "Save" is in the header: the number keyboard opens with the form and
+          covers whatever is at the bottom of it. */}
+      <Stack.Screen
+        options={{
+          headerLeft: () => <IconButton icon="x" label={t("common.close")} onPress={close} />,
+          headerRight: () => (
+            <Button small variant="ghost" title={t("common.save")} onPress={save} loading={create.isPending || choosing} />
+          ),
+        }}
+      />
+      {problem ? <Text tone="expense" accessibilityRole="alert">{problem}</Text> : null}
       <Card>
         <TransactionFields draft={draft} onChange={setDraft} showMissing={tried} />
       </Card>
-      <Button title={t("common.save")} onPress={save} loading={create.isPending || choosing} />
     </Screen>
   )
 }

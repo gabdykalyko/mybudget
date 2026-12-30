@@ -262,7 +262,7 @@ function Stat({
           accessibilityRole="button"
           accessibilityLabel={hint}
           accessibilityState={{ expanded: open }}
-          hitSlop={12}
+          style={styles.info}
           onPress={() => setOpen((v) => !v)}
         >
           <Feather name="info" size={14} color={colors.muted} />
@@ -293,6 +293,8 @@ const styles = StyleSheet.create({
   stats: { flexDirection: "row", flexWrap: "wrap", gap: space[3] },
   stat: { gap: space[1] },
   statPhone: { flexBasis: "47%", flexGrow: 1 },
+  // 44 pt for a finger, without making the card taller.
+  info: { width: 44, height: 44, margin: -15, alignItems: "center", justifyContent: "center" },
   statFull: { flexBasis: "100%" },
   statWide: { flexBasis: "22%", flexGrow: 1 },
   between: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: space[2] },

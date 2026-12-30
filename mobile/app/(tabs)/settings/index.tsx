@@ -1,7 +1,7 @@
 import Feather from "@expo/vector-icons/Feather"
 import { router } from "expo-router"
 import { useState } from "react"
-import { Linking, Pressable, StyleSheet, View } from "react-native"
+import { Keyboard, Linking, Pressable, StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
 
 import app from "../../../app.json"
@@ -14,9 +14,10 @@ import { Select } from "../../../components/Select"
 import { Text } from "../../../components/Text"
 import { useToast } from "../../../components/Toast"
 import { useAuth } from "../../../lib/auth"
-import { $api, errorMessage } from "../../../lib/client"
+import { $api } from "../../../lib/client"
 import { privacyUrl } from "../../../lib/config"
 import { confirm } from "../../../lib/confirm"
+import { failureText } from "../../../lib/failure"
 import { changeLanguage } from "../../../lib/i18n"
 import { LANGUAGES, type AppLanguage } from "../../../lib/language"
 import { savedReminder, setReminder } from "../../../lib/reminder"
@@ -77,11 +78,13 @@ export default function Settings() {
   const nameChanged = name.trim().length > 0 && name.trim() !== user?.name
 
   function saveName() {
+    // The message at the bottom would be under the keyboard.
+    Keyboard.dismiss()
     rename.mutate(
       { body: { user: { name: name.trim() } } },
       {
         onSuccess: (updated) => { setUser(updated); setName(null); toast(t("settings.nameSaved")) },
-        onError: (error) => toast(errorMessage(error) ?? t("errors.generic"), "error"),
+        onError: (error) => toast(failureText(error, t("errors.offline"), t("errors.generic")), "error"),
       },
     )
   }
@@ -97,8 +100,8 @@ export default function Settings() {
     if (!yes) return
     try {
       await logoutEverywhere()
-    } catch {
-      toast(t("errors.generic"), "error")
+    } catch (error) {
+      toast(failureText(error, t("errors.offline"), t("errors.generic")), "error")
     }
   }
 
@@ -108,9 +111,9 @@ export default function Settings() {
     setDeleting(true)
     try {
       await deleteAccount()
-    } catch {
+    } catch (error) {
       setDeleting(false)
-      toast(t("errors.generic"), "error")
+      toast(failureText(error, t("errors.offline"), t("errors.generic")), "error")
     }
   }
 
@@ -171,6 +174,7 @@ export default function Settings() {
             <Pressable
               key={link.path}
               accessibilityRole="button"
+              accessibilityLabel={t(link.label)}
               onPress={() => router.push(link.path)}
               style={({ pressed }) => [styles.row, styles.link, pressed && { opacity: 0.6 }]}
             >

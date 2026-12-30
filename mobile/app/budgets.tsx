@@ -16,13 +16,14 @@ import { Sheet } from "../components/Sheet"
 import { Empty, Failed, Loading } from "../components/States"
 import { Text } from "../components/Text"
 import { useToast } from "../components/Toast"
-import { $api, errorMessage, invalidateList, type Budget } from "../lib/client"
+import { $api, invalidateList, type Budget } from "../lib/client"
 import { confirm } from "../lib/confirm"
 import { formatMoney, today } from "../lib/format"
 import { useLargeText } from "../lib/layout"
 import { categoryOptions } from "../lib/pickers"
 import { freeCategories, monthStart, usedPercent } from "../lib/plans"
 import { space, usePalette } from "../lib/theme"
+import { useFormProblem } from "../components/FormProblem"
 
 type Period = Budget["period"]
 const PERIODS: Period[] = ["monthly", "weekly", "yearly"]
@@ -121,6 +122,7 @@ function BudgetSheet({
 }: { budget: Budget | null; choices: ReturnType<typeof categoryOptions>; onClose: () => void }) {
   const { t } = useTranslation()
   const toast = useToast()
+  const { problem, failed, clear } = useFormProblem()
   const [categoryId, setCategoryId] = useState<number | null>(budget?.category.id ?? choices[0]?.value ?? null)
   const [amount, setAmount] = useState(budget ? String(budget.amount) : "")
   const [period, setPeriod] = useState<Period>(budget?.period ?? "monthly")
@@ -135,9 +137,9 @@ function BudgetSheet({
     toast(message)
     onClose()
   }
-  const failed = (error: unknown) => toast(errorMessage(error) ?? t("errors.generic"), "error")
 
   function save() {
+    clear()
     if (!ready) return
     const body = { budget: { category_id: categoryId!, amount: Number(amount), period, start_date: startDate, currency: "KZT" as const } }
     if (budget) {
@@ -148,6 +150,7 @@ function BudgetSheet({
   }
 
   async function destroy() {
+    clear()
     if (!budget) return
     if (!(await confirm(t("common.delete"), t("budgets.deleteConfirm"), t("common.delete"), t("common.cancel")))) return
     remove.mutate({ params: { path: { id: budget.id } } }, { onSuccess: () => done(t("budgets.deleted")), onError: failed })
@@ -158,6 +161,7 @@ function BudgetSheet({
       visible
       onClose={onClose}
       title={budget ? t("budgets.edit") : t("budgets.new")}
+      problem={problem}
       footer={
         <>
           <Button title={t("common.save")} onPress={save} loading={create.isPending || update.isPending} disabled={!ready} />
