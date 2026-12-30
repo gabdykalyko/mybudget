@@ -30,7 +30,6 @@ en:
       goals: "Goals"
       recurring: "Recurring"
       more: "More"
-      tabLabel: "%{name}, tab %{index} of %{count_tabs}"
       newTransaction: "Operation"
     dashboard:
       title: "Dashboard"

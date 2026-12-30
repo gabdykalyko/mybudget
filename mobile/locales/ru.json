@@ -29,7 +29,6 @@
     "goals": "Цели",
     "recurring": "Регулярные",
     "more": "Ещё",
-    "tabLabel": "{{name}}, вкладка {{index}} из {{count_tabs}}",
     "newTransaction": "Операция"
   },
   "dashboard": {

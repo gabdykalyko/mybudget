@@ -1,4 +1,4 @@
-import { RefreshControl, ScrollView, StyleSheet, View, type ScrollViewProps } from "react-native"
+import { Platform, RefreshControl, ScrollView, StyleSheet, View, type ScrollViewProps } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import type { ReactNode } from "react"
 
@@ -12,11 +12,14 @@ export function Screen({
 }: ScrollViewProps & { refreshing?: boolean; onRefresh?: () => void; wide?: boolean; header?: ReactNode }) {
   const colors = usePalette()
   const insets = useSafeAreaInsets()
+  // iOS insets the page itself (header, large title, tab bar).
+  const bottom = Platform.OS === "ios" ? 0 : insets.bottom
   return (
     <ScrollView
       {...props}
+      contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: colors.bg }}
-      contentContainerStyle={[styles.content, { paddingBottom: space[8] + insets.bottom }]}
+      contentContainerStyle={[styles.content, { paddingBottom: space[8] + bottom }]}
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
     >
