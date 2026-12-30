@@ -23,6 +23,13 @@ export function goalTime(goal: Pick<Goal, "completed" | "deadline" | "days_remai
   return days < 0 ? { kind: "overdue", deadline: goal.deadline } : { kind: "due", deadline: goal.deadline, days }
 }
 
+/** The share of a budget that is spent, over 100 when it is exceeded. The
+ *  API's progress_percentage stops at 100, which contradicted "over by". */
+export function usedPercent(budget: Pick<Budget, "amount" | "spent_amount">): number {
+  const amount = Number(budget.amount)
+  return amount > 0 ? Math.round((Number(budget.spent_amount) / amount) * 100) : 0
+}
+
 /** The first day of the month `day` ("2026-12-15") is in: where a new budget starts. */
 export function monthStart(day: string): string {
   return `${day.slice(0, 7)}-01`

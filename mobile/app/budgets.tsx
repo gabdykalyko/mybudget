@@ -20,7 +20,7 @@ import { $api, errorMessage, invalidateList, type Budget } from "../lib/client"
 import { confirm } from "../lib/confirm"
 import { formatMoney, today } from "../lib/format"
 import { categoryOptions } from "../lib/pickers"
-import { freeCategories, monthStart } from "../lib/plans"
+import { freeCategories, monthStart, usedPercent } from "../lib/plans"
 import { space, usePalette } from "../lib/theme"
 
 type Period = Budget["period"]
@@ -58,7 +58,7 @@ export default function Budgets() {
       ) : (
         <Card padded={false}>
           {budgets.map((budget, index) => {
-            const used = Number(budget.progress_percentage)
+            const used = usedPercent(budget)
             const over = Number(budget.spent_amount) - Number(budget.amount)
             return (
               <Pressable
@@ -84,12 +84,12 @@ export default function Budgets() {
                   </View>
                 </View>
                 <Progress
-                  percent={used}
+                  percent={Math.min(100, used)}
                   label={budget.category.name}
                   color={budget.exceeded ? colors.expense : used >= 80 ? colors.warning : colors.income}
                 />
                 <View style={styles.foot}>
-                  <Text variant="caption" tone="muted">{Math.round(used)}% {t("analytics.used")}</Text>
+                  <Text variant="caption" tone="muted">{used}% {t("analytics.used")}</Text>
                   {budget.exceeded ? (
                     <Text variant="caption" tone="expense">{t("analytics.exceededBy")} {formatMoney(over)}</Text>
                   ) : (

@@ -19,6 +19,7 @@ import { groupCategories, monthlyAverages, rateTone, savingsRate } from "../../l
 import { $api, type Kind } from "../../lib/client"
 import type { Range } from "../../lib/dates"
 import { formatMoney, formatMonth } from "../../lib/format"
+import { usedPercent } from "../../lib/plans"
 import { useWide } from "../../lib/layout"
 import { accountOptions } from "../../lib/pickers"
 import { radius, space, usePalette, type Palette } from "../../lib/theme"
@@ -106,7 +107,8 @@ export default function Analytics() {
             >
               <View style={styles.budgets}>
                 {monthly.map((budget) => {
-                  const used = Math.min(100, Number(budget.progress_percentage))
+                  const share = usedPercent(budget)
+                  const used = Math.min(100, share)
                   const over = Number(budget.spent_amount) - Number(budget.amount)
                   return (
                     <View key={budget.id} style={styles.budget}>
@@ -128,7 +130,7 @@ export default function Analytics() {
                         <View style={[styles.fill, { width: `${used}%`, backgroundColor: budget.exceeded ? colors.expense : used >= 80 ? colors.warning : colors.income }]} />
                       </View>
                       <View style={styles.between}>
-                        <Text variant="caption" tone="muted">{Math.round(Number(budget.progress_percentage))}% {t("analytics.used")}</Text>
+                        <Text variant="caption" tone="muted">{share}% {t("analytics.used")}</Text>
                         {budget.exceeded ? (
                           <Text variant="caption" tone="expense">{t("analytics.exceededBy")} {formatMoney(over)}</Text>
                         ) : (
