@@ -43,7 +43,7 @@ en:
       bottom_body: "A week of entries already shows where the money goes."
     privacy:
       title: "Privacy policy"
-      updated: "Hokage Budget, budget.hokage.dev · updated 14 December 2026"
+      updated: "Hokage Budget, budget.hokage.dev · updated 31 December 2026"
       note: "This is a translation. If it differs from the Russian version, the Russian version applies."
       sections:
         - title: "Who we are"
@@ -58,6 +58,8 @@ en:
           body: "Only to run the service: to let you into your account and to store and show your records. We do not sell or share data with third parties, show ads, or use analytics or trackers."
         - title: "Where it is stored"
           body: "On a Hetzner server in Finland (Helsinki). Daily backups are kept in Cloudflare R2 in Europe. By using the service you agree to this data being processed and stored outside Kazakhstan."
+        - title: "The copy on your phone"
+          body: "The iOS and Android app keeps on the phone a copy of what you have opened in it: your name and Telegram username, accounts, transactions, categories, analytics, budgets, goals and recurring payments, so that it can show them with no connection. The copy is in the app's temporary files, is not separately encrypted and is not part of the phone's backups; the app does not show a copy older than 30 days. It is erased when you sign out (also on all devices) or delete your account in the app, and when another person signs in on that phone. If you sign out on all devices or delete your account on the website, the copy is erased the next time the app reaches the server."
         - title: "How long we keep it"
           body: "For as long as your account exists. When you delete your account, the data is erased from the database at once and disappears from backups within 60 days."
         - title: "Your rights"
