@@ -85,7 +85,7 @@ export default function Analytics() {
         </View>
       </View>
 
-      {loading ? <Loading /> : failed ? <Failed onRetry={refetch} /> : (
+      {loading ? <Loading /> : failed ? <Failed onRetry={refetch} error={summary.error ?? byCategory.error ?? byPeriod.error} /> : (
         <>
           <View style={styles.stats}>
             <Stat wide={wide} label={t("analytics.income")} hint={t("analytics.incomeTooltip")} tone="income"

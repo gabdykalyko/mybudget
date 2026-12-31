@@ -21,6 +21,7 @@ import { formatDay, formatMoney, today } from "../lib/format"
 import { useLargeText } from "../lib/layout"
 import { accountOptions, categoryOptions } from "../lib/pickers"
 import { space, usePalette } from "../lib/theme"
+import { useDirty, useDiscardConfirm } from "../lib/discard"
 import { useFormProblem } from "../components/FormProblem"
 
 type Frequency = RecurringTransaction["frequency"]
@@ -34,7 +35,7 @@ export default function Recurring() {
   const colors = usePalette()
   const large = useLargeText()
   const toast = useToast()
-  const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/recurring_transactions")
+  const { data, isLoading, error, isError, refetch, isRefetching } = $api.useQuery("get", "/recurring_transactions")
   const toggle = $api.useMutation("post", "/recurring_transactions/{id}/toggle")
   const [editing, setEditing] = useState<RecurringTransaction | "new" | null>(null)
   const items = data ?? []
@@ -55,7 +56,7 @@ export default function Recurring() {
   return (
     <Screen refreshing={isRefetching} onRefresh={refetch}>
       <PushedHeader addLabel={t("recurring.new")} onAdd={() => setEditing("new")} />
-      {isLoading ? <Loading /> : isError && !data ? <Failed onRetry={refetch} /> : items.length === 0 ? (
+      {isLoading ? <Loading /> : isError && !data ? <Failed onRetry={refetch} error={error} /> : items.length === 0 ? (
         <Card>
           <Empty
             icon="repeat"
@@ -133,6 +134,8 @@ function RecurringSheet({
   const [description, setDescription] = useState(item?.description ?? "")
   const [frequency, setFrequency] = useState<Frequency>(item?.frequency ?? "monthly")
   const [nextDate, setNextDate] = useState(item?.next_date ?? today())
+  const dirty = useDirty([type, amount, categoryId, accountId, description, frequency, nextDate])
+  const mayDiscard = useDiscardConfirm(dirty)
   const categories = $api.useQuery("get", "/categories", { params: { query: { type } } })
   const accounts = $api.useQuery("get", "/accounts")
   const create = $api.useMutation("post", "/recurring_transactions")
@@ -177,6 +180,7 @@ function RecurringSheet({
       onClose={onClose}
       title={item ? t("recurring.edit") : t("recurring.new")}
       problem={problem}
+      dirty={dirty}
       footer={
         <>
           <Button title={t("common.save")} onPress={save} loading={create.isPending || update.isPending} disabled={!ready} />
@@ -185,7 +189,12 @@ function RecurringSheet({
               variant="outline"
               icon={paused ? "play" : "pause"}
               title={paused ? t("recurring.resume") : t("recurring.pause")}
-              onPress={() => { clear(); onToggle(item, failed) }}
+              onPress={async () => {
+                // Pausing closes the form.
+                if (!(await mayDiscard())) return
+                clear()
+                onToggle(item, failed)
+              }}
               loading={toggling}
             />
           ) : null}

@@ -19,6 +19,7 @@ import { confirm } from "../../../lib/confirm"
 import type { Range } from "../../../lib/dates"
 import { accountOptions } from "../../../lib/pickers"
 import { space } from "../../../lib/theme"
+import { useDirty } from "../../../lib/discard"
 import { useFormProblem } from "../../../components/FormProblem"
 
 type TypeFilter = "all" | Kind
@@ -80,7 +81,7 @@ export default function Transactions() {
       </View>
 
       <Card padded={false}>
-        {list.isLoading ? <Loading /> : list.isError && !list.data ? <Failed onRetry={list.refetch} /> : (list.data ?? []).length === 0 ? (
+        {list.isLoading ? <Loading /> : list.isError && !list.data ? <Failed onRetry={list.refetch} error={list.error} /> : (list.data ?? []).length === 0 ? (
           <Empty
             icon="list"
             title={t("transactions.noTransactions")}
@@ -107,6 +108,7 @@ function EditSheet({ item, onClose }: { item: Transaction; onClose: () => void }
   const { problem, failed, clear } = useFormProblem()
   const [draft, setDraft] = useState<TransactionDraft>(() => draftOf(item))
   const [tried, setTried] = useState(false)
+  const dirty = useDirty(draft)
   const update = $api.useMutation("patch", "/transactions/{id}")
   const remove = $api.useMutation("delete", "/transactions/{id}")
   const path = { id: item.id }
@@ -145,6 +147,7 @@ function EditSheet({ item, onClose }: { item: Transaction; onClose: () => void }
       onClose={onClose}
       title={t("transactions.editTransaction")}
       problem={problem}
+      dirty={dirty}
       footer={
         <>
           <Button title={t("transactions.saveChanges")} onPress={save} loading={update.isPending} />

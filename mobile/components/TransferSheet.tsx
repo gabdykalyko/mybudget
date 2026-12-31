@@ -41,6 +41,16 @@ export function TransferSheet({ visible, onClose }: { visible: boolean; onClose:
   const from = list.find((a) => a.id === fromId)
   const to = list.find((a) => a.id === toId)
 
+  // The sheet stays mounted: closing without sending empties it.
+  function reset() {
+    setFromId(null)
+    setToId(null)
+    setAmount("")
+    setDescription("")
+    setDate(today())
+    clear()
+  }
+
   function submit() {
     clear()
     const problem = transferProblem(from, to, Number(amount))
@@ -65,8 +75,7 @@ export function TransferSheet({ visible, onClose }: { visible: boolean; onClose:
         onSuccess: () => {
           invalidateMoney()
           toast(t("transfer.success"))
-          setAmount("")
-          setDescription("")
+          reset()
           onClose()
         },
         onError: (error) => failedWith(error, t("transfer.error")),
@@ -77,7 +86,8 @@ export function TransferSheet({ visible, onClose }: { visible: boolean; onClose:
   return (
     <Sheet
       visible={visible}
-      onClose={onClose}
+      onClose={() => { reset(); onClose() }}
+      dirty={fromId !== null || toId !== null || amount !== "" || description !== ""}
       title={t("transfer.title")}
       problem={failure}
       footer={<Button icon="repeat" title={t("transfer.submit")} onPress={submit} loading={create.isPending} />}

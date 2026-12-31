@@ -43,6 +43,13 @@ export function draftOf(item: Transaction): TransactionDraft {
   }
 }
 
+/** Whether a new operation has anything in it that a person put there. The
+ *  type and the account come chosen already. */
+export function hasInput(draft: TransactionDraft): boolean {
+  return draft.amount !== "" || draft.categoryId !== null || draft.description !== ""
+    || draft.cashback !== "" || draft.date !== today()
+}
+
 /** What the form can send: a positive amount and a category, as web/ asked. */
 export function isComplete(draft: TransactionDraft): boolean {
   const missing = missingFields(draft)
