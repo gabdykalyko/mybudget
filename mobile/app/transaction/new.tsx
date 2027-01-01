@@ -1,5 +1,4 @@
-import { router, Stack, useLocalSearchParams, useNavigation } from "expo-router"
-import { usePreventRemove } from "expo-router/react-navigation"
+import { router, Stack, useLocalSearchParams } from "expo-router"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { AccessibilityInfo } from "react-native"
@@ -12,8 +11,8 @@ import { useToast } from "../../components/Toast"
 import { TransactionFields, bodyOf, emptyDraft, hasInput, isComplete, missingFields } from "../../components/TransactionFields"
 import { useAuth } from "../../lib/auth"
 import { $api, invalidateMoney, type Kind } from "../../lib/client"
+import { useConfirmLeave } from "../../lib/confirmLeave"
 import { defaultAccountId } from "../../lib/defaultAccount"
-import { useDiscardConfirm } from "../../lib/discard"
 import { useFormProblem } from "../../components/FormProblem"
 
 // A new operation, opened from the home screen's "+ income" / "+ expense",
@@ -41,13 +40,8 @@ export default function NewTransaction() {
   // A swipe down, the cross or the system's back would drop what is typed.
   // Not after saving, and not when the session has ended.
   const { user } = useAuth()
-  const navigation = useNavigation()
   const [saved, setSaved] = useState(false)
-  const dirty = hasInput(typed)
-  const mayDiscard = useDiscardConfirm(dirty)
-  usePreventRemove(dirty && !saved && !!user, async ({ data }) => {
-    if (await mayDiscard()) navigation.dispatch(data.action)
-  })
+  useConfirmLeave(hasInput(typed) && !saved && !!user)
   useEffect(() => {
     if (saved) close()
   }, [saved])
