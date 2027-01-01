@@ -79,6 +79,14 @@ RSpec.describe "Public pages", type: :request do
       expect(response.body).not_to include("%{contact}", "translation missing")
     end
 
+    # The app keeps what was read on the phone (mobile/lib/offlineCache.ts).
+    it "says what the app keeps on the phone, in every language" do
+      { "/privacy" => "Копия на телефоне", "/kk/privacy" => "Телефондағы көшірме", "/en/privacy" => "The copy on your phone" }.each do |path, title|
+        page path
+        expect(response.body).to include(title)
+      end
+    end
+
     it "says the translations are translations" do
       page "/kk/privacy"
       expect(response.body).to include('<html lang="kk">', "Құпиялық саясаты", "Бұл — аударма")

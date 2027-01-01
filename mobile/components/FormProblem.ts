@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { AccessibilityInfo } from "react-native"
 
 import { failureText } from "../lib/failure"
+import { outcome } from "../lib/haptics"
 
 /** Why a form was not sent, kept on the form itself until the next try: a
  *  toast is drawn under a sheet or a modal, where nobody sees it. What was
@@ -13,6 +14,7 @@ export function useFormProblem() {
 
   const say = useCallback((message: string) => {
     setProblem(message)
+    outcome(false)
     AccessibilityInfo.announceForAccessibility(message)
   }, [])
   /** A request failed; `fallback` when the API said nothing of its own. */

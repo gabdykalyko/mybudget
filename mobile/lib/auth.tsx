@@ -4,6 +4,7 @@ import { AppState, Linking } from "react-native"
 
 import { fetchClient, queryClient, whenUnauthorized } from "./client"
 import i18n from "./i18n"
+import { offline } from "./offline"
 import { signInBody } from "./signIn"
 import type { User } from "./client"
 import { forgetSession, mayBeSignedIn, pollSignIn } from "./session"
@@ -48,10 +49,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const telegramUrl = useRef<string | null>(null)
 
   const signedOut = useCallback(async () => {
-    await forgetSession()
-    // Nothing one person saw stays cached for the next one on this device.
+    // Nothing one person saw stays cached, in memory or on disk, for the
+    // next one on this device.
+    offline.wipe()
     queryClient.clear()
+    await forgetSession()
     setUser(null)
+    setUnreachable(false)
   }, [])
 
   // Any call answered 401 means the session is over (expired, revoked).
@@ -60,31 +64,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => whenUnauthorized(null)
   }, [signedOut])
 
+  // No network, or the server is down: keep the session, and show what was
+  // read before if there is any.
+  const showSaved = useCallback(async () => {
+    const saved = await offline.restore()
+    if (saved) setUser((current) => current ?? saved)
+    setUnreachable(true)
+  }, [])
+
   const refresh = useCallback(async () => {
     // Signed out for sure when the phone holds no token: nothing to ask.
     if (!(await mayBeSignedIn())) {
+      offline.wipe()
       setUser(null)
+      setUnreachable(false)
       setLoading(false)
       return
     }
     try {
       const { data, response } = await fetchClient.GET("/user")
       if (data) {
+        await offline.adopt(data)
         setUser(data)
         setUnreachable(false)
       } else if (response.status === 401) {
         await signedOut()
         setUnreachable(false)
       } else {
-        setUnreachable(true)
+        await showSaved()
       }
     } catch {
-      // No network: keep the session, offer a retry.
-      setUnreachable(true)
+      await showSaved()
     } finally {
       setLoading(false)
     }
-  }, [signedOut])
+  }, [signedOut, showSaved])
 
   useEffect(() => {
     Promise.resolve().then(refresh)
@@ -138,6 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (attempt.current !== mine) return "cancelled"
         if (answer?.status === "confirmed" && answer.user) {
           setUnreachable(false)
+          await offline.adopt(answer.user)
           setUser(answer.user)
           return "signedIn"
         }

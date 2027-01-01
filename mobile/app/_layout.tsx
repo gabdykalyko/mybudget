@@ -9,6 +9,7 @@ import { ToastProvider } from "../components/Toast"
 import { Unreachable } from "../components/Unreachable"
 import { AuthProvider, useAuth } from "../lib/auth"
 import { queryClient } from "../lib/client"
+import { headerOptions } from "../lib/headers"
 import "../lib/i18n"
 import { withSentry } from "../lib/sentry"
 import { useIsDark, usePalette } from "../lib/theme"
@@ -57,13 +58,9 @@ function RootLayout() {
   // A screen pushed over the tabs (categories, budgets, goals, recurring
   // operations, a new operation): a header in the page's colours.
   const header = {
-    headerShown: true,
+    ...headerOptions(colors),
     // The chevron alone: the previous screen's name was the group's, "(tabs)".
     headerBackButtonDisplayMode: "minimal" as const,
-    headerStyle: { backgroundColor: colors.bg },
-    headerShadowVisible: false,
-    headerTintColor: colors.text,
-    headerTitleStyle: { fontSize: 20, fontWeight: "700" as const },
   }
 
   return (
@@ -82,7 +79,7 @@ function RootLayout() {
               <Stack.Screen name="budgets" options={{ ...header, title: t("budgets.title") }} />
               <Stack.Screen name="goals" options={{ ...header, title: t("goals.title") }} />
               <Stack.Screen name="recurring" options={{ ...header, title: t("recurring.title") }} />
-              <Stack.Screen name="transaction/new" options={{ ...header, presentation: "modal", title: t("transactions.new") }} />
+              <Stack.Screen name="transaction/new" options={{ ...header, headerLargeTitleEnabled: false, presentation: "modal", title: t("transactions.new") }} />
             </Stack>
           </ToastProvider>
         </AuthProvider>

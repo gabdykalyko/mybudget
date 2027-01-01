@@ -3,23 +3,24 @@ import { useLayoutEffect, useState } from "react"
 import { StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
 
-import { Button, IconButton } from "../../components/Button"
-import { Card } from "../../components/Card"
-import { RangeFilter } from "../../components/RangeFilter"
-import { Screen } from "../../components/Screen"
-import { Segmented } from "../../components/Segmented"
-import { Select } from "../../components/Select"
-import { Sheet } from "../../components/Sheet"
-import { Empty, Failed, Loading } from "../../components/States"
-import { useToast } from "../../components/Toast"
-import { TransactionFields, bodyOf, draftOf, isComplete, type TransactionDraft } from "../../components/TransactionFields"
-import { TransactionRow } from "../../components/TransactionRow"
-import { $api, invalidateMoney, type Kind, type Transaction } from "../../lib/client"
-import { confirm } from "../../lib/confirm"
-import type { Range } from "../../lib/dates"
-import { accountOptions } from "../../lib/pickers"
-import { space } from "../../lib/theme"
-import { useFormProblem } from "../../components/FormProblem"
+import { Button, IconButton } from "../../../components/Button"
+import { Card } from "../../../components/Card"
+import { RangeFilter } from "../../../components/RangeFilter"
+import { Screen } from "../../../components/Screen"
+import { Segmented } from "../../../components/Segmented"
+import { Select } from "../../../components/Select"
+import { Sheet } from "../../../components/Sheet"
+import { Empty, Failed, Loading } from "../../../components/States"
+import { useToast } from "../../../components/Toast"
+import { TransactionFields, bodyOf, draftOf, isComplete, type TransactionDraft } from "../../../components/TransactionFields"
+import { TransactionRow } from "../../../components/TransactionRow"
+import { $api, invalidateMoney, type Kind, type Transaction } from "../../../lib/client"
+import { confirm } from "../../../lib/confirm"
+import type { Range } from "../../../lib/dates"
+import { accountOptions } from "../../../lib/pickers"
+import { space } from "../../../lib/theme"
+import { useDirty } from "../../../lib/discard"
+import { useFormProblem } from "../../../components/FormProblem"
 
 type TypeFilter = "all" | Kind
 
@@ -80,7 +81,7 @@ export default function Transactions() {
       </View>
 
       <Card padded={false}>
-        {list.isLoading ? <Loading /> : list.isError ? <Failed onRetry={list.refetch} /> : (list.data ?? []).length === 0 ? (
+        {list.isLoading ? <Loading /> : list.isError && !list.data ? <Failed onRetry={list.refetch} error={list.error} /> : (list.data ?? []).length === 0 ? (
           <Empty
             icon="list"
             title={t("transactions.noTransactions")}
@@ -107,6 +108,7 @@ function EditSheet({ item, onClose }: { item: Transaction; onClose: () => void }
   const { problem, failed, clear } = useFormProblem()
   const [draft, setDraft] = useState<TransactionDraft>(() => draftOf(item))
   const [tried, setTried] = useState(false)
+  const dirty = useDirty(draft)
   const update = $api.useMutation("patch", "/transactions/{id}")
   const remove = $api.useMutation("delete", "/transactions/{id}")
   const path = { id: item.id }
@@ -145,6 +147,7 @@ function EditSheet({ item, onClose }: { item: Transaction; onClose: () => void }
       onClose={onClose}
       title={t("transactions.editTransaction")}
       problem={problem}
+      dirty={dirty}
       footer={
         <>
           <Button title={t("transactions.saveChanges")} onPress={save} loading={update.isPending} />

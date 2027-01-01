@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from "react"
 import { ActivityIndicator, StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
 
+import { isOffline } from "../lib/failure"
 import { space, usePalette } from "../lib/theme"
 import { Button } from "./Button"
 import { Text } from "./Text"
@@ -17,11 +18,11 @@ export function Loading() {
   )
 }
 
-export function Failed({ onRetry }: { onRetry: () => void }) {
+export function Failed({ onRetry, error }: { onRetry: () => void; error?: unknown }) {
   const { t } = useTranslation()
   return (
     <View style={styles.center}>
-      <Text tone="muted" style={styles.text}>{t("errors.generic")}</Text>
+      <Text tone="muted" style={styles.text}>{t(isOffline(error) ? "errors.noConnection" : "errors.generic")}</Text>
       <Button small variant="outline" icon="refresh-cw" title={t("common.retry")} onPress={onRetry} />
     </View>
   )

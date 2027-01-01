@@ -23,6 +23,7 @@ import { useLargeText } from "../lib/layout"
 import { categoryOptions } from "../lib/pickers"
 import { freeCategories, monthStart, usedPercent } from "../lib/plans"
 import { space, usePalette } from "../lib/theme"
+import { useDirty } from "../lib/discard"
 import { useFormProblem } from "../components/FormProblem"
 
 type Period = Budget["period"]
@@ -36,7 +37,7 @@ export default function Budgets() {
   const colors = usePalette()
   const large = useLargeText()
   const toast = useToast()
-  const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/budgets")
+  const { data, isLoading, error, isError, refetch, isRefetching } = $api.useQuery("get", "/budgets")
   const categories = $api.useQuery("get", "/categories", { params: { query: { type: "expense" } } })
   const [editing, setEditing] = useState<Budget | "new" | null>(null)
   const budgets = data ?? []
@@ -49,7 +50,7 @@ export default function Budgets() {
   return (
     <Screen refreshing={isRefetching} onRefresh={refetch}>
       <PushedHeader addLabel={t("budgets.new")} onAdd={add} canAdd={!categories.isLoading} />
-      {isLoading ? <Loading /> : isError ? <Failed onRetry={refetch} /> : budgets.length === 0 ? (
+      {isLoading ? <Loading /> : isError && !data ? <Failed onRetry={refetch} error={error} /> : budgets.length === 0 ? (
         <Card>
           <Empty
             icon="pie-chart"
@@ -127,6 +128,7 @@ function BudgetSheet({
   const [amount, setAmount] = useState(budget ? String(budget.amount) : "")
   const [period, setPeriod] = useState<Period>(budget?.period ?? "monthly")
   const [startDate, setStartDate] = useState(budget?.start_date ?? monthStart(today()))
+  const dirty = useDirty([categoryId, amount, period, startDate])
   const create = $api.useMutation("post", "/budgets")
   const update = $api.useMutation("patch", "/budgets/{id}")
   const remove = $api.useMutation("delete", "/budgets/{id}")
@@ -162,6 +164,7 @@ function BudgetSheet({
       onClose={onClose}
       title={budget ? t("budgets.edit") : t("budgets.new")}
       problem={problem}
+      dirty={dirty}
       footer={
         <>
           <Button title={t("common.save")} onPress={save} loading={create.isPending || update.isPending} disabled={!ready} />

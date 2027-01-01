@@ -3,23 +3,24 @@ import { useLayoutEffect, useState } from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
 
-import { Button, IconButton } from "../../components/Button"
-import { Card } from "../../components/Card"
-import { ColorPicker } from "../../components/ColorPicker"
-import { DataIcon, accountTypeIcon } from "../../components/DataIcon"
-import { Field, cleanAmount } from "../../components/Field"
-import { Screen } from "../../components/Screen"
-import { Sheet } from "../../components/Sheet"
-import { Empty, Failed, Loading } from "../../components/States"
-import { Text } from "../../components/Text"
-import { useToast } from "../../components/Toast"
-import { TransferSheet } from "../../components/TransferSheet"
-import { $api, invalidateMoney, type Account } from "../../lib/client"
-import { confirm } from "../../lib/confirm"
-import { formatMoney } from "../../lib/format"
-import { useLargeText } from "../../lib/layout"
-import { space, swatches, usePalette } from "../../lib/theme"
-import { useFormProblem } from "../../components/FormProblem"
+import { Button, IconButton } from "../../../components/Button"
+import { Card } from "../../../components/Card"
+import { ColorPicker } from "../../../components/ColorPicker"
+import { DataIcon, accountTypeIcon } from "../../../components/DataIcon"
+import { Field, cleanAmount } from "../../../components/Field"
+import { Screen } from "../../../components/Screen"
+import { Sheet } from "../../../components/Sheet"
+import { Empty, Failed, Loading } from "../../../components/States"
+import { Text } from "../../../components/Text"
+import { useToast } from "../../../components/Toast"
+import { TransferSheet } from "../../../components/TransferSheet"
+import { $api, invalidateMoney, type Account } from "../../../lib/client"
+import { confirm } from "../../../lib/confirm"
+import { formatMoney } from "../../../lib/format"
+import { useLargeText } from "../../../lib/layout"
+import { space, swatches, usePalette } from "../../../lib/theme"
+import { useDirty } from "../../../lib/discard"
+import { useFormProblem } from "../../../components/FormProblem"
 
 type AccountType = Account["account_type"]
 const TYPES: AccountType[] = ["cash", "card", "savings", "investment"]
@@ -31,7 +32,7 @@ export default function Accounts() {
   const colors = usePalette()
   const large = useLargeText()
   const navigation = useNavigation()
-  const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/accounts")
+  const { data, isLoading, error, isError, refetch, isRefetching } = $api.useQuery("get", "/accounts")
   const [editing, setEditing] = useState<Account | "new" | null>(null)
   const [transfer, setTransfer] = useState(false)
 
@@ -50,7 +51,7 @@ export default function Accounts() {
 
   return (
     <Screen refreshing={isRefetching} onRefresh={refetch}>
-      {isLoading ? <Loading /> : isError ? <Failed onRetry={refetch} /> : (
+      {isLoading ? <Loading /> : isError && !data ? <Failed onRetry={refetch} error={error} /> : (
         <>
           <Card style={{ backgroundColor: colors.primary, borderColor: colors.primary }}>
             <Text variant="small" style={{ color: colors.primaryInk, opacity: 0.75 }}>{t("accounts.totalBalance")}</Text>
@@ -118,6 +119,7 @@ function AccountSheet({ account, onClose }: { account: Account | null; onClose: 
   const [type, setType] = useState<AccountType>(account?.account_type ?? "card")
   const [balance, setBalance] = useState(account ? String(account.balance) : "")
   const [color, setColor] = useState<string>(account?.color ?? swatches[8])
+  const dirty = useDirty([name, type, balance, color])
   const create = $api.useMutation("post", "/accounts")
   const update = $api.useMutation("patch", "/accounts/{id}")
   const remove = $api.useMutation("delete", "/accounts/{id}")
@@ -152,6 +154,7 @@ function AccountSheet({ account, onClose }: { account: Account | null; onClose: 
       onClose={onClose}
       title={account ? t("accounts.editAccount") : t("accounts.newAccount")}
       problem={problem}
+      dirty={dirty}
       footer={
         <>
           <Button title={t("common.save")} onPress={save} loading={create.isPending || update.isPending} disabled={!name.trim()} />

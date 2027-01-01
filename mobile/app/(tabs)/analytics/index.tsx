@@ -4,25 +4,25 @@ import { useState } from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 import { useTranslation } from "react-i18next"
 
-import { Button } from "../../components/Button"
-import { Card } from "../../components/Card"
-import { Bars } from "../../components/charts/Bars"
-import { Donut } from "../../components/charts/Donut"
-import { DataIcon } from "../../components/DataIcon"
-import { RangeFilter } from "../../components/RangeFilter"
-import { Screen } from "../../components/Screen"
-import { Segmented } from "../../components/Segmented"
-import { Select } from "../../components/Select"
-import { Empty, Failed, Loading } from "../../components/States"
-import { Text } from "../../components/Text"
-import { groupCategories, monthlyAverages, rateTone, savingsRate } from "../../lib/analytics"
-import { $api, type Kind } from "../../lib/client"
-import type { Range } from "../../lib/dates"
-import { formatMoney, formatMonth } from "../../lib/format"
-import { usedPercent } from "../../lib/plans"
-import { useLargeText, useWide } from "../../lib/layout"
-import { accountOptions } from "../../lib/pickers"
-import { radius, space, usePalette, type Palette } from "../../lib/theme"
+import { Button } from "../../../components/Button"
+import { Card } from "../../../components/Card"
+import { Bars } from "../../../components/charts/Bars"
+import { Donut } from "../../../components/charts/Donut"
+import { DataIcon } from "../../../components/DataIcon"
+import { RangeFilter } from "../../../components/RangeFilter"
+import { Screen } from "../../../components/Screen"
+import { Segmented } from "../../../components/Segmented"
+import { Select } from "../../../components/Select"
+import { Empty, Failed, Loading } from "../../../components/States"
+import { Text } from "../../../components/Text"
+import { groupCategories, monthlyAverages, rateTone, savingsRate } from "../../../lib/analytics"
+import { $api, type Kind } from "../../../lib/client"
+import type { Range } from "../../../lib/dates"
+import { formatMoney, formatMonth } from "../../../lib/format"
+import { usedPercent } from "../../../lib/plans"
+import { useLargeText, useWide } from "../../../lib/layout"
+import { accountOptions } from "../../../lib/pickers"
+import { radius, space, usePalette, type Palette } from "../../../lib/theme"
 
 // web/'s analytics: the period's income, expense, savings and savings rate;
 // monthly budgets against what was spent; where the money went by category
@@ -47,7 +47,7 @@ export default function Analytics() {
 
   const refetch = () => Promise.all([summary.refetch(), byCategory.refetch(), byPeriod.refetch(), budgets.refetch()])
   const loading = summary.isLoading || byCategory.isLoading || byPeriod.isLoading
-  const failed = summary.isError || byCategory.isError || byPeriod.isError
+  const failed = [summary, byCategory, byPeriod].some((q) => q.isError && !q.data)
 
   const s = summary.data
   const rate = savingsRate(s)
@@ -85,7 +85,7 @@ export default function Analytics() {
         </View>
       </View>
 
-      {loading ? <Loading /> : failed ? <Failed onRetry={refetch} /> : (
+      {loading ? <Loading /> : failed ? <Failed onRetry={refetch} error={summary.error ?? byCategory.error ?? byPeriod.error} /> : (
         <>
           <View style={styles.stats}>
             <Stat wide={wide} label={t("analytics.income")} hint={t("analytics.incomeTooltip")} tone="income"

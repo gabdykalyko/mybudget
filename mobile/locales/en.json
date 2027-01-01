@@ -1,5 +1,6 @@
 {
   "common": {
+    "offline": "No connection. Showing saved data.",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -29,7 +30,6 @@
     "goals": "Goals",
     "recurring": "Recurring",
     "more": "More",
-    "tabLabel": "{{name}}, tab {{index}} of {{count_tabs}}",
     "newTransaction": "Operation"
   },
   "dashboard": {
@@ -216,7 +216,14 @@
     "period": "Period",
     "apply": "Apply"
   },
+  "discard": {
+    "title": "Discard what you typed?",
+    "message": "It will not be saved.",
+    "yes": "Discard",
+    "no": "Keep editing"
+  },
   "errors": {
+    "noConnection": "No connection. Check the internet and try again.",
     "offline": "No connection. It could not be sent; what you typed is still here. Try again when you are back online.",
     "amount": "Enter an amount",
     "required": "This field is required",

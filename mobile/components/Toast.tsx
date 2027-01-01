@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { outcome } from "../lib/haptics"
 import { radius, space, usePalette } from "../lib/theme"
 import { Text } from "./Text"
 
@@ -18,6 +19,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback((message: string, tone: Tone = "success") => {
     if (timer.current) clearTimeout(timer.current)
     setToast({ message, tone })
+    outcome(tone === "success")
     timer.current = setTimeout(() => setToast(null), 3000)
   }, [])
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])

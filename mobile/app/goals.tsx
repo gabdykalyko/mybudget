@@ -23,6 +23,7 @@ import { formatDay, formatMoney, today } from "../lib/format"
 import { useLargeText } from "../lib/layout"
 import { goalTime } from "../lib/plans"
 import { space, swatches, usePalette } from "../lib/theme"
+import { useDirty } from "../lib/discard"
 import { useFormProblem } from "../components/FormProblem"
 
 // The site's goals page (/goals): what a person saves towards, how far along
@@ -31,7 +32,7 @@ export default function Goals() {
   const { t } = useTranslation()
   const colors = usePalette()
   const large = useLargeText()
-  const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/goals")
+  const { data, isLoading, error, isError, refetch, isRefetching } = $api.useQuery("get", "/goals")
   const [editing, setEditing] = useState<Goal | "new" | null>(null)
   const [topping, setTopping] = useState<Goal | null>(null)
   const goals = data ?? []
@@ -39,7 +40,7 @@ export default function Goals() {
   return (
     <Screen refreshing={isRefetching} onRefresh={refetch}>
       <PushedHeader addLabel={t("goals.new")} onAdd={() => setEditing("new")} />
-      {isLoading ? <Loading /> : isError ? <Failed onRetry={refetch} /> : goals.length === 0 ? (
+      {isLoading ? <Loading /> : isError && !data ? <Failed onRetry={refetch} error={error} /> : goals.length === 0 ? (
         <Card>
           <Empty
             icon="target"
@@ -117,6 +118,7 @@ function GoalSheet({ goal, onClose }: { goal: Goal | null; onClose: () => void }
   const [deadline, setDeadline] = useState<string | null>(goal?.deadline ?? null)
   const [color, setColor] = useState<string>(goal?.color ?? swatches[8])
   const [icon, setIcon] = useState(goal?.icon ?? "target")
+  const dirty = useDirty([name, target, current, deadline, color, icon])
   const create = $api.useMutation("post", "/goals")
   const update = $api.useMutation("patch", "/goals/{id}")
   const remove = $api.useMutation("delete", "/goals/{id}")
@@ -157,6 +159,7 @@ function GoalSheet({ goal, onClose }: { goal: Goal | null; onClose: () => void }
       onClose={onClose}
       title={goal ? t("goals.edit") : t("goals.new")}
       problem={problem}
+      dirty={dirty}
       footer={
         <>
           <Button title={t("common.save")} onPress={save} loading={create.isPending || update.isPending} disabled={!ready} />
@@ -225,6 +228,7 @@ function TopUpSheet({ goal, onClose }: { goal: Goal; onClose: () => void }) {
       onClose={onClose}
       title={goal.name}
       problem={problem}
+      dirty={amount !== ""}
       footer={<Button icon="plus" title={t("goals.topUp")} onPress={save} loading={topUp.isPending} disabled={!ready} />}
     >
       <Field

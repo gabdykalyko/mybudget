@@ -51,6 +51,7 @@ applies"): done. The old web build is gone; its `/app/*` addresses answer
 | Texts the site shares with the app (generated: `node scripts/build-locales.mjs`) | `mobile/locales/*.json` → `api/config/locales/app.*.yml`; site-only in `site.*.yml` |
 | The old web build's `/app/*` → the site's pages (301) | `api/lib/app_addresses.rb`, `api/config/routes.rb` |
 | Universal links: the site's pages after sign-in and `/app/*` (`APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`) | `AppLinksController` (+ `intentFilters` in `mobile/app.json`), `mobile/lib/links.ts` |
+| What the app shows with no connection (one file per phone, wiped on sign-out and account change) | `mobile/lib/offlineCache.ts`, `components/OfflineBanner.tsx` |
 | Daily reminder, home-screen shortcuts (phone only) | `mobile/lib/reminder.ts`, `mobile/lib/quickActions.ts` |
 | Recurring jobs | `api/config/recurring.yml` (recurring transactions daily at 01:00 UTC, pruning ended sign-ins at 02:00 UTC) |
 | Queue processes | `api/config/queue.yml`; run in Puma via `SOLID_QUEUE_IN_PUMA` |

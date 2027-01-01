@@ -19,6 +19,7 @@ import { useToast } from "../components/Toast"
 import { $api, invalidateMoney, queryClient, type Category, type Kind, type Subcategory } from "../lib/client"
 import { confirm } from "../lib/confirm"
 import { space, swatches, usePalette } from "../lib/theme"
+import { useDirty, useDiscardConfirm } from "../lib/discard"
 import { useFormProblem } from "../components/FormProblem"
 
 /** What the sheet is doing: changing a category, or adding one (under a parent). */
@@ -33,7 +34,7 @@ export default function Categories() {
   const colors = usePalette()
   const [type, setType] = useState<Kind>("expense")
   const [editing, setEditing] = useState<Editing | null>(null)
-  const { data, isLoading, isError, refetch, isRefetching } = $api.useQuery("get", "/categories", { params: { query: { type } } })
+  const { data, isLoading, error, isError, refetch, isRefetching } = $api.useQuery("get", "/categories", { params: { query: { type } } })
   const categories = data ?? []
 
   const row = (category: Category | Subcategory, parent: Category | null) => (
@@ -67,7 +68,7 @@ export default function Categories() {
         ]}
       />
       <Card padded={false}>
-        {isLoading ? <Loading /> : isError ? <Failed onRetry={refetch} /> : categories.length === 0 ? (
+        {isLoading ? <Loading /> : isError && !data ? <Failed onRetry={refetch} error={error} /> : categories.length === 0 ? (
           <Empty icon="tag" title={t("categories.noCategories")} />
         ) : (
           <View style={styles.list}>
@@ -115,6 +116,8 @@ function CategorySheet({
   const [color, setColor] = useState<string>(existing?.color ?? parentOfNew?.color ?? swatches[8])
   const [icon, setIcon] = useState(existing?.icon ?? parentOfNew?.icon ?? "circle")
   const [parentId, setParentId] = useState<number>("create" in editing ? editing.parentId ?? 0 : 0)
+  const dirty = useDirty([name, color, icon, parentId])
+  const mayDiscard = useDiscardConfirm(dirty)
   const create = $api.useMutation("post", "/categories")
   const update = $api.useMutation("patch", "/categories/{id}")
   const remove = $api.useMutation("delete", "/categories/{id}")
@@ -171,13 +174,14 @@ function CategorySheet({
       onClose={onClose}
       title={title}
       problem={problem}
+      dirty={dirty}
       footer={
         <>
           {locked ? null : (
             <Button title={t("common.save")} onPress={save} loading={create.isPending || update.isPending} disabled={!name.trim()} />
           )}
           {topLevel ? (
-            <Button variant="outline" icon="plus" title={t("categories.addSubcategory")} onPress={() => onAddSubcategory(existing!.id)} />
+            <Button variant="outline" icon="plus" title={t("categories.addSubcategory")} onPress={async () => { if (await mayDiscard()) onAddSubcategory(existing!.id) }} />
           ) : null}
           {existing ? (
             <Button variant="ghost" icon="trash-2" title={t("common.delete")} onPress={destroy} loading={remove.isPending} />

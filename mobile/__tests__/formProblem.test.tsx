@@ -8,6 +8,9 @@ jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) =>
 
 it("says there is no connection when the request never arrived", () => {
   expect(failureText(new TypeError("Network request failed"), "offline", "generic")).toBe("offline")
+  // What Expo's fetch, the one the app runs with, throws.
+  expect(failureText(new Error("fetch failed: Could not connect to the server."), "offline", "generic")).toBe("offline")
+  expect(failureText(new Error("boom"), "offline", "generic")).toBe("generic")
   expect(failureText({ error: "Слишком много" }, "offline", "generic")).toBe("Слишком много")
   expect(failureText({}, "offline", "generic")).toBe("generic")
 })
